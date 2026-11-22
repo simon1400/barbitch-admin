@@ -238,6 +238,7 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
   const [dual, setDual] = useState(group.dualRole)
   const [until, setUntil] = useState(group.dualRoleUntil ?? '')
   const [since, setSince] = useState(group.managerSince ?? '')
+  const [mUntil, setMUntil] = useState(group.managerUntil ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -245,6 +246,7 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
     setDual(group.dualRole)
     setUntil(group.dualRoleUntil ?? '')
     setSince(group.managerSince ?? '')
+    setMUntil(group.managerUntil ?? '')
     setError(null)
     setEdit(true)
   }
@@ -255,7 +257,15 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
   if (dual && untilNext !== group.dualRoleUntil) data.dualRoleUntil = untilNext
   const sinceNext = since || null
   if (sinceNext !== group.managerSince) data.managerSince = sinceNext
-  const bad = (dual && until !== '' && !YM_RE.test(until)) || (since !== '' && !YM_RE.test(since)) || (!!sinceNext && !manager)
+  // «по» без «с» не бывает — снимается вместе с ним (сервер делает так же)
+  const mUntilNext = sinceNext ? mUntil || null : null
+  if (sinceNext && mUntilNext !== (group.managerUntil ?? null)) data.managerUntil = mUntilNext
+  // новое «с» — только управляющей; «по» ставится и после смены должности (роль упразднена)
+  const bad =
+    (dual && until !== '' && !YM_RE.test(until)) ||
+    (since !== '' && !YM_RE.test(since)) ||
+    (!!sinceNext && !manager && sinceNext !== group.managerSince) ||
+    (!!sinceNext && mUntil !== '' && (!YM_RE.test(mUntil) || mUntil < sinceNext))
   const dirty = !bad && Object.keys(data).length > 0
 
   const save = async () => {
@@ -284,7 +294,11 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
           <Field label="Совместитель (мастер + администратор)">{dualText(group)}</Field>
           {showManager && (
             <Field label="Управляющая (оклад)">
-              {group.managerSince ? `с ${fmtYm(group.managerSince)}` : <span className={badgeWarnCls}>не задано</span>}
+              {group.managerSince ? (
+                `с ${fmtYm(group.managerSince)}${group.managerUntil ? ` по ${fmtYm(group.managerUntil)} включительно` : ' — по сей день'}`
+              ) : (
+                <span className={badgeWarnCls}>не задано</span>
+              )}
             </Field>
           )}
         </div>
@@ -305,6 +319,12 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
               <label className="block">
                 <span className={labelCls}>Управляющая с месяца</span>
                 <input name="managerSince" type="month" className={`${inputCls} w-full`} value={since} onChange={(e) => setSince(e.target.value)} />
+              </label>
+            )}
+            {showManager && since !== '' && (
+              <label className="block">
+                <span className={labelCls}>Последний месяц управляющей (пусто — по сей день)</span>
+                <input name="managerUntil" type="month" className={`${inputCls} w-full`} value={mUntil} onChange={(e) => setMUntil(e.target.value)} />
               </label>
             )}
           </div>

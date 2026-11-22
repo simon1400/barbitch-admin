@@ -11,7 +11,8 @@ import { Axios } from '../../../lib/api'
 //
 // Теперь группа — поля карточки: `dualRole` ('yes') + `dualRoleUntil` ('YYYY-MM',
 // последний месяц совмещения, пусто — бессрочно), `managerSince` ('YYYY-MM', первый
-// месяц управляющей). Правятся в карточке сотрудника (секция «Оплата»).
+// месяц управляющей), `managerUntil` ('YYYY-MM', последний месяц управляющей включительно,
+// пусто — по сей день; после него — обычный мастер/админ). Правятся в карточке сотрудника (секция «Оплата»).
 //
 // Имя в группе — ТЕКУЩЕЕ имя карточки из той же базы, что и строки месяца (их имя
 // тоже приходит связью `personal`), поэтому сводки по-прежнему сшиваются по имени,
@@ -31,6 +32,8 @@ export interface ManagerGroup {
   name: string
   /** первый месяц в роли 'YYYY-MM' */
   since: string
+  /** последний месяц в роли 'YYYY-MM' включительно; нет — по сей день */
+  until?: string
 }
 export interface PayrollGroups {
   dual: DualRoleGroup[]
@@ -43,13 +46,14 @@ interface RawCard {
   dualRole?: string | null
   dualRoleUntil?: string | null
   managerSince?: string | null
+  managerUntil?: string | null
 }
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/
 
 // опубликованные версии — как у всех выборок месяца (REST по умолчанию)
 const QUERY =
-  '/api/personals?fields[0]=name&fields[1]=dualRole&fields[2]=dualRoleUntil&fields[3]=managerSince' +
+  '/api/personals?fields[0]=name&fields[1]=dualRole&fields[2]=dualRoleUntil&fields[3]=managerSince&fields[4]=managerUntil' +
   '&pagination[pageSize]=200&status=published'
 
 /** Карточки → группы (порядок — по имени, чтобы результат не зависел от порядка ответа). */
@@ -63,7 +67,9 @@ export const groupsFromCards = (rows: RawCard[]): PayrollGroups => {
       dual.push(until ? { docId: r.documentId, name: r.name, until } : { docId: r.documentId, name: r.name })
     }
     if (YM.test(String(r.managerSince ?? ''))) {
-      managers.push({ docId: r.documentId, name: r.name, since: r.managerSince as string })
+      const since = r.managerSince as string
+      const until = YM.test(String(r.managerUntil ?? '')) && (r.managerUntil as string) >= since ? (r.managerUntil as string) : undefined
+      managers.push(until ? { docId: r.documentId, name: r.name, since, until } : { docId: r.documentId, name: r.name, since })
     }
   }
   const byName = (a: { name: string }, b: { name: string }) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)

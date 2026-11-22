@@ -450,6 +450,8 @@ export interface PayrollGroup {
   dualRoleUntil: string | null
   /** первый месяц управляющей 'YYYY-MM'; null — не управляющая */
   managerSince: string | null
+  /** последний месяц управляющей 'YYYY-MM' включительно; null — по сей день */
+  managerUntil: string | null
 }
 
 /**

@@ -87,19 +87,21 @@ const paidLeaveOn = (timeOffs: ManagerTimeOff[], day: string): boolean =>
 
 /**
  * Начисление за диапазон дней [from, to] (YYYY-MM-DD, включительно).
- * Дни до `since` (до роли) не считаются. Дни месяцев до MANAGER_HOURLY_SINCE — доля
+ * Дни до `since` (до роли) и после `until` (роль снята) не считаются. Дни месяцев до MANAGER_HOURLY_SINCE — доля
  * полного оклада (оклад / дней в месяце), как прежний обзор недели.
  * today — сегодня по Праге: отпуск позже него не начисляется.
  */
 export const managerPayForRange = (args: {
   rates: ManagerRateItem[] | null | undefined
   since: string
+  /** последний месяц в роли 'YYYY-MM' включительно; нет — по сей день */
+  until?: string
   facts: ManagerHoursFacts | null | undefined
   from: string
   to: string
   today: string
 }): ManagerPay => {
-  const { rates, since, from, to, today } = args
+  const { rates, since, until, from, to, today } = args
   const reportHours = new Map((args.facts?.days || []).map((d) => [d.date, Number(d.hours) || 0]))
   const timeOffs = args.facts?.timeOffs || []
   const res: ManagerPay = {
@@ -115,7 +117,7 @@ export const managerPayForRange = (args: {
   let anyRate = false
   for (const day of datesBetween(from, to)) {
     const ymStr = day.slice(0, 7)
-    if (ymStr < since) continue
+    if (ymStr < since || (until && ymStr > until)) continue
     if (ymStr < MANAGER_HOURLY_SINCE) {
       const fixed = managerMonthlyFixed(rates, since, day)
       if (fixed == null) {

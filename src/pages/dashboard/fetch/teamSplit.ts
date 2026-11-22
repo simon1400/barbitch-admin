@@ -25,11 +25,17 @@ import type { ManagerGroup, PayrollGroups } from './payrollGroups'
 // `since` — первый месяц в роли ('YYYY-MM'). Тот же принцип, что у совместителей:
 // роль в базе дат не хранит, а прошлые месяцы меняться не должны — до `since`
 // человек считается там, где считался (сентябрь 2026 Mariia — мастер с услугами).
+// `until` — последний месяц в роли (включительно): после него — обычный мастер/админ,
+// месяцы до него не меняются (Mariia: роль упразднена с 11.2026, октябрь — оклад).
 // Оклад — запись `rates` типа HPP с `from` НЕ РАНЬШЕ `since` (см. managerMonthlyFixed).
 
 /** Управляющие, чья роль действует в периоде, начинающемся с periodStart ('YYYY-MM'). */
 export const managersFor = (groups: PayrollGroups, periodStart: string): ManagerGroup[] =>
-  groups.managers.filter((m) => m.since <= periodStart)
+  groups.managers.filter((m) => m.since <= periodStart && (!m.until || periodStart <= m.until))
+
+/** Управляющие, чья роль задевает хотя бы один месяц [fromYm, toYm] (обзор недели на стыке месяцев). */
+export const managersOverlapping = (groups: PayrollGroups, fromYm: string, toYm: string): ManagerGroup[] =>
+  groups.managers.filter((m) => m.since <= toYm && (!m.until || fromYm <= m.until))
 
 export const managerNamesFor = (groups: PayrollGroups, periodStart: string): Set<string> =>
   new Set(managersFor(groups, periodStart).map((m) => m.name))

@@ -5,7 +5,7 @@ import { todayYmd, ymd as ymdOf } from '../../../utils/date'
 
 import { MANAGER_HOURLY_SINCE, managerPayForMonth, managerPayForRange, type ManagerHoursFacts, type ManagerPay } from './managerPay'
 import { fetchPayrollGroups } from './payrollGroups'
-import { managersFor, type ManagerRateItem } from './teamSplit'
+import { managersFor, managersOverlapping, type ManagerRateItem } from './teamSplit'
 
 // Ставки управляющих (s213) — один запрос на период, только когда роль в периоде есть
 // (до `since` запроса нет вовсе, и прошлые месяцы считаются ровно как раньше).
@@ -76,7 +76,7 @@ export const fetchManagersFixedForRange = async (firstDay: Date, lastDay: Date):
   const from = ymdOf(firstDay)
   const to = ymdOf(lastDay)
   if (from > to) return 0
-  const list = managersFor(await fetchPayrollGroups(), to.slice(0, 7))
+  const list = managersOverlapping(await fetchPayrollGroups(), from.slice(0, 7), to.slice(0, 7))
   if (!list.length) return 0
   const hourly = to.slice(0, 7) >= MANAGER_HOURLY_SINCE
   const [rates, hours] = await Promise.all([
@@ -86,7 +86,7 @@ export const fetchManagersFixedForRange = async (firstDay: Date, lastDay: Date):
   const today = todayYmd()
   let total = 0
   for (const m of list) {
-    const pay = managerPayForRange({ rates: rates.get(m.docId), since: m.since, facts: hours.get(m.docId), from, to, today })
+    const pay = managerPayForRange({ rates: rates.get(m.docId), since: m.since, until: m.until, facts: hours.get(m.docId), from, to, today })
     total += pay.amount ?? 0
   }
   return total
