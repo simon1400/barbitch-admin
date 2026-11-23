@@ -22,7 +22,7 @@ import {
 } from './shift/drafts'
 import { isEnginePayrollItem } from '../../../lib/internalPayroll'
 import { gateInternalPayrolls, gateUpsellCommissions } from './shift/publishGates'
-import { korekceCarryover } from './shift/korekceCarryover'
+import { shiftBeforeCarry } from './shift/dayPayrollCarry'
 import { reportShiftClose } from './shift/journal'
 export { korekceCarryover } from './shift/korekceCarryover'
 import {
@@ -205,7 +205,7 @@ export const previewShiftResult = async (
   const [before, after, carry] = await Promise.all([
     fetchMonthlyResult(month, year),
     fetchMonthlyResult(month, year, { day: dateStr, cardSum, extraIncome }),
-    korekceCarryover(dayItems),
+    shiftBeforeCarry(dateStr, dayItems), // коррекции s210 + ранние списания дня s312
   ])
   return {
     before: before.result + carry.result,

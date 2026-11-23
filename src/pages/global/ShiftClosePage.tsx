@@ -30,6 +30,7 @@ import {
   type ShiftDelta,
 } from './fetch/shiftClose'
 import { reportShiftResult } from './fetch/shift/journal'
+import { dayPayrollCarry } from './fetch/shift/dayPayrollCarry'
 import {
   ComparisonCard,
   ServiceProvidedCard,
@@ -196,18 +197,20 @@ export default function ShiftClosePage() {
       const before = await fetchMonthlyResult(month, year)
       // перенос доли коррекции (s210) уже сидит в «до» — см. shift/korekceCarryover
       const carry = await korekceCarryover(result.serviceProvided.items)
+      // списания дня, опубликованные до закрытия (s312) — считать ДО publishShift
+      const early = await dayPayrollCarry(result.date)
       const { failures, skipped } = await publishShift(result.date, Number(cardSum), Number(extraIncome) || 0)
       setPublishSkipped(skipped)
       const after = await fetchMonthlyResult(month, year)
 
       setProfitDelta({
-        before: before.result + carry.result,
+        before: before.result + carry.result + early.result,
         after: after.result,
-        diffBefore: before.difference + carry.difference,
+        diffBefore: before.difference + carry.difference + early.difference,
         diffAfter: after.difference,
       })
       // результат смены — в журнал, для главной владельца (s258); при провалах смена не закрыта
-      if (failures.length === 0) reportShiftResult(result.date, before.result + carry.result, after.result)
+      if (failures.length === 0) reportShiftResult(result.date, before.result + carry.result + early.result, after.result)
 
       if (failures.length > 0) {
         setPublishFailures(failures)

@@ -90,6 +90,15 @@ export const fetchAllCost = <T>(
 // Fetch a single day's DRAFT records of a collection — used to preview a shift close
 // (drafts aren't counted by the published-only monthly fetches until they're published).
 // dateField 'start' → datetime range, otherwise an exact-day match on a `date` field.
+//
+// 🟥 s312: в Strapi 5 `status=draft` отдаёт черновую копию и у УЖЕ опубликованных
+// документов. Записи, которые сохраняются сразу опубликованными (списание из
+// «Корректировок», запись модуля «Směna»), месячные выборки уже посчитали — без
+// отсева предпросмотр добавлял их второй раз (23.11: списания 163 Kč → «Разниця»
+// +203 вместо +40, «Čistý zisk směny» завышен). Оставляем только черновики без
+// опубликованной версии — ровно то, что закрытие смены добавит в месяц.
+// (Изменённый черновик у опубликованной записи предпросмотр считает по
+// опубликованному значению — так же, как месячные итоги до закрытия.)
 export const fetchDayDrafts = async <T>(
   endpoint: string,
   fields: string[],
@@ -101,10 +110,17 @@ export const fetchDayDrafts = async <T>(
     dateField === 'start'
       ? { start: { $gte: `${dateStr}T00:00:00.000Z`, $lte: `${dateStr}T23:59:59.999Z` } }
       : { date: { $eq: dateStr } }
-  const query = strapiQuery(
-    { filters, fields, populate, pagination: { page: 1, pageSize: 200 }, status: 'draft' },
+  const pagination = { page: 1, pageSize: 200 }
+  const [drafts, published] = await Promise.all([
+    Axios.get(`${endpoint}?${strapiQuery({ filters, fields, populate, pagination, status: 'draft' })}`),
+    Axios.get(`${endpoint}?${strapiQuery({ filters, fields: ['id'], pagination, status: 'published' })}`),
+  ]) as unknown as [any[], any[]]
+  const publishedIds = new Set(
+    (Array.isArray(published) ? published : []).map((d: any) => d?.documentId).filter(Boolean),
   )
-  return await Axios.get(`${endpoint}?${query}`)
+  return (Array.isArray(drafts) ? drafts : []).filter(
+    (d: any) => !d?.documentId || !publishedIds.has(d.documentId),
+  ) as T[]
 }
 
 // Комиссии за дозаписи дня, которые закрытие смены ОПУБЛИКУЕТ (s197): тот же
