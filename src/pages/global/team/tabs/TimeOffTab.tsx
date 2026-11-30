@@ -23,6 +23,7 @@ import {
 } from '../fetch/timeOff'
 import { TimeOffForm } from './timeoff/TimeOffForm'
 import { ConflictList } from './timeoff/ConflictList'
+import { LegalLeaveSection } from './timeoff/LegalLeaveSection'
 
 const TYPE_BADGE: Record<TimeOffType, string> = {
   sick: 'bg-warn-bg text-warn',
@@ -237,6 +238,7 @@ export default function TimeOffTab() {
       </StatSection>
 
       {!loading && !loadError && <YearSection rows={buildYearSummaries(yearRecords, year)} year={year} />}
+      {!loadError && <LegalLeaveSection year={year} timeOffs={yearRecords} />}
     </>
   )
 }
