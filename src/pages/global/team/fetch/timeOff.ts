@@ -53,29 +53,40 @@ const DAY_MS = 86_400_000
 // ⚠️ Раньше считались только Пн–Пт. Для салона это неверно: он работает 7 дней в
 // неделю, мастера и администраторы выходят по сменам в том числе в субботу и
 // воскресенье — отпуск, начатый в воскресенье, терял день.
-export const daysInMonth = (rec: TimeOffRecord, month: number, year: number): number => {
-  const monthStart = Date.UTC(year, month, 1)
-  const monthEnd = Date.UTC(year, month + 1, 0)
-  const from = Math.max(parseDate(rec.startDate), monthStart)
-  const to = Math.min(parseDate(rec.endDate), monthEnd)
+export const daysInMonth = (rec: TimeOffRecord, month: number, year: number): number =>
+  daysInRange(rec, Date.UTC(year, month, 1), Date.UTC(year, month + 1, 0))
+
+/** Дни записи внутри [startMs, endMs] (UTC-полночи), обе границы включительно. */
+const daysInRange = (rec: TimeOffRecord, startMs: number, endMs: number): number => {
+  const from = Math.max(parseDate(rec.startDate), startMs)
+  const to = Math.min(parseDate(rec.endDate), endMs)
   if (to < from) return 0
 
   return Math.round((to - from) / DAY_MS) + 1
 }
 
+/** Дни записи внутри календарного года (переходящий 28.12–03.01 делится между годами). */
+export const daysInYear = (rec: TimeOffRecord, year: number): number =>
+  daysInRange(rec, Date.UTC(year, 0, 1), Date.UTC(year, 11, 31))
+
 // Все записи, чей период пересекается с выбранным месяцем
 export const fetchTimeOffs = async (month: number, year: number): Promise<TimeOffRecord[]> => {
-  const monthStartStr = `${year}-${pad(month + 1)}-01`
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
-  const monthEndStr = `${year}-${pad(month + 1)}-${pad(lastDay)}`
+  return fetchTimeOffsRange(`${year}-${pad(month + 1)}-01`, `${year}-${pad(month + 1)}-${pad(lastDay)}`)
+}
 
-  // Пересечение: начало <= конца месяца И конец >= начала месяца
+// Все записи, чей период пересекается с годом
+export const fetchTimeOffsYear = (year: number): Promise<TimeOffRecord[]> =>
+  fetchTimeOffsRange(`${year}-01-01`, `${year}-12-31`)
+
+const fetchTimeOffsRange = async (fromStr: string, toStr: string): Promise<TimeOffRecord[]> => {
+  // Пересечение: начало <= конца периода И конец >= начала периода
   const query =
     `/api/time-offs?` +
-    `filters[startDate][$lte]=${monthEndStr}&` +
-    `filters[endDate][$gte]=${monthStartStr}&` +
+    `filters[startDate][$lte]=${toStr}&` +
+    `filters[endDate][$gte]=${fromStr}&` +
     `populate[personal][fields][0]=name&` +
-    `pagination[pageSize]=300&sort=startDate:desc`
+    `pagination[pageSize]=500&sort=startDate:desc`
 
   const data: RawTimeOff[] = await Axios.get(query)
 
@@ -198,4 +209,45 @@ export const buildSummaries = (
   }
 
   return Array.from(map.values()).sort((a, b) => b.total - a.total)
+}
+
+export interface YearSummary {
+  documentId: string
+  name: string
+  /** все дни отпуска за год */
+  vacation: number
+  /** из них оплачиваемые */
+  vacationPaid: number
+  sick: number
+  personal: number
+  total: number
+}
+
+// Итог за год по сотруднику: дни внутри года по типам + оплачиваемый отпуск отдельно (s316)
+export const buildYearSummaries = (records: TimeOffRecord[], year: number): YearSummary[] => {
+  const map = new Map<string, YearSummary>()
+
+  for (const rec of records) {
+    const days = daysInYear(rec, year)
+    if (days === 0) continue
+    const key = rec.personal?.documentId ?? '—'
+    let entry = map.get(key)
+    if (!entry) {
+      entry = {
+        documentId: key,
+        name: rec.personal?.name ?? 'Bez zaměstnance',
+        vacation: 0,
+        vacationPaid: 0,
+        sick: 0,
+        personal: 0,
+        total: 0,
+      }
+      map.set(key, entry)
+    }
+    entry[rec.type] += days
+    if (rec.type === 'vacation' && rec.paid) entry.vacationPaid += days
+    entry.total += days
+  }
+
+  return Array.from(map.values()).sort((a, b) => b.vacation - a.vacation || b.total - a.total)
 }

@@ -9,13 +9,16 @@ import { StatSection } from '../../components/StatSection'
 import { TableWrapper } from '../../components/TableWrapper'
 import {
   fetchTimeOffs,
+  fetchTimeOffsYear,
   buildSummaries,
+  buildYearSummaries,
   daysInMonth,
   deleteTimeOff,
   TYPE_LABELS,
   type TimeOffRecord,
   type TimeOffSaveResult,
   type EmployeeSummary,
+  type YearSummary,
   type TimeOffType,
 } from '../fetch/timeOff'
 import { TimeOffForm } from './timeoff/TimeOffForm'
@@ -44,6 +47,7 @@ const blocksWord = (n: number) => (n === 1 ? 'блок' : n >= 2 && n <= 4 ? 'б
 export default function TimeOffTab() {
   const { month, setMonth, year, setYear } = useMonthYear()
   const [records, setRecords] = useState<TimeOffRecord[]>([])
+  const [yearRecords, setYearRecords] = useState<TimeOffRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -57,10 +61,12 @@ export default function TimeOffTab() {
     setLoading(true)
     setLoadError(false)
     try {
-      const data = await fetchTimeOffs(month, year)
+      const [data, yearData] = await Promise.all([fetchTimeOffs(month, year), fetchTimeOffsYear(year)])
       setRecords(data)
+      setYearRecords(yearData)
     } catch {
       setRecords([])
+      setYearRecords([])
       setLoadError(true)
     } finally {
       setLoading(false)
@@ -107,6 +113,7 @@ export default function TimeOffTab() {
       setSaved(null)
       if (editing?.documentId === rec.documentId) setEditing(null)
       setRecords((prev) => prev.filter((r) => r.documentId !== rec.documentId))
+      setYearRecords((prev) => prev.filter((r) => r.documentId !== rec.documentId))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -228,7 +235,54 @@ export default function TimeOffTab() {
           </TableWrapper>
         )}
       </StatSection>
+
+      {!loading && !loadError && <YearSection rows={buildYearSummaries(yearRecords, year)} year={year} />}
     </>
+  )
+}
+
+const dash = (n: number, cls: string) => ({
+  title: n ? String(n) : '—',
+  className: `text-right ${n ? cls : 'text-ink-disabled'}`,
+})
+
+// Итог за весь выбранный год по сотрудникам (s316): сколько дней отпуска, из них оплачиваемых
+function YearSection({ rows, year }: { rows: YearSummary[]; year: number }) {
+  return (
+    <StatSection title={`За ${year} год`} id="timeoff-year" count={rows.length} defaultOpen>
+      {rows.length === 0 ? (
+        <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
+          За {year} год записей нет.
+        </div>
+      ) : (
+        <TableWrapper>
+          <table className="w-full text-left min-w-[620px]" data-testid="timeoff-year">
+            <thead>
+              <tr>
+                <Cell title="Сотрудник" asHeader />
+                <Cell title="Отпуск" asHeader className="text-right" />
+                <Cell title="из них оплач." asHeader className="text-right" />
+                <Cell title="Больничный" asHeader className="text-right" />
+                <Cell title="Личный" asHeader className="text-right" />
+                <Cell title="Всего дней" asHeader className="text-right" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.documentId}>
+                  <Cell title={r.name} className="text-[14px] font-bold text-ink" />
+                  <Cell {...dash(r.vacation, 'text-info font-bold')} />
+                  <Cell {...dash(r.vacationPaid, 'text-pos font-bold')} />
+                  <Cell {...dash(r.sick, 'text-warn font-bold')} />
+                  <Cell {...dash(r.personal, 'text-warn font-bold')} />
+                  <Cell title={String(r.total)} className="text-right text-[14px] font-extrabold text-brand-dark" />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrapper>
+      )}
+    </StatSection>
   )
 }
 
