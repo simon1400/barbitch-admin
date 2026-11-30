@@ -65,10 +65,6 @@ const daysInRange = (rec: TimeOffRecord, startMs: number, endMs: number): number
   return Math.round((to - from) / DAY_MS) + 1
 }
 
-/** Дни записи внутри календарного года (переходящий 28.12–03.01 делится между годами). */
-export const daysInYear = (rec: TimeOffRecord, year: number): number =>
-  daysInRange(rec, Date.UTC(year, 0, 1), Date.UTC(year, 11, 31))
-
 // Все записи, чей период пересекается с выбранным месяцем
 export const fetchTimeOffs = async (month: number, year: number): Promise<TimeOffRecord[]> => {
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
@@ -209,45 +205,4 @@ export const buildSummaries = (
   }
 
   return Array.from(map.values()).sort((a, b) => b.total - a.total)
-}
-
-export interface YearSummary {
-  documentId: string
-  name: string
-  /** все дни отпуска за год */
-  vacation: number
-  /** из них оплачиваемые */
-  vacationPaid: number
-  sick: number
-  personal: number
-  total: number
-}
-
-// Итог за год по сотруднику: дни внутри года по типам + оплачиваемый отпуск отдельно (s316)
-export const buildYearSummaries = (records: TimeOffRecord[], year: number): YearSummary[] => {
-  const map = new Map<string, YearSummary>()
-
-  for (const rec of records) {
-    const days = daysInYear(rec, year)
-    if (days === 0) continue
-    const key = rec.personal?.documentId ?? '—'
-    let entry = map.get(key)
-    if (!entry) {
-      entry = {
-        documentId: key,
-        name: rec.personal?.name ?? 'Bez zaměstnance',
-        vacation: 0,
-        vacationPaid: 0,
-        sick: 0,
-        personal: 0,
-        total: 0,
-      }
-      map.set(key, entry)
-    }
-    entry[rec.type] += days
-    if (rec.type === 'vacation' && rec.paid) entry.vacationPaid += days
-    entry.total += days
-  }
-
-  return Array.from(map.values()).sort((a, b) => b.vacation - a.vacation || b.total - a.total)
 }
