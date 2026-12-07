@@ -82,6 +82,8 @@ export interface TodayVoucher {
   sum: number
   dateOrder: string | null
   datePay: string | null
+  /** s325: оплачен картой на сайте, но письмо с PDF не ушло (у старого сервера поля нет) */
+  mailFailed?: boolean
 }
 
 export interface TodayOverview {

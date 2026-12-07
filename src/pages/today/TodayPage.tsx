@@ -324,16 +324,17 @@ export default function TodayPage() {
           {...defs.vouchers}
           loading={first}
           hideOk
-          okText="Новых оплат за неделю нет"
+          okText="Все potvrzení за неделю ушли"
           link={{ to: '/voucher-confirmation', label: 'Potvrzení voucheru' }}
         >
-          <div className={smallCls}>Оплачены за 7 дней — проверьте, что potvrzení отправлено:</div>
+          {/* s325: оплаченные картой на сайте получают письмо сами — сюда попадают только те, где оно не ушло */}
+          <div className={smallCls}>Оплачены за 7 дней, potvrzení само не ушло — отправьте его:</div>
           {paid.map((v) => (
             <TodayRow key={v.documentId} to="/voucher-confirmation" aside={<b className="text-ink">{kc(v.sum)}</b>}>
               <b className="text-ink">{v.name.trim()}</b>
               {v.for && ` → ${v.for}`}
               <div className={smallCls}>
-                № {v.idVoucher} · оплачен {dm(v.datePay)}
+                № {v.idVoucher} · оплачен {dm(v.datePay)} · {v.mailFailed ? <b className="text-ink">картой на сайте, письмо не ушло</b> : 'не через сайт'}
               </div>
             </TodayRow>
           ))}
