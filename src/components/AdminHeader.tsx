@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { UserRole } from '../types/admin'
-import { canSeeTab, modulesForRole, type ModuleDef } from '../moduleAccess'
+import { canSeeTab, modulesForRole, type RoleModuleDef } from '../moduleAccess'
 import { subnavForPathname } from '../subnav'
 import { getSessionRole, logout } from '../services/auth'
 import { LogoIcon } from '../icons/Logo'
@@ -155,7 +155,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
   }, [moreOpen])
 
   const home = role ? HOME_BY_ROLE[role] : '/'
-  const modules: ModuleDef[] = modulesForRole(role)
+  const modules: RoleModuleDef[] = modulesForRole(role)
   const items: NavItem[] = [{ path: home, label: 'Главная' }, ...modules]
 
   // мало пунктов (administrator/master) → всё инлайн без «Ещё»

@@ -15,8 +15,9 @@ export interface ModuleDef {
   roles: UserRole[]
   // модуль с вложенными URL-табами (подсветка пункта и матч гейта по startsWith)
   hasTabs?: boolean
-  // второстепенный модуль — в шапке уходит в дропдаун «Ещё» (если у роли модулей много)
-  more?: boolean
+  // второстепенный модуль — в шапке уходит в дропдаун «Ещё» (если у роли модулей много);
+  // список ролей = в «Ещё» только у них, у остальных на виду (s325). modulesForRole отдаёт boolean
+  more?: boolean | UserRole[]
   // вкладки модуля с hasTabs, закрытые части его ролей: сегмент URL → кто видит
   // (пункт саб-меню + внутристраничный гейт); вкладки вне списка — все roles модуля
   tabRoles?: Record<string, UserRole[]>
@@ -45,21 +46,23 @@ const MODULES: ModuleDef[] = [
   },
   // плановый график мастеров (s218): администратор видит и ПРЕДЛАГАЕТ изменения дня
   // (действуют после согласования руководства); мастер сам себе ничего не меняет
-  { path: '/schedule', label: 'График мастеров', roles: ['owner', 'manager', 'administrator'] },
+  // s325 (владелец): у руководства — в «Ещё», у администратора на виду
+  { path: '/schedule', label: 'График мастеров', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
   // недельный график смен администраторов (s278): администраторки заполняют сами (прошлые недели
   // только чтение, удаления нет — гейт на сервере); руководство правит его в «Команда → Смены»
   { path: '/rozpis', label: 'Rozpis směn', roles: ['administrator'] },
-  { path: '/upsell', label: 'Дозаписи', roles: ['owner', 'manager', 'administrator'] },
+  { path: '/upsell', label: 'Дозаписи', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
   // склад расходников (s251): считать/приход/«došlo» — все три роли; позиции и цены —
   // руководство (гейт вкладки «Nastavení» и цен — на сервере). hasTabs — подсветка пункта на
   // /stock/i/… и /stock/l/… (экраны QR-ярлыков).
   { path: '/stock', label: 'Sklad', roles: ['owner', 'manager', 'administrator'], hasTabs: true },
   { path: '/global/catalog', label: 'Каталог услуг', roles: ['owner', 'manager', 'administrator'] },
   { path: '/global/shift-close', label: 'Uzavření směny', roles: ['owner', 'manager'] },
-  { path: '/voucher-confirmation', label: 'Potvrzení voucheru', roles: ['owner', 'manager'] },
+  { path: '/voucher-confirmation', label: 'Potvrzení voucheru', roles: ['owner', 'manager'], more: true },
   // s274: poptávky firemních voucherů z webu /firemni-vouchery — stav a poznámka
-  { path: '/firemni-poptavky', label: 'Firemní poptávky', roles: ['owner', 'manager'] },
-  { path: '/global/expenses', label: 'Затраты', roles: ['owner', 'manager'], more: true },
+  { path: '/firemni-poptavky', label: 'Firemní poptávky', roles: ['owner', 'manager'], more: true },
+  // s325 (владелец): «Затраты» — на виду, не в «Ещё»
+  { path: '/global/expenses', label: 'Затраты', roles: ['owner', 'manager'] },
   { path: '/email-campaign', label: 'Email kampaň', roles: ['owner'], more: true },
   { path: '/global/loyalty', label: 'Лояльность', roles: ['owner', 'manager'], more: true },
   {
@@ -74,9 +77,16 @@ const MODULES: ModuleDef[] = [
   { path: '/me', label: 'Мои данные', roles: ['manager', 'administrator', 'master'], more: true },
 ]
 
+// Модуль глазами одной роли: `more` уже решён для неё (boolean)
+export type RoleModuleDef = Omit<ModuleDef, 'more'> & { more?: boolean }
+
 // Модули, доступные роли (порядок = порядок в меню)
-export const modulesForRole = (role: UserRole | null): ModuleDef[] =>
-  role ? MODULES.filter((m) => m.roles.includes(role)) : []
+export const modulesForRole = (role: UserRole | null): RoleModuleDef[] =>
+  role
+    ? MODULES.filter((m) => m.roles.includes(role)).map((m) =>
+        Array.isArray(m.more) ? { ...m, more: m.more.includes(role) } : (m as RoleModuleDef),
+      )
+    : []
 
 // Доступ роли к модулю по его каноническому path
 export const canAccessModule = (path: string, role: string | null): boolean => {
