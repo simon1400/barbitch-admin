@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { errMsg } from '../../lib/errMsg'
 import { sendCampaign, skippedSummary } from '../../lib/campaignApi'
 import { formCardCls, hintCls, kickerCls, pageShellCls } from '../../ui/kit'
+import { ScheduledCampaigns } from './ScheduledCampaigns'
 
 // Example emails list for bulk
 const exampleBulkEmails = `example1@email.com
@@ -23,7 +24,31 @@ interface TemplateConfig {
   exampleJson: string
 }
 
+const NO_VARS_EXAMPLE = JSON.stringify([{ email: 'example1@email.com' }, { email: 'example2@email.com' }], null, 2)
+
 const templates: Record<string, TemplateConfig> = {
+  // s323: декабрьские письма — без переменных, обычно уходят сами (блок выше)
+  'xmas-termine': {
+    name: 'Vánoce: poslední termíny',
+    title: 'Stihni to do Vánoc: poslední volné termíny',
+    subject: 'Stihni to do Vánoc: poslední volné termíny',
+    variables: [],
+    exampleJson: NO_VARS_EXAMPLE,
+  },
+  'xmas-voucher': {
+    name: 'Vánoce: voucher',
+    title: 'Dárek, který si vybere sama: voucher do Bar.Bitch',
+    subject: 'Dárek, který si vybere sama: voucher do Bar.Bitch',
+    variables: [],
+    exampleJson: NO_VARS_EXAMPLE,
+  },
+  silvestr: {
+    name: 'Silvestr',
+    title: 'Silvestr se blíží. Máš nehty?',
+    subject: 'Silvestr se blíží. Máš nehty?',
+    variables: [],
+    exampleJson: NO_VARS_EXAMPLE,
+  },
   'birthday-discount': {
     name: 'Narozeninová sleva',
     title: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
@@ -140,6 +165,8 @@ const EmailCampaignPage = () => {
           <p className={`m-0 mb-[18px] ${hintCls}`}>
             Odeslat marketingové emaily zákazníkům s personalizací nebo hromadně
           </p>
+
+          <ScheduledCampaigns />
 
           <div className={`${formCardCls} max-w-4xl`}>
             <form onSubmit={handleSendEmails} className="space-y-6">

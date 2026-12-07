@@ -92,3 +92,75 @@ export const skippedSummary = (s: CampaignSkipped | undefined): string => {
   if (s.duplicate) parts.push(`дубли: ${s.duplicate}`)
   return parts.join(', ')
 }
+
+// ── s323: отложенные кампании (api::scheduled-campaign, только владелец) ──
+
+export type ScheduledStatus = 'planned' | 'sending' | 'sent' | 'cancelled' | 'failed'
+
+export interface SegmentCounts {
+  clients: number
+  invalid: number
+  duplicate: number
+  optOut: number
+  blacklisted: number
+  noVisit: number
+  recentVisit: number
+  futureBooking: number
+  total: number
+}
+
+export interface ScheduledPreview {
+  at: string
+  counts: SegmentCounts
+  test: { sent: boolean; to: string | null; reason: string | null }
+  manual: boolean
+}
+
+export interface ScheduledCampaign {
+  documentId: string
+  name: string
+  template: string
+  subject: string
+  preheader: string
+  segment: string
+  segmentLabel: string
+  sendAt: string
+  campaignStatus: ScheduledStatus
+  previewSentAt: string | null
+  sentAt: string | null
+  result: {
+    queued: number | null
+    sent: number
+    failed: number
+    skipped: number
+    segmentCounts: SegmentCounts | null
+    preview: ScheduledPreview | null
+    stopReason: string | null
+    finishedAt: string | null
+  }
+  stats: {
+    byLink: { count: number; sum: number }
+    after7d: { count: number; sum: number; clients: number }
+    windowClosed: boolean
+  } | null
+}
+
+const ownerFetch = async (path: string, method = 'GET') => {
+  const res = await fetch(`${strapiUrl}/api/campaign/scheduled${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${getToken() || ''}` },
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data?.error?.message || `Chyba ${res.status}`)
+  return data
+}
+
+export const fetchScheduledCampaigns = async (): Promise<ScheduledCampaign[]> =>
+  ((await ownerFetch('')) as { data: ScheduledCampaign[] }).data || []
+
+export const cancelScheduledCampaign = async (documentId: string): Promise<void> => {
+  await ownerFetch(`/${encodeURIComponent(documentId)}/cancel`, 'POST')
+}
+
+export const testScheduledCampaign = async (documentId: string): Promise<ScheduledPreview> =>
+  (await ownerFetch(`/${encodeURIComponent(documentId)}/test`, 'POST')) as ScheduledPreview
