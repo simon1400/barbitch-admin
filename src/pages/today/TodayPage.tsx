@@ -106,6 +106,7 @@ export default function TodayPage() {
   const korekce = o?.korekcePending ?? []
   const paid = o?.vouchers.paidRecent ?? []
   const unpaid = o?.vouchers.unpaid ?? []
+  const paper = o?.vouchers.paper ?? []
 
   const pb = data?.pendingBlocks
   const blocks = pb?.ok ? pb.data : []
@@ -172,7 +173,8 @@ export default function TodayPage() {
     shifts: { title: 'Незакрытые смены', count: o ? shifts.length : null, error: overviewErr },
     smena: { title: 'Смена администраторов', count: smData ? smMissing.length + smDiffs.length + smUnread.length : null, error: sm && !sm.ok ? sm.error : null },
     // ваучеры: оплаченных нет → «в порядке», даже если есть неоплаченные заказы (это подсказка, не действие)
-    vouchers: { title: 'Ваучеры', count: o ? paid.length : null, error: overviewErr },
+    // s329: + бумажные ваучеры, которые ещё не напечатаны / не переданы
+    vouchers: { title: 'Ваучеры', count: o ? paid.length + paper.length : null, error: overviewErr },
     'staff-docs': { title: 'Документы и договоры — сроки', count: sr?.ok ? staffDocs.length + staffContracts.length : null, error: sr && !sr.ok ? sr.error : null },
     'owner-tasks': {
       // s262: у владельца здесь и поручения администраторам
@@ -327,8 +329,21 @@ export default function TodayPage() {
           okText="Все potvrzení за неделю ушли"
           link={{ to: '/voucher-confirmation', label: 'Potvrzení voucheru' }}
         >
+          {/* s329: бумажные — напечатать и передать / отправить (блок «Tištěné vouchery» в модуле) */}
+          {paper.length > 0 && <div className={smallCls}>Бумажные — напечатать и выдать / отправить:</div>}
+          {paper.map((v) => (
+            <TodayRow key={v.documentId} to="/voucher-confirmation#tistene-vouchery" aside={<b className="text-ink">{kc(v.sum)}</b>}>
+              <b className="text-ink">{v.name.trim()}</b>
+              {v.for && ` → ${v.for}`}
+              <div className={smallCls}>
+                № {v.idVoucher} · {v.delivery === 'packeta' ? 'Zásilkovna' : 'самовывоз'} ·{' '}
+                {v.status === 'printed' ? 'напечатан, не передан' : 'не напечатан'} · оплачен {dm(v.datePay)}
+                {v.waitDays > 1 && <b className="text-neg"> · ждёт {v.waitDays} раб. дн.</b>}
+              </div>
+            </TodayRow>
+          ))}
           {/* s325: оплаченные картой на сайте получают письмо сами — сюда попадают только те, где оно не ушло */}
-          <div className={smallCls}>Оплачены за 7 дней, potvrzení само не ушло — отправьте его:</div>
+          {paid.length > 0 && <div className={smallCls}>Оплачены за 7 дней, potvrzení само не ушло — отправьте его:</div>}
           {paid.map((v) => (
             <TodayRow key={v.documentId} to="/voucher-confirmation" aside={<b className="text-ink">{kc(v.sum)}</b>}>
               <b className="text-ink">{v.name.trim()}</b>

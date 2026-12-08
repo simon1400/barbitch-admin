@@ -1,7 +1,7 @@
 // s328: «Prodej v salonu» — zákazník platí voucher na místě (terminál / hotově), administrátorka
 // nebo vedení vyplní formulář, server vytvoří zaplacený voucher (číslo, cena z katalogu jako
 // na webu) a pošle e-mail s PDF. Opakování se stejným requestId nevytvoří druhý voucher.
-import type { SalonCatalogItem, SalonPayMethod, SalonSaleResult } from './fetch'
+import type { SalonCatalogItem, SalonPayMethod, SalonSaleResult, VoucherDelivery } from './fetch'
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -18,7 +18,7 @@ import {
   labelCls,
   selectCls,
 } from '../../ui/kit'
-import { fetchSalonCatalog, sellSalonVoucher } from './fetch'
+import { DELIVERY_LABEL, DELIVERY_SURCHARGE, fetchSalonCatalog, openVoucherPrint, sellSalonVoucher } from './fetch'
 
 const NAME_MAX = 40
 
@@ -27,13 +27,51 @@ const itemLabel = (i: SalonCatalogItem) =>
 
 const newRequestId = () => crypto.randomUUID()
 
-const EMPTY = { voucherId: '', forName: '', fromName: '', email: '', phone: '' }
+const EMPTY = {
+  voucherId: '',
+  forName: '',
+  fromName: '',
+  email: '',
+  phone: '',
+  // s329: Zásilkovna — příjemce zásilky a výdejní místo (ručně, z mapy zasilkovna.cz)
+  recipientName: '',
+  pointId: '',
+  pointName: '',
+  pointAddress: '',
+}
+
+// s329: čtyři formy voucheru (PAPER_VOUCHER_PROMPT.md §1). Doplatek počítá server, tady jen k zobrazení.
+// Zásilkovna zatím vypnutá (majitel 08.12: etapa A jen vyzvednutí, bez smlouvy ji odmítne i server) —
+// v etapě B přepnout na true.
+const SALON_PACKETA_ENABLED = false
+const DELIVERY_OPTIONS: { value: VoucherDelivery; hint: string }[] = [
+  { value: 'email', hint: 'PDF přijde e-mailem hned' },
+  { value: 'handover', hint: 'Vytisknete a předáte hned teď' },
+  { value: 'pickup', hint: 'Vytisknete později, zákaznice si přijde, dostane e-mail' },
+  ...(SALON_PACKETA_ENABLED
+    ? [{ value: 'packeta' as const, hint: 'Pošlete na výdejní místo / Z-BOX, dostane e-mail s číslem zásilky' }]
+    : []),
+]
+
+const doneText = (r: SalonSaleResult) => {
+  if (r.delivery === 'handover') return '✓ Voucher je vyřízený — vytiskněte ho a předejte zákaznici.'
+  if (r.delivery === 'email') {
+    return r.mailSent
+      ? `✓ E-mail s PDF odeslán na ${r.email}`
+      : `Voucher je vytvořený, ale e-mail neodešel: ${r.mailError || 'neznámá chyba'}. Zkuste ho poslat znovu.`
+  }
+  const next = 'Voucher je v bloku „Tištěné vouchery – k vyřízení“ nahoře.'
+  return r.mailSent
+    ? `✓ E-mail o zaplacení odeslán na ${r.email}. ${next}`
+    : `Voucher je vytvořený, ale e-mail o zaplacení neodešel: ${r.mailError || 'neznámá chyba'}. ${next}`
+}
 
 export const SalonSaleCard = () => {
   const [catalog, setCatalog] = useState<SalonCatalogItem[] | null>(null)
   const [catalogError, setCatalogError] = useState('')
   const [form, setForm] = useState(EMPTY)
   const [payMethod, setPayMethod] = useState<SalonPayMethod | ''>('')
+  const [delivery, setDelivery] = useState<VoucherDelivery>('email')
   const [requestId, setRequestId] = useState(newRequestId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -51,6 +89,9 @@ export const SalonSaleCard = () => {
 
   const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))
+  const surcharge = DELIVERY_SURCHARGE[delivery]
+  const total = selected ? selected.price + surcharge : null
+  const emailOptional = delivery === 'handover'
 
   // Po vytvoření voucheru se formulář zamkne: opakování jde se stejným requestId (jen dopošle e-mail).
   const locked = Boolean(result)
@@ -61,27 +102,60 @@ export const SalonSaleCard = () => {
     if (!result) {
       if (!selected) return setError('Vyberte voucher')
       if (!payMethod) return setError('Vyberte, jak zákazník zaplatil')
+      const where =
+        delivery === 'email'
+          ? `a odešle se na ${form.email.trim()}`
+          : delivery === 'handover'
+            ? 'a hned se otevře k tisku'
+            : 'a přidá se do „Tištěné vouchery – k vyřízení“'
       const ok = window.confirm(
-        `Zákazník už zaplatil ${kc(selected.price)} ${payMethod === 'card' ? 'kartou' : 'hotově'}?\n\n` +
-          `Vytvoří se voucher pro „${form.forName.trim()}“ a odešle se na ${form.email.trim()}.`,
+        `Zákazník už zaplatil ${kc(selected.price + surcharge)} ${payMethod === 'card' ? 'kartou' : 'hotově'}?` +
+          (surcharge ? ` (voucher ${kc(selected.price)} + ${kc(surcharge)} doplatek)` : '') +
+          `\n\nVytvoří se voucher pro „${form.forName.trim()}“ ${where}.`,
       )
       if (!ok) return
     }
+    // „předán hned“: okno k tisku otevřít už při kliknutí, jinak ho prohlížeč po čekání zablokuje
+    const printWin = !result && delivery === 'handover' ? window.open('', '_blank') : null
     setBusy(true)
     setError('')
     try {
-      const r = await sellSalonVoucher({ requestId, ...form, payMethod: payMethod as SalonPayMethod })
+      const r = await sellSalonVoucher({
+        requestId,
+        voucherId: form.voucherId,
+        forName: form.forName,
+        fromName: form.fromName,
+        email: form.email,
+        phone: form.phone,
+        payMethod: payMethod as SalonPayMethod,
+        delivery,
+        ...(delivery === 'packeta'
+          ? {
+              recipientName: form.recipientName,
+              pickupPoint: { id: form.pointId.trim(), name: form.pointName, street: form.pointAddress },
+            }
+          : {}),
+      })
       setResult(r)
+      if (printWin) await openVoucherPrint(r.documentId, printWin).catch((e) => setError(errMsg(e, 'PDF k tisku se nepodařilo otevřít')))
     } catch (err) {
+      printWin?.close()
       setError(errMsg(err, 'Voucher se nepodařilo vytvořit'))
     } finally {
       setBusy(false)
     }
   }
 
+  const printAgain = () => {
+    if (!result) return
+    const win = window.open('', '_blank')
+    openVoucherPrint(result.documentId, win).catch((e) => setError(errMsg(e, 'PDF k tisku se nepodařilo otevřít')))
+  }
+
   const reset = () => {
     setForm(EMPTY)
     setPayMethod('')
+    setDelivery('email')
     setResult(null)
     setError('')
     setRequestId(newRequestId())
@@ -92,7 +166,7 @@ export const SalonSaleCard = () => {
       <h2 className={cardTitleCls}>Prodej voucheru v salonu</h2>
       <p className={`m-0 mt-1 mb-4 ${hintCls}`}>
         Zákazník platí na místě (terminál nebo hotově). Po zaplacení vyplňte formulář — voucher se
-        vytvoří a do e-mailu přijde PDF, stejně jako při nákupu na webu. Platí 6 měsíců.
+        vytvoří a podle formy přijde PDF e-mailem, nebo ho vytisknete na růžový papír. Platí 6 měsíců.
       </p>
 
       {catalogError && <p className="m-0 mb-3 text-sm font-semibold text-neg">{catalogError}</p>}
@@ -132,6 +206,28 @@ export const SalonSaleCard = () => {
         </div>
 
         <div>
+          <div className={labelCls}>Forma voucheru</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {DELIVERY_OPTIONS.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                disabled={locked}
+                onClick={() => setDelivery(o.value)}
+                aria-pressed={delivery === o.value}
+                className={`${chipCls(delivery === o.value)} !text-left !py-2 !h-auto`}
+              >
+                <span className="block font-bold">
+                  {DELIVERY_LABEL[o.value]}
+                  {DELIVERY_SURCHARGE[o.value] ? ` +${kc(DELIVERY_SURCHARGE[o.value])}` : ''}
+                </span>
+                <span className="block text-[12px] font-medium opacity-80">{o.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
           <label htmlFor="salon-for" className={labelCls}>
             Jméno obdarované (tiskne se na voucher)
           </label>
@@ -168,7 +264,7 @@ export const SalonSaleCard = () => {
           </div>
           <div>
             <label htmlFor="salon-phone" className={labelCls}>
-              Telefon (nepovinné)
+              {delivery === 'packeta' ? 'Telefon (pro Zásilkovnu)' : 'Telefon (nepovinné)'}
             </label>
             <input
               id="salon-phone"
@@ -185,7 +281,11 @@ export const SalonSaleCard = () => {
 
         <div>
           <label htmlFor="salon-email" className={labelCls}>
-            E-mail — kam poslat voucher
+            {delivery === 'email'
+              ? 'E-mail — kam poslat voucher'
+              : emailOptional
+                ? 'E-mail (nepovinné)'
+                : 'E-mail — kam napsat, až bude voucher připravený / odeslaný'}
           </label>
           <input
             id="salon-email"
@@ -193,11 +293,82 @@ export const SalonSaleCard = () => {
             value={form.email}
             onChange={set('email')}
             disabled={locked}
-            required
+            required={!emailOptional}
             className={`${inputCls} w-full`}
             placeholder="petra@email.cz"
           />
         </div>
+
+        {delivery === 'packeta' && (
+          <div className="p-3 rounded-lg bg-surface-tile space-y-3">
+            <p className={`m-0 ${hintCls}`}>
+              Výdejní místo najděte na mapě zasilkovna.cz/pobocky a opište jeho číslo (ID) a název. Zásilku pak
+              založíte v kabinetu Zásilkovny z bloku „Tištěné vouchery“.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="salon-recipient" className={labelCls}>
+                  Příjemce zásilky (jméno a příjmení)
+                </label>
+                <input
+                  id="salon-recipient"
+                  value={form.recipientName}
+                  onChange={set('recipientName')}
+                  disabled={locked}
+                  maxLength={80}
+                  className={`${inputCls} w-full`}
+                  placeholder="Petra Nováková"
+                />
+              </div>
+              <div>
+                <label htmlFor="salon-point-id" className={labelCls}>
+                  Číslo (ID) výdejního místa
+                </label>
+                <input
+                  id="salon-point-id"
+                  value={form.pointId}
+                  onChange={set('pointId')}
+                  disabled={locked}
+                  inputMode="numeric"
+                  maxLength={12}
+                  className={`${inputCls} w-full`}
+                  placeholder="např. 1234"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="salon-point-name" className={labelCls}>
+                  Název místa
+                </label>
+                <input
+                  id="salon-point-name"
+                  value={form.pointName}
+                  onChange={set('pointName')}
+                  disabled={locked}
+                  maxLength={120}
+                  className={`${inputCls} w-full`}
+                  placeholder="Z-BOX Brno, Křenová"
+                />
+              </div>
+              <div>
+                <label htmlFor="salon-point-address" className={labelCls}>
+                  Adresa místa
+                </label>
+                <input
+                  id="salon-point-address"
+                  value={form.pointAddress}
+                  onChange={set('pointAddress')}
+                  disabled={locked}
+                  maxLength={120}
+                  className={`${inputCls} w-full`}
+                  placeholder="Křenová 1, 602 00 Brno"
+                />
+              </div>
+            </div>
+            <p className={`m-0 ${hintCls}`}>Telefon výše je pro Zásilkovnu povinný.</p>
+          </div>
+        )}
 
         <div>
           <div className={labelCls}>Zaplaceno</div>
@@ -221,6 +392,20 @@ export const SalonSaleCard = () => {
           </div>
         </div>
 
+        {total !== null && (
+          <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
+            <span className="text-[14px] font-bold text-ink-body">
+              K zaplacení
+              {surcharge ? (
+                <span className={`block ${hintCls}`}>
+                  voucher {kc(selected!.price)} + {kc(surcharge)} doplatek za tištěný voucher
+                </span>
+              ) : null}
+            </span>
+            <span className="text-[28px] font-extrabold text-brand-dark whitespace-nowrap">{kc(total)}</span>
+          </div>
+        )}
+
         {error && <p className="m-0 text-sm font-semibold text-neg">{error}</p>}
 
         {result && (
@@ -231,20 +416,22 @@ export const SalonSaleCard = () => {
           >
             <div>
               Voucher № {result.idVoucher} · {kc(result.price)}
+              {result.surcharge ? ` + ${kc(result.surcharge)}` : ''}
               {result.serviceName ? ` · ${result.serviceName}` : ''} · platí do {result.validUntil}
             </div>
-            <div className="mt-1">
-              {result.mailSent
-                ? `✓ E-mail s PDF odeslán na ${result.email}`
-                : `Voucher je vytvořený, ale e-mail neodešel: ${result.mailError || 'neznámá chyba'}. Zkuste ho poslat znovu.`}
-            </div>
+            <div className="mt-1">{doneText(result)}</div>
           </div>
         )}
 
         <div className="flex gap-3 flex-wrap pt-1">
           {!result && (
             <button type="submit" disabled={busy || !catalog} className={`${btnPinkCls} !px-6 !py-3 !text-[14px]`}>
-              {busy ? 'Vytvářím…' : 'Zaplaceno — vytvořit a poslat'}
+              {busy ? 'Vytvářím…' : delivery === 'email' ? 'Zaplaceno — vytvořit a poslat' : 'Zaplaceno — vytvořit voucher'}
+            </button>
+          )}
+          {result && result.delivery === 'handover' && (
+            <button type="button" onClick={printAgain} className={`${btnPinkCls} !px-6 !py-3`}>
+              🖨 Vytisknout voucher
             </button>
           )}
           {result && !result.mailSent && (

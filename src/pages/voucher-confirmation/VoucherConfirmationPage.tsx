@@ -4,6 +4,7 @@ import { formCardCls, hintCls, kickerCls, pageShellCls } from '../../ui/kit'
 import { Axios } from '../../lib/api'
 import { sendVoucherConfirmation } from '../../lib/campaignApi'
 import { CardPaymentsCard } from './CardPaymentsCard'
+import { PaperQueueCard } from './PaperQueueCard'
 import { SalonSaleCard } from './SalonSaleCard'
 import { useAppContext } from '../../context/useAppContext'
 
@@ -17,13 +18,19 @@ interface FormData {
   serviceName?: string
   /** s328: částka vybraného voucheru — podle ní se vybere šablona PDF */
   sum?: number
+  /** s329: tištěný voucher — PDF e-mailem se neposílá nikdy */
+  paper?: boolean
 }
 
 /** s328: šablony PDF na částku (client public/vouchers/<sum>.pdf). Voucher na službu má vlastní. */
 const PDF_AMOUNTS = [500, 1000, 1500, 2000]
 
 const canAttachPdf = (f: FormData): boolean =>
-  Number(f.sum) > 0 && (Boolean(f.serviceName) || PDF_AMOUNTS.includes(Number(f.sum)))
+  !f.paper && Number(f.sum) > 0 && (Boolean(f.serviceName) || PDF_AMOUNTS.includes(Number(f.sum)))
+
+/** s329: tištěný voucher (vyzvednutí / Zásilkovna / předán hned) */
+const isPaper = (v: { deliveryMethod?: string | null }) =>
+  Boolean(v.deliveryMethod) && v.deliveryMethod !== 'email'
 
 interface Voucher {
   id: number
@@ -42,6 +49,8 @@ interface Voucher {
   serviceName?: string | null
   /** s275: `paid` = zaplaceno kartou (e-mail s PDF odešel sám), `refunded` = peníze vráceny. */
   paymentStatus?: 'manual' | 'pending' | 'paid' | 'cancelled' | 'refunded' | null
+  /** s329: email | pickup | packeta | handover */
+  deliveryMethod?: string | null
 }
 
 const VoucherConfirmationPage = () => {
@@ -116,6 +125,7 @@ const VoucherConfirmationPage = () => {
         validUntil: formattedDate,
         serviceName: voucher.serviceName || undefined,
         sum: Number(voucher.sum) || undefined,
+        paper: isPaper(voucher),
       })
       setAttachPdf(true)
     }
@@ -173,6 +183,8 @@ const VoucherConfirmationPage = () => {
           <div className={kickerCls}>Barbitch Admin</div>
           <h1 className="m-0 mb-[18px] text-[24px] leading-[1.2] font-extrabold text-ink">Vouchery</h1>
 
+          <PaperQueueCard />
+
           <SalonSaleCard />
 
           {isManagement && (
@@ -204,13 +216,13 @@ const VoucherConfirmationPage = () => {
                     <option value="">-- Vyberte voucher nebo vyplňte ručně --</option>
                     {vouchers.map((voucher) => (
                       <option key={voucher.id} value={voucher.id}>
-                        {voucher.paymentStatus === 'paid' ? '💳 ' : ''}#{voucher.idVoucher} - {voucher.name} → {voucher.for} ({voucher.serviceName ? `${voucher.serviceName}, ` : ''}{voucher.sum} Kč) - {new Date(voucher.dateOrder).toLocaleDateString('cs-CZ')}
+                        {voucher.paymentStatus === 'paid' ? '💳 ' : ''}{isPaper(voucher) ? '📮 ' : ''}#{voucher.idVoucher} - {voucher.name} → {voucher.for} ({voucher.serviceName ? `${voucher.serviceName}, ` : ''}{voucher.sum} Kč) - {new Date(voucher.dateOrder).toLocaleDateString('cs-CZ')}
                       </option>
                     ))}
                   </select>
                 )}
                 <p className="text-sm font-normal text-ink-soft mt-1">
-                  Zobrazeny pouze vouchery bez dateRealized. 💳 = zaplaceno kartou, e-mail s PDF už odešel sám.
+                  Zobrazeny pouze vouchery bez dateRealized. 💳 = zaplaceno kartou, e-mail s PDF už odešel sám. 📮 = tištěný voucher (bez PDF, vyřizuje se v bloku nahoře).
                 </p>
                 {formData.serviceName && (
                   <p className="text-sm font-semibold text-pink-700 mt-1">
@@ -326,7 +338,9 @@ const VoucherConfirmationPage = () => {
                   Přiložit PDF voucheru
                 </label>
                 <p className="text-sm font-normal text-ink-soft mt-1">
-                  {!selectedVoucherId || !formData.sum
+                  {formData.paper
+                    ? 'Tištěný voucher — PDF se e-mailem neposílá (zákaznice dostane papírový).'
+                    : !selectedVoucherId || !formData.sum
                     ? 'PDF jde přiložit jen k voucheru vybranému ze seznamu.'
                     : canAttachPdf(formData)
                       ? `PDF se vyplní jménem „${formData.recipientName || '…'}“, číslem a platností z formuláře.`

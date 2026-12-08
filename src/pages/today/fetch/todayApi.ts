@@ -92,7 +92,23 @@ export interface TodayOverview {
   unclosedVisits: UnclosedVisit[]
   openShifts: OpenShift[]
   korekcePending: KorekcePending[]
-  vouchers: { paidRecent: TodayVoucher[]; unpaid: TodayVoucher[] }
+  /** s329: paper — оплаченные бумажные ваучеры, ещё не напечатаны / не переданы (у старого сервера поля нет) */
+  vouchers: { paidRecent: TodayVoucher[]; unpaid: TodayVoucher[]; paper?: TodayPaperVoucher[] }
+}
+
+/** s329: бумажный ваучер в очереди (new — не напечатан, printed — напечатан, не передан/не отправлен) */
+export interface TodayPaperVoucher {
+  documentId: string
+  idVoucher: string
+  name: string
+  for: string
+  sum: number
+  serviceName: string | null
+  delivery: 'pickup' | 'packeta'
+  status: 'new' | 'printed'
+  datePay: string | null
+  /** рабочих дней с оплаты */
+  waitDays: number
 }
 
 const CODE_MESSAGES: Record<string, string> = {

@@ -18,7 +18,7 @@ import {
   hintCls,
   mutedCls,
 } from '../../ui/kit'
-import { CARD_STATUS_LABEL, fetchCardPayments, refundCardPayment } from './fetch'
+import { CARD_STATUS_LABEL, DELIVERY_LABEL, fetchCardPayments, FULFILLMENT_LABEL, refundCardPayment } from './fetch'
 
 const STATUS_BADGE: Record<CardPaymentStatus, string> = {
   pending: badgeWarnCls,
@@ -58,19 +58,30 @@ const Row = ({
         <span className={STATUS_BADGE[p.status]}>{CARD_STATUS_LABEL[p.status]}</span>
         {p.test && <span className={badgeMutedCls}>TEST</span>}
         {p.voucherUsed && <span className={badgeMutedCls}>využit</span>}
+        {p.delivery && p.delivery !== 'email' && (
+          <span className={badgeMutedCls}>
+            {DELIVERY_LABEL[p.delivery]}
+            {p.fulfillmentStatus ? ` · ${FULFILLMENT_LABEL[p.fulfillmentStatus]}` : ''}
+          </span>
+        )}
       </div>
       <div className="text-[14px] font-semibold text-ink-body mt-1">
         {p.serviceName ? `${p.serviceName} · ` : ''}
-        {fmtKc(p.price)} · {p.buyerName} → {p.forName}
+        {fmtKc(p.price)}
+        {p.surcharge ? ` + ${fmtKc(p.surcharge)} doplatek` : ''} · {p.buyerName} → {p.forName}
       </div>
       <div className={`${mutedCls} mt-0.5 break-all`}>
         {p.email} · objednáno {fmtWhen(p.createdAt)}
         {p.paidAt ? ` · zaplaceno ${fmtWhen(p.paidAt)}` : ''}
-        {p.refundedAt ? ` · vráceno ${fmtWhen(p.refundedAt)}${p.refundedBy ? ` (${p.refundedBy})` : ''}` : ''}
+        {p.refundedAt
+          ? ` · vráceno ${p.refundAmount ? `${fmtKc(p.refundAmount)} ` : ''}${fmtWhen(p.refundedAt)}${p.refundedBy ? ` (${p.refundedBy})` : ''}`
+          : ''}
       </div>
       {p.status === 'paid' && !p.mailSentAt && (
         <div className="text-[12.5px] font-semibold text-neg mt-1">
-          E-mail s PDF neodešel{p.mailError ? ` (${p.mailError})` : ''} — pošlete ho formulářem níže.
+          {p.delivery && p.delivery !== 'email'
+            ? `E-mail o zaplacení neodešel${p.mailError ? ` (${p.mailError})` : ''} — „Poslat znovu“ v bloku Tištěné vouchery.`
+            : `E-mail s PDF neodešel${p.mailError ? ` (${p.mailError})` : ''} — pošlete ho formulářem níže.`}
         </div>
       )}
       {p.status === 'pending' && p.failReason?.startsWith('mismatch') && (
@@ -123,14 +134,21 @@ export const CardPaymentsCard = () => {
   }, [load])
 
   const refund = async (p: CardPayment) => {
+    // s329: tištěný voucher po odeslání / vydání — vrací se jen nominál, doplatek propadá
+    const amount = p.refundNow ?? p.total ?? p.price
+    const kept = p.surchargeKept
+      ? `\n\nVoucher už byl odeslán / předán — doplatek ${fmtKc(p.surchargeKept)} za tisk a dopravu se nevrací (zaplaceno celkem ${fmtKc(p.total ?? p.price)}).`
+      : p.surcharge
+        ? `\n\nVrací se celá platba včetně doplatku ${fmtKc(p.surcharge)} (voucher ještě nebyl odeslán / předán).`
+        : ''
     const ok = window.confirm(
-      `Vrátit ${fmtKc(p.price)} za voucher #${p.idVoucher} (${p.buyerName})?\n\nPeníze odejdou zpět na kartu přes Comgate a voucher přestane platit. Nejde vzít zpět.`,
+      `Vrátit ${fmtKc(amount)} za voucher #${p.idVoucher} (${p.buyerName})?${kept}\n\nPeníze odejdou zpět na kartu přes Comgate a voucher přestane platit. Nejde vzít zpět.`,
     )
     if (!ok) return
     setBusyId(p.id)
     setError('')
     try {
-      await refundCardPayment(p.id)
+      await refundCardPayment(p.id, amount)
       await load()
     } catch (e) {
       setError(errMsg(e, 'Vrácení se nepovedlo'))

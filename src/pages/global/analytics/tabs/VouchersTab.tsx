@@ -56,6 +56,12 @@ export default function VouchersTab() {
             обязательство {kc(data.outstandingSum)}
           </div>
         </div>
+        {/* s329: доплаты за бумажные ваучеры — не номинал, отдельная выручка (печать, доставка) */}
+        <div className="bg-white rounded-lg shadow-sm px-4 py-3">
+          <div className="text-xs text-ink-faint">Доплаты за бумажные (печать/доставка)</div>
+          <div className="text-2xl font-bold text-ink">{kc(data.surchargeTotalSum)}</div>
+          <div className="text-xs text-ink-faint mt-1">{data.surchargeTotalCount} ваучеров · не входит в суммы выше</div>
+        </div>
       </div>
 
       <StatSection title="По месяцам (последние 12)" id="vouchers-monthly" defaultOpen>
@@ -69,6 +75,7 @@ export default function VouchersTab() {
                 <Cell title="Сумма продаж" asHeader />
                 <Cell title="Реализовано" asHeader />
                 <Cell title="Сумма реализаций" asHeader />
+                <Cell title="Доплаты (бумажные)" asHeader />
               </tr>
             </thead>
             <tbody>
@@ -83,6 +90,7 @@ export default function VouchersTab() {
                   />
                   <Cell title={m.realizedCount ? String(m.realizedCount) : '—'} />
                   <Cell title={m.realizedSum ? kc(m.realizedSum) : '—'} />
+                  <Cell title={m.surchargeSum ? kc(m.surchargeSum) : '—'} />
                 </tr>
               ))}
             </tbody>

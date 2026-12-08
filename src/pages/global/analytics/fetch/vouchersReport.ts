@@ -17,6 +17,9 @@ interface VoucherRecord {
   dateRealized: string | null
   idVoucher: string
   paymentStatus: string | null
+  /** s329: doplatek za tištěný voucher (tisk/doprava) — zvláštní výnos, ne nominál */
+  surcharge: number
+  surchargeRefunded: boolean
 }
 
 interface VoucherMonthRow {
@@ -27,6 +30,8 @@ interface VoucherMonthRow {
   paidSum: number
   realizedCount: number
   realizedSum: number
+  /** s329: doplatky za tištěné vouchery (по месяцу оплаты) */
+  surchargeSum: number
 }
 
 export interface VouchersReport {
@@ -36,6 +41,9 @@ export interface VouchersReport {
   realizedTotalSum: number
   outstandingCount: number
   outstandingSum: number
+  /** s329: доплаты за бумажные ваучеры (печать/доставка), отдельная выручка; номиналы не трогаются */
+  surchargeTotalCount: number
+  surchargeTotalSum: number
   outstanding: VoucherRecord[] // оплачены, не реализованы — по возрасту
   byMonth: VoucherMonthRow[] // последние 12 месяцев
 }
@@ -47,7 +55,7 @@ const fetchAllVouchers = async (): Promise<VoucherRecord[]> => {
   const data = await fetchAllPagesAxios<Record<string, unknown>>('/api/vouchers', (page) =>
     strapiQuery(
       {
-        fields: ['name', 'for', 'sum', 'dateOrder', 'datePay', 'dateRealized', 'idVoucher', 'paymentStatus'],
+        fields: ['name', 'for', 'sum', 'dateOrder', 'datePay', 'dateRealized', 'idVoucher', 'paymentStatus', 'surcharge', 'surchargeRefunded'],
         sort: ['dateOrder:desc'],
         pagination: { page, pageSize: 500 },
       },
@@ -65,6 +73,8 @@ const fetchAllVouchers = async (): Promise<VoucherRecord[]> => {
       dateRealized: v.dateRealized ? String(v.dateRealized) : null,
       idVoucher: String(v.idVoucher ?? ''),
       paymentStatus: v.paymentStatus ? String(v.paymentStatus) : null,
+      surcharge: Number(v.surcharge) || 0,
+      surchargeRefunded: v.surchargeRefunded === true,
     })
   }
   return result
@@ -77,6 +87,8 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
   let paidTotalSum = 0
   let realizedTotalCount = 0
   let realizedTotalSum = 0
+  let surchargeTotalCount = 0
+  let surchargeTotalSum = 0
   const outstanding: VoucherRecord[] = []
   const months = new Map<string, VoucherMonthRow>()
 
@@ -91,6 +103,7 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
         paidSum: 0,
         realizedCount: 0,
         realizedSum: 0,
+        surchargeSum: 0,
       }
       months.set(m, row)
     }
@@ -99,6 +112,12 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
 
   for (const v of vouchers) {
     if (v.dateOrder) monthRow(v.dateOrder.slice(0, 7)).orderedCount++
+    // s329: доплата — выручка за печать/доставку; при возврате после отправки/выдачи она остаётся
+    if (v.datePay && v.surcharge > 0 && !v.surchargeRefunded) {
+      surchargeTotalCount++
+      surchargeTotalSum += v.surcharge
+      monthRow(v.datePay.slice(0, 7)).surchargeSum += v.surcharge
+    }
     // Возвращённый ваучер не продан и не «висит»: деньги ушли обратно клиенту
     if (v.paymentStatus === 'refunded') continue
     if (v.datePay) {
@@ -136,6 +155,8 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
     realizedTotalSum,
     outstandingCount: outstanding.length,
     outstandingSum: outstanding.reduce((a, v) => a + v.sum, 0),
+    surchargeTotalCount,
+    surchargeTotalSum,
     outstanding,
     byMonth,
   }
