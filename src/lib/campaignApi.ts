@@ -62,6 +62,8 @@ export interface VoucherConfirmationInput {
   validUntil: string
   /** s274: voucher na konkrétní službu — jiná pravidla v e-mailu */
   serviceName?: string
+  /** s328: přiložit PDF voucheru (částka = šablona public/vouchers/<sum>.pdf; u služby jen > 0) */
+  attachPdfSum?: number
 }
 
 // Письмо «voucher zaplacen» покупателю. Раньше страница «Potvrzení voucheru»

@@ -13,7 +13,15 @@ interface FormData {
   validUntil: string
   /** s274: z vybraného voucheru — e-mail pak píše pravidla voucheru na službu */
   serviceName?: string
+  /** s328: částka vybraného voucheru — podle ní se vybere šablona PDF */
+  sum?: number
 }
+
+/** s328: šablony PDF na částku (client public/vouchers/<sum>.pdf). Voucher na službu má vlastní. */
+const PDF_AMOUNTS = [500, 1000, 1500, 2000]
+
+const canAttachPdf = (f: FormData): boolean =>
+  Number(f.sum) > 0 && (Boolean(f.serviceName) || PDF_AMOUNTS.includes(Number(f.sum)))
 
 interface Voucher {
   id: number
@@ -45,6 +53,8 @@ const VoucherConfirmationPage = () => {
     validUntil: '',
   })
 
+  // s328: voucher prodaný v salonu (terminál) — e-mail rovnou s PDF, jako při platbě na webu
+  const [attachPdf, setAttachPdf] = useState(true)
   const [loading, setLoading] = useState(false)
   const [loadingVouchers, setLoadingVouchers] = useState(true)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -99,7 +109,9 @@ const VoucherConfirmationPage = () => {
         voucherId: voucher.idVoucher || '',
         validUntil: formattedDate,
         serviceName: voucher.serviceName || undefined,
+        sum: Number(voucher.sum) || undefined,
       })
+      setAttachPdf(true)
     }
   }
 
@@ -114,9 +126,22 @@ const VoucherConfirmationPage = () => {
     setMessage(null)
 
     try {
-      await sendVoucherConfirmation(formData)
-      setMessage({ type: 'success', text: 'Email byl úspěšně odeslán!' })
+      const withPdf = attachPdf && canAttachPdf(formData)
+      await sendVoucherConfirmation({
+        email: formData.email,
+        buyerName: formData.buyerName,
+        recipientName: formData.recipientName,
+        voucherId: formData.voucherId,
+        validUntil: formData.validUntil,
+        serviceName: formData.serviceName,
+        ...(withPdf ? { attachPdfSum: Number(formData.sum) } : {}),
+      })
+      setMessage({
+        type: 'success',
+        text: withPdf ? 'Email s PDF voucheru byl úspěšně odeslán!' : 'Email byl úspěšně odeslán!',
+      })
       // Reset form
+      setSelectedVoucherId('')
       setFormData({
         email: '',
         buyerName: '',
@@ -274,6 +299,31 @@ const VoucherConfirmationPage = () => {
               </div>
 
               <p className="text-sm text-ink-soft">Formát data: DD.MM.YYYY</p>
+
+              {/* s328: PDF voucheru v příloze — pro voucher prodaný v salonu přes terminál */}
+              <div>
+                <label
+                  className={`flex items-center gap-2 text-sm font-semibold ${
+                    canAttachPdf(formData) ? 'text-ink-body cursor-pointer' : 'text-ink-soft cursor-not-allowed'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={attachPdf && canAttachPdf(formData)}
+                    disabled={!canAttachPdf(formData)}
+                    onChange={(e) => setAttachPdf(e.target.checked)}
+                    className="h-4 w-4 accent-pink-600"
+                  />
+                  Přiložit PDF voucheru
+                </label>
+                <p className="text-sm font-normal text-ink-soft mt-1">
+                  {!selectedVoucherId || !formData.sum
+                    ? 'PDF jde přiložit jen k voucheru vybranému ze seznamu.'
+                    : canAttachPdf(formData)
+                      ? `PDF se vyplní jménem „${formData.recipientName || '…'}“, číslem a platností z formuláře.`
+                      : `Pro částku ${formData.sum} Kč není šablona PDF (jen ${PDF_AMOUNTS.join(' / ')} Kč nebo voucher na službu) — odejde e-mail bez PDF.`}
+                </p>
+              </div>
 
               {/* Message */}
               {message && (
