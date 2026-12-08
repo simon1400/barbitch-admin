@@ -116,6 +116,21 @@ export interface ScheduledPreview {
   manual: boolean
 }
 
+export interface ScheduledBookingItem {
+  documentId: string
+  byLink: boolean
+  recipient: boolean
+  clientName: string
+  employeeName: string
+  date: string | null
+  startsAt: string | null
+  services: string[]
+  totalPrice: number
+  status: string
+  createdAt: string
+  createdByName: string | null
+}
+
 export interface ScheduledCampaign {
   documentId: string
   name: string
@@ -142,6 +157,8 @@ export interface ScheduledCampaign {
     byLink: { count: number; sum: number }
     after7d: { count: number; sum: number; clients: number }
     windowClosed: boolean
+    /** s326: брони, попавшие в цифры (по ссылке и/или от получательниц за 7 дней), новые сверху */
+    items?: ScheduledBookingItem[]
   } | null
 }
 

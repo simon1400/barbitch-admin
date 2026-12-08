@@ -24,6 +24,7 @@ import {
   formCardCls,
   hintCls,
 } from '../../ui/kit'
+import { when } from './format'
 
 const STATUS: Record<ScheduledStatus, { label: string; cls: string }> = {
   planned: { label: 'Naplánováno', cls: badgeNeutralCls },
@@ -41,19 +42,6 @@ const STOP_REASON: Record<string, string> = {
   segment_error: 'chyba výběru příjemců',
 }
 
-const when = (iso: string | null) =>
-  iso
-    ? new Intl.DateTimeFormat('cs-CZ', {
-        timeZone: 'Europe/Prague',
-        weekday: 'short',
-        day: 'numeric',
-        month: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(iso))
-    : '—'
-
-const czk = (n: number) => `${Math.round(n).toLocaleString('cs-CZ')} Kč`
 
 const excludedText = (c: SegmentCounts | null | undefined) => {
   if (!c) return ''
@@ -67,7 +55,7 @@ const excludedText = (c: SegmentCounts | null | undefined) => {
   return p.join(', ')
 }
 
-export const ScheduledCampaigns = () => {
+export const ScheduledCampaigns = ({ onShowResults }: { onShowResults?: () => void } = {}) => {
   const [rows, setRows] = useState<ScheduledCampaign[]>([])
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
@@ -181,24 +169,15 @@ export const ScheduledCampaigns = () => {
                 <div className="text-[12.5px] text-ink-soft mt-0.5">Vyřazeno: {excludedText(counts)}</div>
               )}
 
-              {c.stats && (
-                <div className="text-[13px] text-ink-body mt-1.5 flex flex-col gap-0.5">
-                  <div>
-                    Rezervace přes odkaz z e-mailu: <strong>{c.stats.byLink.count}</strong>
-                    {c.stats.byLink.count > 0 && <> · {czk(c.stats.byLink.sum)}</>}
-                  </div>
-                  <div>
-                    Příjemkyně, které se objednaly do 7 dní po e-mailu (jakkoli):{' '}
-                    <strong>{c.stats.after7d.clients}</strong>
-                    {c.stats.after7d.count > 0 && (
-                      <>
-                        {' '}
-                        · rezervací {c.stats.after7d.count} · {czk(c.stats.after7d.sum)}
-                      </>
-                    )}
-                    {!c.stats.windowClosed && <span className="text-ink-soft"> (7 dní ještě neuběhlo)</span>}
-                  </div>
-                </div>
+              {/* s326: брони по рассылке — во вкладке «Výsledky», здесь только ссылка */}
+              {c.stats && onShowResults && (
+                <button
+                  type="button"
+                  className="mt-1.5 p-0 border-0 bg-transparent text-[13px] font-bold text-brand-dark cursor-pointer hover:underline"
+                  onClick={onShowResults}
+                >
+                  Výsledky →
+                </button>
               )}
 
               {c.campaignStatus === 'planned' && (

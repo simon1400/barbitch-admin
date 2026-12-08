@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { errMsg } from '../../lib/errMsg'
 import { sendCampaign, skippedSummary } from '../../lib/campaignApi'
-import { formCardCls, hintCls, kickerCls, pageShellCls } from '../../ui/kit'
+import { formCardCls, hintCls, kickerCls, pageShellCls, pillCls } from '../../ui/kit'
+import { CampaignResults } from './CampaignResults'
 import { ScheduledCampaigns } from './ScheduledCampaigns'
 
 // Example emails list for bulk
@@ -72,6 +73,10 @@ const templates: Record<string, TemplateConfig> = {
 }
 
 const EmailCampaignPage = () => {
+  // s326: вкладки «Kampaně» (план + ручная отправка) / «Výsledky» (таблицы броней по рассылкам)
+  const [tab, setTab] = useState<'campaigns' | 'results'>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'vysledky' ? 'results' : 'campaigns',
+  )
   const [mode, setMode] = useState<CampaignMode>('personalized')
   const [template, setTemplate] = useState('birthday-discount')
   const [subject, setSubject] = useState(templates['birthday-discount'].subject)
@@ -166,7 +171,19 @@ const EmailCampaignPage = () => {
             Odeslat marketingové emaily zákazníkům s personalizací nebo hromadně
           </p>
 
-          <ScheduledCampaigns />
+          <div className="flex gap-1.5 flex-wrap mb-4" role="tablist" data-testid="email-campaign-tabs">
+            <button type="button" role="tab" aria-selected={tab === 'campaigns'} className={pillCls(tab === 'campaigns')} onClick={() => setTab('campaigns')} data-tab="campaigns">
+              Kampaně
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'results'} className={pillCls(tab === 'results')} onClick={() => setTab('results')} data-tab="results">
+              Výsledky
+            </button>
+          </div>
+
+          {tab === 'results' && <CampaignResults />}
+
+          <div className={tab === 'campaigns' ? '' : 'hidden'}>
+          <ScheduledCampaigns onShowResults={() => setTab('results')} />
 
           <div className={`${formCardCls} max-w-4xl`}>
             <form onSubmit={handleSendEmails} className="space-y-6">
@@ -329,6 +346,7 @@ const EmailCampaignPage = () => {
                 </a>
               </div>
             </form>
+          </div>
           </div>
         </div>
     </div>
