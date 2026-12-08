@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { btnNeutralCls, btnPinkCls, hintCls, inputCls, labelCls } from '../../../../../ui/kit'
 import { fmtCsDate, todayYmd } from '../../../../../utils/date'
-import { worksAsMaster } from '../../../../../lib/worksAsMaster'
+import { canAlsoBeMaster, worksAsMaster } from '../../../../../lib/worksAsMaster'
 import {
   POSITION_LABEL,
   bookingsOf,
@@ -41,6 +41,15 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
   const [renaming, setRenaming] = useState(false)
 
   const positionLocked = card.self || card.account?.role === 'owner'
+  // s325: администратор, принимающий клиенток, — совместитель; без группы «Совместитель» в «Оплате»
+  // его штрафы/авансы вычтутся и в сводке мастеров, и в сводке администраторов
+  const group = card.pay.group
+  const dualMissing =
+    card.position === 'administrator' &&
+    card.alsoMaster &&
+    !card.left &&
+    !!group &&
+    (!group.dualRole || (!!group.dualRoleUntil && group.dualRoleUntil < todayYmd().slice(0, 7)))
   const startEdit = () => {
     setPosition(card.position ?? '')
     setAlsoMaster(card.alsoMaster)
@@ -53,15 +62,16 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
   }
 
   const posChanged = !!position && position !== card.position
-  // «Принимает клиенток» (s249) — только у управляющей; смену должности сервер снимет сам
-  const isManagerNext = (position || card.position) === 'manager'
-  const alsoMasterNext = isManagerNext && alsoMaster
+  // «Принимает клиенток» (s249) — у управляющей и (s325) администратора; при другой должности
+  // сервер флаг снимет сам
+  const canAlsoNext = canAlsoBeMaster(position || card.position)
+  const alsoMasterNext = canAlsoNext && alsoMaster
   const wasMaster = worksAsMaster(card)
   const willMaster = worksAsMaster({ position: position || card.position, alsoMaster: alsoMasterNext })
   const masterChanged = wasMaster !== willMaster
   const data: Record<string, unknown> = {}
   if (posChanged) data.position = position
-  if (isManagerNext && alsoMasterNext !== card.alsoMaster) data.alsoMaster = alsoMasterNext
+  if (canAlsoNext && alsoMasterNext !== card.alsoMaster) data.alsoMaster = alsoMasterNext
   if (willMaster && tier !== card.tier) data.tier = tier
   if ((hiredAt || null) !== (card.hiredAt || null)) data.hiredAt = hiredAt || null
   const dirty = Object.keys(data).length > 0
@@ -94,7 +104,7 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <Field label="Должность">{positionLabel(card.position)}</Field>
-            {card.position === 'manager' && (
+            {canAlsoBeMaster(card.position) && (
               <Field label="Принимает клиенток">{card.alsoMaster ? 'да — как мастер' : 'нет'}</Field>
             )}
             {wasMaster && <Field label="Уровень">{card.tier === 'junior' ? 'junior (−20 %)' : 'senior'}</Field>}
@@ -103,6 +113,12 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
               {card.left ? `Завершил(а) работу${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}` : 'Работает'}
             </Field>
           </div>
+          {dualMissing && (
+            <div className="mt-2 text-[12.5px] font-semibold text-warn" data-testid="staff-dual-missing">
+              Администратор принимает клиенток — в «Оплате» отметьте «Совместитель (мастер + администратор)», иначе
+              штрафы и авансы вычтутся дважды.
+            </div>
+          )}
           <OkLine text={ok} />
           <RenameBlock card={card} onCard={onCard} open={renaming} setOpen={setRenaming} />
           {card.left && <LeftAtBlock card={card} onCard={onCard} />}
@@ -127,7 +143,7 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
                 ))}
               </select>
             </label>
-            {isManagerNext && (
+            {canAlsoNext && (
               <label className="flex items-center gap-2 self-end pb-2.5 text-[13.5px] font-semibold text-ink cursor-pointer">
                 <input
                   type="checkbox"

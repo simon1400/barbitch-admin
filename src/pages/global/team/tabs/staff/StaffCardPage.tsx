@@ -194,7 +194,7 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
             </span>
             <span className="block mt-0.5 text-[13px] font-semibold text-ink-soft">
               {positionLabel(card.position)}
-              {card.alsoMaster && card.position === 'manager' ? ' · принимает клиенток' : ''}
+              {card.position !== 'master' && worksAsMaster(card) ? ' · принимает клиенток' : ''}
               {worksAsMaster(card) && card.tier === 'junior' ? ' · junior' : ''}
               {card.left
                 ? ` · завершил(а) работу${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}`

@@ -136,7 +136,7 @@ function StaffListRow({ row, first }: { row: StaffRow; first: boolean }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[14px] font-bold text-ink">{row.name}</span>
           <span className="text-[12px] font-semibold text-ink-soft">{positionLabel(row.position)}</span>
-          {row.position === 'manager' && row.alsoMaster && <span className={badgeMutedCls}>+ мастер</span>}
+          {row.position !== 'master' && worksAsMaster(row) && <span className={badgeMutedCls}>+ мастер</span>}
           {worksAsMaster(row) && row.tier === 'junior' && <span className={badgeMutedCls}>junior</span>}
           {!row.published && <span className={badgeWarnCls}>не опубликована</span>}
         </div>
