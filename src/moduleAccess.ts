@@ -58,7 +58,8 @@ const MODULES: ModuleDef[] = [
   { path: '/stock', label: 'Sklad', roles: ['owner', 'manager', 'administrator'], hasTabs: true },
   { path: '/global/catalog', label: 'Каталог услуг', roles: ['owner', 'manager', 'administrator'] },
   { path: '/global/shift-close', label: 'Uzavření směny', roles: ['owner', 'manager'] },
-  { path: '/voucher-confirmation', label: 'Potvrzení voucheru', roles: ['owner', 'manager'], more: true },
+  // s328: administrátorka prodává vouchery v salonu (ostatní části stránky jen vedení)
+  { path: '/voucher-confirmation', label: 'Vouchery', roles: ['owner', 'manager', 'administrator'], more: true },
   // s274: poptávky firemních voucherů z webu /firemni-vouchery — stav a poznámka
   { path: '/firemni-poptavky', label: 'Firemní poptávky', roles: ['owner', 'manager'], more: true },
   // s325 (владелец): «Затраты» — на виду, не в «Ещё»

@@ -54,3 +54,57 @@ export const fetchCardPayments = async (
 export const refundCardPayment = async (id: string): Promise<void> => {
   await api('POST', `/voucher-payments/${encodeURIComponent(id)}/refund`)
 }
+
+// ── s328: prodej voucheru v salonu (vedení + administrátor) ─────────────────────────
+export interface SalonCatalogItem {
+  /** `castka-1000` | `sluzba-<documentId>` — stejné jako na webu */
+  id: string
+  kind: 'castka' | 'sluzba'
+  price: number
+  serviceName: string | null
+}
+
+export type SalonPayMethod = 'card' | 'cash'
+
+export interface SalonSaleInput {
+  /** Stejný klíč při opakování → server nevytvoří druhý voucher, jen dopošle e-mail. */
+  requestId: string
+  voucherId: string
+  forName: string
+  fromName: string
+  email: string
+  phone: string
+  payMethod: SalonPayMethod
+}
+
+export interface SalonSaleResult {
+  idVoucher: string
+  price: number
+  serviceName: string | null
+  forName: string
+  buyerName: string
+  email: string
+  validUntil: string
+  mailSent: boolean
+  mailError: string | null
+}
+
+const salonApi = makeApiFetch(
+  '/api/engine/admin',
+  {
+    unauthorized: 'Přihlaste se znovu',
+    invalid_requestId: 'Obnovte prosím stránku a zkuste to znovu',
+    invalid_voucherId: 'Vyberte voucher',
+    invalid_forName: 'Vyplňte jméno obdarované (aspoň 2 znaky)',
+    invalid_fromName: 'Vyplňte jméno kupujícího (aspoň 2 znaky)',
+    invalid_email: 'Zadejte platný e-mail (bez diakritiky)',
+    invalid_payMethod: 'Vyberte, jak zákazník zaplatil',
+  },
+  (s) => `Chyba ${s}`,
+)
+
+export const fetchSalonCatalog = async (): Promise<SalonCatalogItem[]> =>
+  (await salonApi<{ items: SalonCatalogItem[] }>('GET', '/vouchers/salon/catalog')).items
+
+export const sellSalonVoucher = async (input: SalonSaleInput): Promise<SalonSaleResult> =>
+  salonApi<SalonSaleResult>('POST', '/vouchers/salon', input)

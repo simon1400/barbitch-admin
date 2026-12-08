@@ -4,6 +4,8 @@ import { formCardCls, hintCls, kickerCls, pageShellCls } from '../../ui/kit'
 import { Axios } from '../../lib/api'
 import { sendVoucherConfirmation } from '../../lib/campaignApi'
 import { CardPaymentsCard } from './CardPaymentsCard'
+import { SalonSaleCard } from './SalonSaleCard'
+import { useAppContext } from '../../context/useAppContext'
 
 interface FormData {
   email: string
@@ -43,6 +45,9 @@ interface Voucher {
 }
 
 const VoucherConfirmationPage = () => {
+  // s328: administrátorka tu jen prodává v salonu; ruční potvrzení a platby kartou — vedení
+  const { userRole } = useAppContext()
+  const isManagement = userRole === 'owner' || userRole === 'manager'
   const [vouchers, setVouchers] = useState<Voucher[]>([])
   const [selectedVoucherId, setSelectedVoucherId] = useState<string>('')
   const [formData, setFormData] = useState<FormData>({
@@ -61,6 +66,7 @@ const VoucherConfirmationPage = () => {
 
   // Fetch vouchers from Strapi
   useEffect(() => {
+    if (!isManagement) return
     const fetchVouchers = async () => {
       try {
         const response = await Axios.get<Voucher[]>('/api/vouchers?filters[dateRealized][$null]=true&filters[datePay][$notNull]=true&sort=dateOrder:desc')
@@ -76,7 +82,7 @@ const VoucherConfirmationPage = () => {
     }
 
     fetchVouchers()
-  }, [])
+  }, [isManagement])
 
   // Handle voucher selection
   const handleVoucherSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -165,16 +171,19 @@ const VoucherConfirmationPage = () => {
     <div className={pageShellCls}>
         <div>
           <div className={kickerCls}>Barbitch Admin</div>
-          <h1 className="m-0 mb-1.5 text-[24px] leading-[1.2] font-extrabold text-ink">
-            Potvrzení voucheru
-          </h1>
-          <p className={`m-0 mb-[18px] ${hintCls}`}>
-            Odeslat email klientovi s potvrzením, že voucher byl zaplacen a je aktivní
-          </p>
+          <h1 className="m-0 mb-[18px] text-[24px] leading-[1.2] font-extrabold text-ink">Vouchery</h1>
 
+          <SalonSaleCard />
+
+          {isManagement && (
+          <>
           <CardPaymentsCard />
 
           <div className={`${formCardCls} max-w-3xl`}>
+            <h2 className="m-0 text-[15px] font-extrabold text-ink">Potvrzení voucheru</h2>
+            <p className={`m-0 mt-1 mb-4 ${hintCls}`}>
+              Odeslat email klientovi s potvrzením, že voucher byl zaplacen a je aktivní
+            </p>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Voucher Select */}
               <div>
@@ -359,6 +368,8 @@ const VoucherConfirmationPage = () => {
               </div>
             </form>
           </div>
+          </>
+          )}
         </div>
     </div>
   )
