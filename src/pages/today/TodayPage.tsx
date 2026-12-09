@@ -45,6 +45,14 @@ import { stockAttentionCount } from '../stock/stockText'
 import { RefreshButton } from '../../components/RefreshButton'
 
 /** Автообновление, пока вкладка видна. */
+/** s331: доставка бумажного ваучера */
+const PAPER_HOW: Record<string, string> = {
+  pickup: 'самовывоз',
+  post: 'почта, обычное письмо',
+  post_registered: 'почта, заказное',
+  packeta: 'Zásilkovna',
+}
+
 const POLL_MS = 120_000
 
 const dm = (ymd: string | null | undefined): string => (ymd ? `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}` : '—')
@@ -336,7 +344,8 @@ export default function TodayPage() {
               <b className="text-ink">{v.name.trim()}</b>
               {v.for && ` → ${v.for}`}
               <div className={smallCls}>
-                № {v.idVoucher} · {v.delivery === 'packeta' ? 'Zásilkovna' : 'самовывоз'} ·{' '}
+                № {v.idVoucher} · {PAPER_HOW[v.delivery] || 'самовывоз'}
+                {v.where ? ` (${v.recipientName ? `${v.recipientName}, ` : ''}${v.where})` : ''} ·{' '}
                 {v.status === 'printed' ? 'напечатан, не передан' : 'не напечатан'} · оплачен {dm(v.datePay)}
                 {v.waitDays > 1 && <b className="text-neg"> · ждёт {v.waitDays} раб. дн.</b>}
               </div>

@@ -1,7 +1,9 @@
 // s328: «Prodej v salonu» — zákazník platí voucher na místě (terminál / hotově), administrátorka
 // nebo vedení vyplní formulář, server vytvoří zaplacený voucher (číslo, cena z katalogu jako
 // na webu) a pošle e-mail s PDF. Opakování se stejným requestId nevytvoří druhý voucher.
-import type { SalonCatalogItem, SalonPayMethod, SalonSaleResult, VoucherDelivery } from './fetch'
+// s331: jako na webu — nejdřív forma (e-mail | tištěný), u tištěného doprava: předán hned, vyzvedne
+// později, pošta obyčejně / doporučeně (adresa), Zásilkovna (místo ručně). Kupující nepovinný.
+import type { PaperDelivery, SalonCatalogItem, SalonPayMethod, SalonSaleResult, VoucherDelivery } from './fetch'
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -18,7 +20,16 @@ import {
   labelCls,
   selectCls,
 } from '../../ui/kit'
-import { DELIVERY_LABEL, DELIVERY_SURCHARGE, fetchSalonCatalog, openVoucherPrint, sellSalonVoucher } from './fetch'
+import {
+  DELIVERY_FEE,
+  DELIVERY_SHORT,
+  fetchSalonCatalog,
+  isPostal,
+  openVoucherPrint,
+  PAPER_FEE,
+  sellSalonVoucher,
+  surchargeOf,
+} from './fetch'
 
 const NAME_MAX = 40
 
@@ -33,24 +44,23 @@ const EMPTY = {
   fromName: '',
   email: '',
   phone: '',
-  // s329: Zásilkovna — příjemce zásilky a výdejní místo (ručně, z mapy zasilkovna.cz)
+  // s329/s331: pošta / Zásilkovna — adresát / příjemce, adresa, výdejní místo (ručně, z mapy zasilkovna.cz)
   recipientName: '',
+  addressStreet: '',
+  addressCity: '',
+  addressZip: '',
   pointId: '',
   pointName: '',
   pointAddress: '',
 }
 
-// s329: čtyři formy voucheru (PAPER_VOUCHER_PROMPT.md §1). Doplatek počítá server, tady jen k zobrazení.
-// Zásilkovna zatím vypnutá (majitel 08.12: etapa A jen vyzvednutí, bez smlouvy ji odmítne i server) —
-// v etapě B přepnout na true.
-const SALON_PACKETA_ENABLED = false
-const DELIVERY_OPTIONS: { value: VoucherDelivery; hint: string }[] = [
-  { value: 'email', hint: 'PDF přijde e-mailem hned' },
+// s331: doprava tištěného voucheru (PAPER_VOUCHER_V2_PROMPT.md §5). Doplatek počítá server, tady jen k zobrazení.
+const PAPER_OPTIONS: { value: PaperDelivery; hint: string }[] = [
   { value: 'handover', hint: 'Vytisknete a předáte hned teď' },
   { value: 'pickup', hint: 'Vytisknete později, zákaznice si přijde, dostane e-mail' },
-  ...(SALON_PACKETA_ENABLED
-    ? [{ value: 'packeta' as const, hint: 'Pošlete na výdejní místo / Z-BOX, dostane e-mail s číslem zásilky' }]
-    : []),
+  { value: 'post', hint: 'Známka A, bez sledování; když nedorazí, pošleme znovu zdarma' },
+  { value: 'post_registered', hint: 'Podat na poště, podací číslo pak do fronty' },
+  { value: 'packeta', hint: 'Výdejní místo / Z-BOX, místo opíšete z mapy zasilkovna.cz' },
 ]
 
 const doneText = (r: SalonSaleResult) => {
@@ -71,7 +81,9 @@ export const SalonSaleCard = () => {
   const [catalogError, setCatalogError] = useState('')
   const [form, setForm] = useState(EMPTY)
   const [payMethod, setPayMethod] = useState<SalonPayMethod | ''>('')
-  const [delivery, setDelivery] = useState<VoucherDelivery>('email')
+  const [paper, setPaper] = useState(false)
+  const [paperDelivery, setPaperDelivery] = useState<PaperDelivery>('handover')
+  const delivery: VoucherDelivery = paper ? paperDelivery : 'email'
   const [requestId, setRequestId] = useState(newRequestId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -89,7 +101,7 @@ export const SalonSaleCard = () => {
 
   const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))
-  const surcharge = DELIVERY_SURCHARGE[delivery]
+  const surcharge = surchargeOf(delivery)
   const total = selected ? selected.price + surcharge : null
   const emailOptional = delivery === 'handover'
 
@@ -128,8 +140,17 @@ export const SalonSaleCard = () => {
         email: form.email,
         phone: form.phone,
         payMethod: payMethod as SalonPayMethod,
-        delivery,
-        ...(delivery === 'packeta'
+        form: paper ? 'paper' : 'email',
+        ...(paper ? { delivery: paperDelivery } : {}),
+        ...(paper && isPostal(paperDelivery)
+          ? {
+              recipientName: form.recipientName,
+              addressStreet: form.addressStreet,
+              addressCity: form.addressCity,
+              addressZip: form.addressZip,
+            }
+          : {}),
+        ...(paper && paperDelivery === 'packeta'
           ? {
               recipientName: form.recipientName,
               pickupPoint: { id: form.pointId.trim(), name: form.pointName, street: form.pointAddress },
@@ -155,7 +176,8 @@ export const SalonSaleCard = () => {
   const reset = () => {
     setForm(EMPTY)
     setPayMethod('')
-    setDelivery('email')
+    setPaper(false)
+    setPaperDelivery('handover')
     setResult(null)
     setError('')
     setRequestId(newRequestId())
@@ -208,24 +230,52 @@ export const SalonSaleCard = () => {
         <div>
           <div className={labelCls}>Forma voucheru</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {DELIVERY_OPTIONS.map((o) => (
+            {(
+              [
+                [false, 'E-mailem (PDF)', 'PDF přijde e-mailem hned', 0],
+                [true, 'Tištěný', 'Na růžovém papíře, v obálce', PAPER_FEE],
+              ] as const
+            ).map(([isPaper, title, hint, fee]) => (
               <button
-                key={o.value}
+                key={title}
                 type="button"
                 disabled={locked}
-                onClick={() => setDelivery(o.value)}
-                aria-pressed={delivery === o.value}
-                className={`${chipCls(delivery === o.value)} !text-left !py-2 !h-auto`}
+                onClick={() => setPaper(isPaper)}
+                aria-pressed={paper === isPaper}
+                className={`${chipCls(paper === isPaper)} !text-left !py-2 !h-auto`}
               >
                 <span className="block font-bold">
-                  {DELIVERY_LABEL[o.value]}
-                  {DELIVERY_SURCHARGE[o.value] ? ` +${kc(DELIVERY_SURCHARGE[o.value])}` : ''}
+                  {title}
+                  {fee ? ` +${kc(fee)}` : ''}
                 </span>
-                <span className="block text-[12px] font-medium opacity-80">{o.hint}</span>
+                <span className="block text-[12px] font-medium opacity-80">{hint}</span>
               </button>
             ))}
           </div>
         </div>
+
+        {paper && (
+          <div>
+            <div className={labelCls}>Doprava</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {PAPER_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  disabled={locked}
+                  onClick={() => setPaperDelivery(o.value)}
+                  aria-pressed={paperDelivery === o.value}
+                  className={`${chipCls(paperDelivery === o.value)} !text-left !py-2 !h-auto`}
+                >
+                  <span className="block font-bold">
+                    {DELIVERY_SHORT[o.value]} {DELIVERY_FEE[o.value] ? `+${kc(DELIVERY_FEE[o.value])}` : '· zdarma'}
+                  </span>
+                  <span className="block text-[12px] font-medium opacity-80">{o.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div>
           <label htmlFor="salon-for" className={labelCls}>
@@ -248,7 +298,7 @@ export const SalonSaleCard = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="salon-from" className={labelCls}>
-              Jméno kupujícího
+              Jméno kupujícího (nepovinné)
             </label>
             <input
               id="salon-from"
@@ -256,8 +306,6 @@ export const SalonSaleCard = () => {
               onChange={set('fromName')}
               disabled={locked}
               maxLength={NAME_MAX}
-              required
-              minLength={2}
               className={`${inputCls} w-full`}
               placeholder="Petra Nováková"
             />
@@ -298,6 +346,78 @@ export const SalonSaleCard = () => {
             placeholder="petra@email.cz"
           />
         </div>
+
+        {isPostal(delivery) && (
+          <div className="p-3 rounded-lg bg-surface-tile space-y-3">
+            <p className={`m-0 ${hintCls}`}>
+              {delivery === 'post'
+                ? 'Obyčejné psaní — bez sledování. Kdyby nedorazilo, pošleme voucher znovu zdarma.'
+                : 'Doporučené psaní — podací číslo z pošty pak vepíšete do bloku „Tištěné vouchery“, zákaznice ho dostane e-mailem.'}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="salon-addressee" className={labelCls}>
+                  Jméno a příjmení adresáta
+                </label>
+                <input
+                  id="salon-addressee"
+                  value={form.recipientName}
+                  onChange={set('recipientName')}
+                  disabled={locked}
+                  maxLength={80}
+                  className={`${inputCls} w-full`}
+                  placeholder="Anna Nováková"
+                />
+              </div>
+              <div>
+                <label htmlFor="salon-street" className={labelCls}>
+                  Ulice a číslo popisné
+                </label>
+                <input
+                  id="salon-street"
+                  value={form.addressStreet}
+                  onChange={set('addressStreet')}
+                  disabled={locked}
+                  maxLength={120}
+                  autoComplete="off"
+                  className={`${inputCls} w-full`}
+                  placeholder="Křenová 16"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="salon-city" className={labelCls}>
+                  Město
+                </label>
+                <input
+                  id="salon-city"
+                  value={form.addressCity}
+                  onChange={set('addressCity')}
+                  disabled={locked}
+                  maxLength={60}
+                  className={`${inputCls} w-full`}
+                  placeholder="Brno"
+                />
+              </div>
+              <div>
+                <label htmlFor="salon-zip" className={labelCls}>
+                  PSČ
+                </label>
+                <input
+                  id="salon-zip"
+                  value={form.addressZip}
+                  onChange={set('addressZip')}
+                  disabled={locked}
+                  inputMode="numeric"
+                  maxLength={6}
+                  className={`${inputCls} w-full`}
+                  placeholder="602 00"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {delivery === 'packeta' && (
           <div className="p-3 rounded-lg bg-surface-tile space-y-3">
@@ -398,7 +518,8 @@ export const SalonSaleCard = () => {
               K zaplacení
               {surcharge ? (
                 <span className={`block ${hintCls}`}>
-                  voucher {kc(selected!.price)} + {kc(surcharge)} doplatek za tištěný voucher
+                  voucher {kc(selected!.price)} + tisk a obálka {kc(PAPER_FEE)}
+                  {paper && DELIVERY_FEE[paperDelivery] ? ` + doprava ${kc(DELIVERY_FEE[paperDelivery])}` : ''}
                 </span>
               ) : null}
             </span>

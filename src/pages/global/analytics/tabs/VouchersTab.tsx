@@ -60,13 +60,16 @@ export default function VouchersTab() {
         <div className="bg-white rounded-lg shadow-sm px-4 py-3">
           <div className="text-xs text-ink-faint">Доплаты за бумажные (печать/доставка)</div>
           <div className="text-2xl font-bold text-ink">{kc(data.surchargeTotalSum)}</div>
-          <div className="text-xs text-ink-faint mt-1">{data.surchargeTotalCount} ваучеров · не входит в суммы выше</div>
+          <div className="text-xs text-ink-faint mt-1">
+            печать {kc(data.paperFeeTotalSum)} · доставка {kc(data.deliveryFeeTotalSum)}
+          </div>
+          <div className="text-xs text-ink-faint">{data.surchargeTotalCount} ваучеров · не входит в суммы выше</div>
         </div>
       </div>
 
       <StatSection title="По месяцам (последние 12)" id="vouchers-monthly" defaultOpen>
         <TableWrapper>
-          <table className="w-full text-left min-w-[620px]">
+          <table className="w-full text-left min-w-[680px]">
             <thead>
               <tr>
                 <Cell title="Месяц" asHeader />
@@ -75,7 +78,8 @@ export default function VouchersTab() {
                 <Cell title="Сумма продаж" asHeader />
                 <Cell title="Реализовано" asHeader />
                 <Cell title="Сумма реализаций" asHeader />
-                <Cell title="Доплаты (бумажные)" asHeader />
+                <Cell title="Печать" asHeader />
+                <Cell title="Доставка" asHeader />
               </tr>
             </thead>
             <tbody>
@@ -90,7 +94,8 @@ export default function VouchersTab() {
                   />
                   <Cell title={m.realizedCount ? String(m.realizedCount) : '—'} />
                   <Cell title={m.realizedSum ? kc(m.realizedSum) : '—'} />
-                  <Cell title={m.surchargeSum ? kc(m.surchargeSum) : '—'} />
+                  <Cell title={m.paperFeeSum ? kc(m.paperFeeSum) : '—'} />
+                  <Cell title={m.deliveryFeeSum ? kc(m.deliveryFeeSum) : '—'} />
                 </tr>
               ))}
             </tbody>

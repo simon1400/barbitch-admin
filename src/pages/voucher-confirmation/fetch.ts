@@ -22,6 +22,9 @@ export interface CardPayment {
   price: number
   /** s329: doplatek za tištěný voucher; celkem zaplaceno = total */
   surcharge?: number
+  /** s331: rozpad doplatku — tisk a obálka / doprava */
+  paperFee?: number
+  deliveryFee?: number
   total?: number
   delivery?: VoucherDelivery
   fulfillmentStatus?: FulfillmentStatus | null
@@ -70,21 +73,47 @@ export const refundCardPayment = async (id: string, expectAmount?: number): Prom
   await api('POST', `/voucher-payments/${encodeURIComponent(id)}/refund`, { expectAmount: expectAmount ?? null })
 }
 
-// ── s329: tištěné vouchery ────────────────────────────────────────────────────────────
-/** email = PDF e-mailem; handover = tištěný předán hned v salonu (jen salon) */
-export type VoucherDelivery = 'email' | 'pickup' | 'packeta' | 'handover'
+// ── s329 / s331: tištěné vouchery ─────────────────────────────────────────────────────
+/** email = PDF e-mailem; ostatní = tištěný + doprava; handover = předán hned v salonu (jen salon) */
+export type VoucherDelivery = 'email' | 'pickup' | 'post' | 'post_registered' | 'packeta' | 'handover'
+export type PaperDelivery = Exclude<VoucherDelivery, 'email'>
 export type FulfillmentStatus = 'new' | 'printed' | 'ready' | 'shipped' | 'done' | 'cancelled'
-export type FulfillmentAction = 'printed' | 'ready' | 'shipped' | 'done'
+export type FulfillmentAction = 'printed' | 'ready' | 'shipped' | 'done' | 'resend'
 export type FulfillmentMailKind = 'paid' | 'ready' | 'shipped'
 
-/** Doplatky — stejné jako na serveru (strapi voucher-payments-core.ts DELIVERY_SURCHARGE). Cenu počítá server. */
-export const DELIVERY_SURCHARGE: Record<VoucherDelivery, number> = { email: 0, pickup: 30, packeta: 100, handover: 30 }
+/** Ceny — stejné jako na serveru (strapi voucher-payments-core.ts PAPER_FEE / DELIVERY_FEE). Částku počítá server. */
+export const PAPER_FEE = 30
+export const DELIVERY_FEE: Record<PaperDelivery, number> = {
+  handover: 0,
+  pickup: 0,
+  post: 36,
+  post_registered: 88,
+  packeta: 89,
+}
+export const surchargeOf = (d: VoucherDelivery) => (d === 'email' ? 0 : PAPER_FEE + DELIVERY_FEE[d])
+/** Pošta (adresa povinná). */
+export const isPostal = (d: VoucherDelivery | string) => d === 'post' || d === 'post_registered'
+/** „Odesláno“ s povinným číslem zásilky. */
+export const isTracked = (d: VoucherDelivery | string) => d === 'post_registered' || d === 'packeta'
+/** Odesílané (krok „Odesláno“). */
+export const isShipped = (d: VoucherDelivery | string) => isPostal(d) || d === 'packeta'
 
 export const DELIVERY_LABEL: Record<VoucherDelivery, string> = {
   email: 'E-mailem (PDF)',
-  pickup: 'Tištěný – vyzvednutí později',
-  packeta: 'Tištěný – Zásilkovna',
   handover: 'Tištěný – předán hned',
+  pickup: 'Tištěný – vyzvednutí později',
+  post: 'Tištěný – pošta obyčejně',
+  post_registered: 'Tištěný – pošta doporučeně',
+  packeta: 'Tištěný – Zásilkovna',
+}
+
+/** Krátký název dopravy (formulář salonu, souhrn). */
+export const DELIVERY_SHORT: Record<PaperDelivery, string> = {
+  handover: 'Předán hned',
+  pickup: 'Vyzvedne později',
+  post: 'Česká pošta – obyčejné psaní',
+  post_registered: 'Česká pošta – doporučené psaní',
+  packeta: 'Zásilkovna',
 }
 
 export const FULFILLMENT_LABEL: Record<FulfillmentStatus, string> = {
@@ -105,6 +134,14 @@ export interface PickupPoint {
   country: 'cz'
 }
 
+export interface PaperHistoryEntry {
+  at: string
+  by: string
+  action: FulfillmentAction
+  tracking?: string
+  note?: string
+}
+
 export interface PaperVoucher {
   documentId: string
   idVoucher: string
@@ -116,8 +153,14 @@ export interface PaperVoucher {
   phone: string | null
   delivery: VoucherDelivery
   surcharge: number
+  /** s331 */
+  paperFee?: number
+  deliveryFee?: number
   status: FulfillmentStatus
   recipientName: string | null
+  /** s331: adresa pro Českou poštu */
+  address?: { street: string; city: string; zip: string } | null
+  addressLine?: string
   pickupPoint: PickupPoint | null
   pickupPointLine: string
   trackingNumber: string | null
@@ -137,6 +180,8 @@ export interface PaperVoucher {
   readyMailSentAt: string | null
   shippedMailSentAt: string | null
   mailError: string | null
+  /** s331: kroky zakázky (kdo, kdy) — i „Odeslat znovu“ */
+  history?: PaperHistoryEntry[]
   paymentStatus: string | null
   used: boolean
   /** je tisková šablona (500/1000/1500/2000 nebo služba) */
@@ -149,7 +194,7 @@ const paperApi = makeApiFetch(
     unauthorized: 'Přihlaste se znovu',
     not_found: 'Voucher nenalezen',
     stale: 'Někdo to mezitím už udělal — seznam se obnovil',
-    invalid_trackingNumber: 'Zadejte číslo zásilky ze Zásilkovny',
+    invalid_trackingNumber: 'Zadejte číslo zásilky (Česká pošta: např. RR123456789CZ)',
     mail_not_needed: 'Tento e-mail už odešel',
   },
   (s) => `Chyba ${s}`,
@@ -162,8 +207,9 @@ export const paperVoucherAction = async (
   documentId: string,
   action: FulfillmentAction,
   trackingNumber?: string,
+  note?: string,
 ): Promise<PaperVoucher> =>
-  paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/${action}`, { trackingNumber })
+  paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/${action}`, { trackingNumber, note })
 
 export const resendPaperMail = async (documentId: string, kind: FulfillmentMailKind): Promise<PaperVoucher> =>
   paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/mail`, { kind })
@@ -207,14 +253,20 @@ export interface SalonSaleInput {
   requestId: string
   voucherId: string
   forName: string
+  /** s331: nepovinné */
   fromName: string
   email: string
   phone: string
   payMethod: SalonPayMethod
-  /** s329: forma voucheru */
-  delivery: VoucherDelivery
-  /** Zásilkovna: příjemce zásilky (jméno a příjmení) a výdejní místo zadané ručně */
+  /** s331: forma a doprava zvlášť (server bere i starý tvar jen s `delivery`) */
+  form: 'email' | 'paper'
+  delivery?: PaperDelivery
+  /** Pošta / Zásilkovna: adresát / příjemce (jméno a příjmení) */
   recipientName?: string
+  addressStreet?: string
+  addressCity?: string
+  addressZip?: string
+  /** Zásilkovna: výdejní místo zadané ručně */
   pickupPoint?: { id: string; name: string; street: string }
 }
 
@@ -225,11 +277,13 @@ export interface SalonSaleResult {
   /** nominál */
   price: number
   surcharge: number
+  paperFee?: number
+  deliveryFee?: number
   total: number
   delivery: VoucherDelivery
   serviceName: string | null
   forName: string
-  buyerName: string
+  buyerName: string | null
   email: string | null
   validUntil: string
   mailSent: boolean
@@ -243,11 +297,15 @@ const salonApi = makeApiFetch(
     invalid_requestId: 'Obnovte prosím stránku a zkuste to znovu',
     invalid_voucherId: 'Vyberte voucher',
     invalid_forName: 'Vyplňte jméno obdarované (aspoň 2 znaky)',
-    invalid_fromName: 'Vyplňte jméno kupujícího (aspoň 2 znaky)',
+    invalid_fromName: 'Jméno kupujícího — aspoň 2 znaky, nebo nechte prázdné',
+    invalid_form: 'Vyberte formu voucheru',
+    invalid_addressStreet: 'Vyplňte ulici a číslo popisné',
+    invalid_addressCity: 'Vyplňte město',
+    invalid_addressZip: 'PSČ má 5 číslic',
     invalid_email: 'Zadejte platný e-mail (bez diakritiky)',
     invalid_payMethod: 'Vyberte, jak zákazník zaplatil',
-    invalid_delivery: 'Vyberte formu voucheru',
-    invalid_recipientName: 'Vyplňte jméno a příjmení příjemce zásilky',
+    invalid_delivery: 'Vyberte dopravu tištěného voucheru',
+    invalid_recipientName: 'Vyplňte jméno a příjmení adresáta / příjemce',
     invalid_phone: 'Vyplňte telefon příjemce (aspoň 9 číslic)',
     invalid_pickupPoint: 'Vyplňte číslo (ID) a název výdejního místa',
   },

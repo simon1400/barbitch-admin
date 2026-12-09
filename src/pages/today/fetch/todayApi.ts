@@ -104,7 +104,11 @@ export interface TodayPaperVoucher {
   for: string
   sum: number
   serviceName: string | null
-  delivery: 'pickup' | 'packeta'
+  /** s331: + pošta */
+  delivery: 'pickup' | 'post' | 'post_registered' | 'packeta'
+  recipientName?: string | null
+  /** adresa (pošta) / výdejní místo (Zásilkovna); u vyzvednutí prázdné */
+  where?: string
   status: 'new' | 'printed'
   datePay: string | null
   /** рабочих дней с оплаты */

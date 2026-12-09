@@ -1,7 +1,9 @@
-// s329: «Tištěné vouchery – k vyřízení» — zaplacené tištěné vouchery (web i salon): vytisknout →
-// označit → připraveno (e-mail) / odesláno Zásilkovnou (e-mail s číslem zásilky) → vydáno / doručeno.
+// s329/s331: «Tištěné vouchery – k vyřízení» — zaplacené tištěné vouchery (web i salon): vytisknout →
+// označit → připraveno (e-mail) / odesláno poštou nebo Zásilkovnou (e-mail) → vydáno / doručeno.
+// Číslo zásilky povinné u doporučeného psaní a Zásilkovny, obyčejné psaní ho nemá; obyčejné psaní,
+// které nedorazilo: „Nedorazilo – poslat znovu“ (zpět do „vytištěno“, zápis do historie).
 // Kroky jdou na server podmíněně: dvojí kliknutí = jeden přechod a jeden e-mail.
-import type { FulfillmentAction, FulfillmentMailKind, FulfillmentStatus, PaperVoucher } from './fetch'
+import type { FulfillmentAction, FulfillmentMailKind, FulfillmentStatus, PaperHistoryEntry, PaperVoucher } from './fetch'
 
 import { useCallback, useEffect, useState } from 'react'
 
@@ -25,6 +27,9 @@ import {
   DELIVERY_LABEL,
   FULFILLMENT_LABEL,
   fetchPaperVouchers,
+  isPostal,
+  isShipped,
+  isTracked,
   openVoucherPrint,
   paperVoucherAction,
   resendPaperMail,
@@ -44,7 +49,7 @@ const OPEN: FulfillmentStatus[] = ['new', 'printed', 'ready', 'shipped']
 const MAIL_LABEL: Record<FulfillmentMailKind, string> = {
   paid: 'o zaplacení',
   ready: '„připraveno k vyzvednutí“',
-  shipped: '„odesláno“ s číslem zásilky',
+  shipped: '„odesláno“',
 }
 
 const dm = (ymd: string | null) => (ymd ? ymd.slice(0, 10).split('-').reverse().slice(0, 2).map(Number).join('.') + '.' : '')
@@ -60,7 +65,7 @@ const missingMail = (v: PaperVoucher): FulfillmentMailKind | null => {
   if (!v.email || v.status === 'cancelled' || v.delivery === 'handover') return null
   if (!v.paidMailSentAt) return 'paid'
   if (v.delivery === 'pickup' && ['ready', 'done'].includes(v.status) && v.readyAt && !v.readyMailSentAt) return 'ready'
-  if (v.delivery === 'packeta' && ['shipped', 'done'].includes(v.status) && !v.shippedMailSentAt) return 'shipped'
+  if (isShipped(v.delivery) && ['shipped', 'done'].includes(v.status) && v.shippedAt && !v.shippedMailSentAt) return 'shipped'
   return null
 }
 
@@ -74,6 +79,43 @@ const packetaText = (v: PaperVoucher) =>
     `Výdejní místo: ${v.pickupPointLine || ''}`,
     `Číslo objednávky: ${v.idVoucher}`,
   ].join('\n')
+
+/** Adresa na obálku — jeden blok ke zkopírování. */
+const postText = (v: PaperVoucher) =>
+  [v.recipientName || '', v.address?.street || '', `${v.address?.zip || ''} ${v.address?.city || ''}`.trim()].join('\n')
+
+const POST_TIP: Record<string, string> = {
+  post: 'Obyčejné psaní: obálka DL se známkou A, do schránky nebo na poštu. Číslo zásilky není.',
+  post_registered: 'Doporučené psaní: podat na poště (prioritně), podací číslo z lístku vepište níže.',
+}
+
+const ACTION_LABEL: Record<FulfillmentAction, string> = {
+  printed: 'vytištěno',
+  ready: 'připraveno',
+  shipped: 'odesláno',
+  done: 'vyřízeno',
+  resend: 'nedorazilo – poslat znovu',
+}
+
+const stamp = (iso: string) => {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? '' : `${d.getDate()}.${d.getMonth() + 1}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+const History = ({ items }: { items: PaperHistoryEntry[] }) => (
+  <details className="mt-1">
+    <summary className={`cursor-pointer ${mutedCls}`}>Historie ({items.length})</summary>
+    <ul className={`m-0 mt-1 pl-5 ${hintCls}`}>
+      {items.map((h, i) => (
+        <li key={i}>
+          {stamp(h.at)} · {ACTION_LABEL[h.action] || h.action} · {h.by}
+          {h.tracking ? ` · ${h.tracking}` : ''}
+          {h.note ? ` — ${h.note}` : ''}
+        </li>
+      ))}
+    </ul>
+  </details>
+)
 
 const PrintTips = () => (
   <details className="mb-3">
@@ -95,7 +137,7 @@ const Row = ({
 }: {
   v: PaperVoucher
   busy: boolean
-  onAction: (v: PaperVoucher, action: FulfillmentAction, tracking?: string) => void
+  onAction: (v: PaperVoucher, action: FulfillmentAction, tracking?: string, note?: string) => void
   onPrint: (v: PaperVoucher) => void
   onMail: (v: PaperVoucher, kind: FulfillmentMailKind) => void
 }) => {
@@ -105,14 +147,24 @@ const Row = ({
   const wait = daysSince(v.datePay)
   const mail = missingMail(v)
 
-  const copy = async () => {
+  const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(packetaText(v))
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      window.prompt('Zkopírujte údaje:', packetaText(v))
+      window.prompt('Zkopírujte údaje:', text)
     }
+  }
+  const postal = isPostal(v.delivery)
+  const tracked = isTracked(v.delivery)
+  const resend = () => {
+    const note = window.prompt(
+      `Obyčejné psaní s voucherem #${v.idVoucher} nedorazilo?\n\nZakázka se vrátí do „vytištěno“ — vytiskněte voucher znovu a pošlete ho (zdarma). Při dalším „Odesláno“ odejde zákaznici nový e-mail.\n\nPoznámka do historie (nepovinné):`,
+      '',
+    )
+    if (note === null) return
+    onAction(v, 'resend', undefined, note)
   }
 
   return (
@@ -126,7 +178,8 @@ const Row = ({
       </div>
       <div className="text-[14px] font-semibold text-ink-body mt-1">
         {v.serviceName ? `${v.serviceName} (${kc(v.sum)})` : `Voucher ${kc(v.sum)}`}
-        {v.surcharge ? ` + ${kc(v.surcharge)}` : ''} · {v.buyerName} → <b>{v.forName}</b>
+        {v.surcharge ? ` + ${kc(v.surcharge)}` : ''} · {v.buyerName ? `${v.buyerName} → ` : 'pro '}
+        <b>{v.forName}</b>
       </div>
       <div className={`${mutedCls} mt-0.5 break-all`}>
         zaplaceno {dm(v.datePay)}
@@ -143,11 +196,23 @@ const Row = ({
         <div className="mt-2 p-3 rounded-lg bg-surface-tile text-[13px] leading-[1.5] text-ink-body">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 whitespace-pre-line break-words">{packetaText(v)}</div>
-            <button type="button" className={btnNeutralCls} onClick={() => void copy()}>
+            <button type="button" className={btnNeutralCls} onClick={() => void copy(packetaText(v))}>
               {copied ? '✓ Zkopírováno' : 'Kopírovat'}
             </button>
           </div>
           <p className={`m-0 mt-1 ${hintCls}`}>Zásilku založte v kabinetu Zásilkovny, číslo zásilky vepište níže.</p>
+        </div>
+      )}
+
+      {postal && open && (
+        <div className="mt-2 p-3 rounded-lg bg-surface-tile text-[13px] leading-[1.5] text-ink-body">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 whitespace-pre-line break-words font-semibold">{postText(v)}</div>
+            <button type="button" className={btnNeutralCls} onClick={() => void copy(postText(v))}>
+              {copied ? '✓ Zkopírováno' : 'Kopírovat adresu'}
+            </button>
+          </div>
+          <p className={`m-0 mt-1 ${hintCls}`}>{POST_TIP[v.delivery]}</p>
         </div>
       )}
 
@@ -186,32 +251,42 @@ const Row = ({
               Vydáno
             </button>
           )}
-          {v.delivery === 'packeta' && (v.status === 'new' || v.status === 'printed') && (
+          {isShipped(v.delivery) && (v.status === 'new' || v.status === 'printed') && (
             <>
-              <input
-                value={tracking}
-                onChange={(e) => setTracking(e.target.value)}
-                placeholder="Číslo zásilky (Z …)"
-                aria-label="Číslo zásilky"
-                className={`${inputCls} !w-[190px]`}
-              />
+              {tracked && (
+                <input
+                  value={tracking}
+                  onChange={(e) => setTracking(e.target.value)}
+                  placeholder={v.delivery === 'post_registered' ? 'Podací číslo (RR …CZ)' : 'Číslo zásilky (Z …)'}
+                  aria-label={v.delivery === 'post_registered' ? 'Podací číslo' : 'Číslo zásilky'}
+                  className={`${inputCls} !w-[190px]`}
+                />
+              )}
               <button
                 type="button"
                 className={btnPinkCls}
-                disabled={busy || tracking.trim().length < 6}
-                onClick={() => onAction(v, 'shipped', tracking)}
+                disabled={busy || (tracked && tracking.trim().length < 6)}
+                onClick={() => onAction(v, 'shipped', tracked ? tracking : undefined)}
               >
                 Odesláno – poslat e-mail
               </button>
             </>
           )}
-          {v.delivery === 'packeta' && v.status === 'shipped' && (
+          {isShipped(v.delivery) && v.status === 'shipped' && (
             <button type="button" className={btnNeutralCls} disabled={busy} onClick={() => onAction(v, 'done')}>
               Doručeno
             </button>
           )}
         </div>
       )}
+      {v.delivery === 'post' && (v.status === 'shipped' || v.status === 'done') && (
+        <div className="mt-2">
+          <button type="button" className={btnNeutralCls} disabled={busy} onClick={resend}>
+            Nedorazilo – poslat znovu
+          </button>
+        </div>
+      )}
+      {(v.history?.length ?? 0) > 0 && <History items={v.history!} />}
     </li>
   )
 }
@@ -219,10 +294,15 @@ const Row = ({
 const CONFIRM: Partial<Record<FulfillmentAction, (v: PaperVoucher) => string>> = {
   ready: (v) => `Voucher #${v.idVoucher} je vytištěný a připravený?\n\nZákaznici odejde e-mail, že si ho může vyzvednout.`,
   done: (v) =>
-    v.delivery === 'packeta'
+    isShipped(v.delivery)
       ? `Zásilka s voucherem #${v.idVoucher} je doručená / vyzvednutá?`
       : `Voucher #${v.idVoucher} jste předali zákaznici?\n\nPo vydání se při vrácení peněz vrací jen cena voucheru, bez doplatku.`,
-  shipped: (v) => `Voucher #${v.idVoucher} je odeslaný Zásilkovnou?\n\nZákaznici odejde e-mail s číslem zásilky.`,
+  shipped: (v) =>
+    v.delivery === 'packeta'
+      ? `Voucher #${v.idVoucher} je odeslaný Zásilkovnou?\n\nZákaznici odejde e-mail s číslem zásilky.`
+      : v.delivery === 'post_registered'
+        ? `Voucher #${v.idVoucher} je podaný na poště doporučeně?\n\nZákaznici odejde e-mail s podacím číslem.`
+        : `Voucher #${v.idVoucher} je odeslaný obyčejným psaním?\n\nZákaznici odejde e-mail, že je na cestě.`,
 }
 
 export const PaperQueueCard = () => {
@@ -267,10 +347,10 @@ export const PaperQueueCard = () => {
     }
   }
 
-  const onAction = (v: PaperVoucher, action: FulfillmentAction, tracking?: string) => {
+  const onAction = (v: PaperVoucher, action: FulfillmentAction, tracking?: string, note?: string) => {
     const ask = CONFIRM[action]
     if (ask && !window.confirm(ask(v))) return
-    void run(v, () => paperVoucherAction(v.documentId, action, tracking))
+    void run(v, () => paperVoucherAction(v.documentId, action, tracking, note))
   }
 
   const onPrint = (v: PaperVoucher) => {
@@ -296,7 +376,7 @@ export const PaperQueueCard = () => {
       </div>
       <p className={`m-0 mb-2 ${hintCls}`}>
         Zaplacené tištěné vouchery z webu i ze salonu. Vytisknout na růžový papír → označit → připravit k
-        vyzvednutí nebo odeslat Zásilkovnou. E-maily zákaznici odcházejí samy při kroku.
+        vyzvednutí, nebo odeslat poštou / Zásilkovnou. E-maily zákaznici odcházejí samy při kroku.
       </p>
       <PrintTips />
       {error && <p className="m-0 mb-2 text-[13px] font-semibold text-neg">{error}</p>}

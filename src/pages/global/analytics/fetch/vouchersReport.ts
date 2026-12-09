@@ -20,6 +20,9 @@ interface VoucherRecord {
   /** s329: doplatek za tištěný voucher (tisk/doprava) — zvláštní výnos, ne nominál */
   surcharge: number
   surchargeRefunded: boolean
+  /** s331: rozpad doplatku — tisk a obálka / doprava */
+  paperFee: number
+  deliveryFee: number
 }
 
 interface VoucherMonthRow {
@@ -32,6 +35,9 @@ interface VoucherMonthRow {
   realizedSum: number
   /** s329: doplatky za tištěné vouchery (по месяцу оплаты) */
   surchargeSum: number
+  /** s331: из них печать / доставка */
+  paperFeeSum: number
+  deliveryFeeSum: number
 }
 
 export interface VouchersReport {
@@ -44,18 +50,32 @@ export interface VouchersReport {
   /** s329: доплаты за бумажные ваучеры (печать/доставка), отдельная выручка; номиналы не трогаются */
   surchargeTotalCount: number
   surchargeTotalSum: number
+  /** s331: доплаты раздельно — печать и конверт / доставка (почта, Zásilkovna) */
+  paperFeeTotalSum: number
+  deliveryFeeTotalSum: number
   outstanding: VoucherRecord[] // оплачены, не реализованы — по возрасту
   byMonth: VoucherMonthRow[] // последние 12 месяцев
 }
 
 
 
+/** Цена печати (strapi PAPER_FEE). Для заказов этапа A без разбивки: первые 30 Kč — печать, остальное — доставка. */
+const PAPER_FEE = 30
+const feesOf = (v: Record<string, unknown>) => {
+  const surcharge = Number(v.surcharge) || 0
+  if (v.paperFee !== null && v.paperFee !== undefined) {
+    return { paperFee: Number(v.paperFee) || 0, deliveryFee: Number(v.deliveryFee) || 0 }
+  }
+  const paperFee = Math.min(PAPER_FEE, surcharge)
+  return { paperFee, deliveryFee: surcharge - paperFee }
+}
+
 const fetchAllVouchers = async (): Promise<VoucherRecord[]> => {
   const result: VoucherRecord[] = []
   const data = await fetchAllPagesAxios<Record<string, unknown>>('/api/vouchers', (page) =>
     strapiQuery(
       {
-        fields: ['name', 'for', 'sum', 'dateOrder', 'datePay', 'dateRealized', 'idVoucher', 'paymentStatus', 'surcharge', 'surchargeRefunded'],
+        fields: ['name', 'for', 'sum', 'dateOrder', 'datePay', 'dateRealized', 'idVoucher', 'paymentStatus', 'surcharge', 'surchargeRefunded', 'paperFee', 'deliveryFee'],
         sort: ['dateOrder:desc'],
         pagination: { page, pageSize: 500 },
       },
@@ -75,6 +95,7 @@ const fetchAllVouchers = async (): Promise<VoucherRecord[]> => {
       paymentStatus: v.paymentStatus ? String(v.paymentStatus) : null,
       surcharge: Number(v.surcharge) || 0,
       surchargeRefunded: v.surchargeRefunded === true,
+      ...feesOf(v),
     })
   }
   return result
@@ -89,6 +110,8 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
   let realizedTotalSum = 0
   let surchargeTotalCount = 0
   let surchargeTotalSum = 0
+  let paperFeeTotalSum = 0
+  let deliveryFeeTotalSum = 0
   const outstanding: VoucherRecord[] = []
   const months = new Map<string, VoucherMonthRow>()
 
@@ -104,6 +127,8 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
         realizedCount: 0,
         realizedSum: 0,
         surchargeSum: 0,
+        paperFeeSum: 0,
+        deliveryFeeSum: 0,
       }
       months.set(m, row)
     }
@@ -116,7 +141,12 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
     if (v.datePay && v.surcharge > 0 && !v.surchargeRefunded) {
       surchargeTotalCount++
       surchargeTotalSum += v.surcharge
-      monthRow(v.datePay.slice(0, 7)).surchargeSum += v.surcharge
+      paperFeeTotalSum += v.paperFee
+      deliveryFeeTotalSum += v.deliveryFee
+      const r = monthRow(v.datePay.slice(0, 7))
+      r.surchargeSum += v.surcharge
+      r.paperFeeSum += v.paperFee
+      r.deliveryFeeSum += v.deliveryFee
     }
     // Возвращённый ваучер не продан и не «висит»: деньги ушли обратно клиенту
     if (v.paymentStatus === 'refunded') continue
@@ -157,6 +187,8 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
     outstandingSum: outstanding.reduce((a, v) => a + v.sum, 0),
     surchargeTotalCount,
     surchargeTotalSum,
+    paperFeeTotalSum,
+    deliveryFeeTotalSum,
     outstanding,
     byMonth,
   }

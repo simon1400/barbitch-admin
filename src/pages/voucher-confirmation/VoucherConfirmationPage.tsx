@@ -49,7 +49,7 @@ interface Voucher {
   serviceName?: string | null
   /** s275: `paid` = zaplaceno kartou (e-mail s PDF odešel sám), `refunded` = peníze vráceny. */
   paymentStatus?: 'manual' | 'pending' | 'paid' | 'cancelled' | 'refunded' | null
-  /** s329: email | pickup | packeta | handover */
+  /** s329/s331: email | pickup | post | post_registered | packeta | handover */
   deliveryMethod?: string | null
 }
 
@@ -119,7 +119,8 @@ const VoucherConfirmationPage = () => {
 
       setFormData({
         email: voucher.email || '',
-        buyerName: voucher.name || '',
+        // s331: web jméno kupujícího nesbírá — v `name` bývá e-mail; ten do oslovení nepatří
+        buyerName: voucher.name && !voucher.name.includes('@') ? voucher.name : '',
         recipientName: voucher.for || '',
         voucherId: voucher.idVoucher || '',
         validUntil: formattedDate,
@@ -252,7 +253,7 @@ const VoucherConfirmationPage = () => {
               {/* Buyer Name */}
               <div>
                 <label htmlFor="buyerName" className="block text-sm font-semibold text-ink-body mb-2">
-                  Jméno objednatele <span className="text-neg">*</span>
+                  Jméno objednatele <span className="text-ink-faint font-normal">(nepovinné — bez něj neutrální pozdrav)</span>
                 </label>
                 <input
                   type="text"
@@ -260,7 +261,6 @@ const VoucherConfirmationPage = () => {
                   name="buyerName"
                   value={formData.buyerName}
                   onChange={handleChange}
-                  required
                   className="w-full px-4 py-3 border border-line-btn rounded-lg text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                   placeholder="Petra Nováková"
                 />

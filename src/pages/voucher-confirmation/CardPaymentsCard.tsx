@@ -68,7 +68,8 @@ const Row = ({
       <div className="text-[14px] font-semibold text-ink-body mt-1">
         {p.serviceName ? `${p.serviceName} · ` : ''}
         {fmtKc(p.price)}
-        {p.surcharge ? ` + ${fmtKc(p.surcharge)} doplatek` : ''} · {p.buyerName} → {p.forName}
+        {p.surcharge ? ` + ${fmtKc(p.surcharge)} doplatek` : ''} · {p.buyerName ? `${p.buyerName} → ` : 'pro '}
+        {p.forName}
       </div>
       <div className={`${mutedCls} mt-0.5 break-all`}>
         {p.email} · objednáno {fmtWhen(p.createdAt)}
@@ -136,13 +137,19 @@ export const CardPaymentsCard = () => {
   const refund = async (p: CardPayment) => {
     // s329: tištěný voucher po odeslání / vydání — vrací se jen nominál, doplatek propadá
     const amount = p.refundNow ?? p.total ?? p.price
+    // s331: rozpad — voucher / tisk a obálka / doprava
+    const split = p.surcharge
+      ? `\n\nZaplaceno ${fmtKc(p.total ?? p.price)} = voucher ${fmtKc(p.price)} + tisk a obálka ${fmtKc(p.paperFee ?? p.surcharge)}` +
+        (p.deliveryFee ? ` + doprava ${fmtKc(p.deliveryFee)}` : '') +
+        '.'
+      : ''
     const kept = p.surchargeKept
-      ? `\n\nVoucher už byl odeslán / předán — doplatek ${fmtKc(p.surchargeKept)} za tisk a dopravu se nevrací (zaplaceno celkem ${fmtKc(p.total ?? p.price)}).`
+      ? `${split}\nVoucher už byl odeslán / předán — tisk a doprava (${fmtKc(p.surchargeKept)}) se nevrací, vrací se jen voucher.`
       : p.surcharge
-        ? `\n\nVrací se celá platba včetně doplatku ${fmtKc(p.surcharge)} (voucher ještě nebyl odeslán / předán).`
+        ? `${split}\nVrací se celá platba (voucher ještě nebyl odeslán / předán).`
         : ''
     const ok = window.confirm(
-      `Vrátit ${fmtKc(amount)} za voucher #${p.idVoucher} (${p.buyerName})?${kept}\n\nPeníze odejdou zpět na kartu přes Comgate a voucher přestane platit. Nejde vzít zpět.`,
+      `Vrátit ${fmtKc(amount)} za voucher #${p.idVoucher} (${p.buyerName || p.email})?${kept}\n\nPeníze odejdou zpět na kartu přes Comgate a voucher přestane platit. Nejde vzít zpět.`,
     )
     if (!ok) return
     setBusyId(p.id)
