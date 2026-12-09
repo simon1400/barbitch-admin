@@ -2,7 +2,7 @@
 // nebo vedení vyplní formulář, server vytvoří zaplacený voucher (číslo, cena z katalogu jako
 // na webu) a pošle e-mail s PDF. Opakování se stejným requestId nevytvoří druhý voucher.
 // s331: jako na webu — nejdřív forma (e-mail | tištěný), u tištěného doprava: předán hned, vyzvedne
-// později, pošta obyčejně / doporučeně (adresa), Zásilkovna (místo ručně). Kupující nepovinný.
+// později, pošta obyčejně / doporučeně (adresa), AlzaBox (název boxu ručně). Kupující nepovinný.
 import type { PaperDelivery, SalonCatalogItem, SalonPayMethod, SalonSaleResult, VoucherDelivery } from './fetch'
 
 import { useEffect, useMemo, useState } from 'react'
@@ -44,14 +44,12 @@ const EMPTY = {
   fromName: '',
   email: '',
   phone: '',
-  // s329/s331: pošta / Zásilkovna — adresát / příjemce, adresa, výdejní místo (ručně, z mapy zasilkovna.cz)
+  // s329/s331: pošta / AlzaBox — adresát / příjemce, adresa, AlzaBox (ručně, z mapy alza.cz/alzabox)
   recipientName: '',
   addressStreet: '',
   addressCity: '',
   addressZip: '',
-  pointId: '',
   pointName: '',
-  pointAddress: '',
 }
 
 // s331: doprava tištěného voucheru (PAPER_VOUCHER_V2_PROMPT.md §5). Doplatek počítá server, tady jen k zobrazení.
@@ -60,7 +58,7 @@ const PAPER_OPTIONS: { value: PaperDelivery; hint: string }[] = [
   { value: 'pickup', hint: 'Vytisknete později, zákaznice si přijde, dostane e-mail' },
   { value: 'post', hint: 'Známka A, bez sledování; když nedorazí, pošleme znovu zdarma' },
   { value: 'post_registered', hint: 'Podat na poště, podací číslo pak do fronty' },
-  { value: 'packeta', hint: 'Výdejní místo / Z-BOX, místo opíšete z mapy zasilkovna.cz' },
+  { value: 'alzabox', hint: 'Do AlzaBoxu, box opíšete z mapy alza.cz/alzabox' },
 ]
 
 const doneText = (r: SalonSaleResult) => {
@@ -150,10 +148,10 @@ export const SalonSaleCard = () => {
               addressZip: form.addressZip,
             }
           : {}),
-        ...(paper && paperDelivery === 'packeta'
+        ...(paper && paperDelivery === 'alzabox'
           ? {
               recipientName: form.recipientName,
-              pickupPoint: { id: form.pointId.trim(), name: form.pointName, street: form.pointAddress },
+              pickupPoint: { name: form.pointName },
             }
           : {}),
       })
@@ -312,7 +310,7 @@ export const SalonSaleCard = () => {
           </div>
           <div>
             <label htmlFor="salon-phone" className={labelCls}>
-              {delivery === 'packeta' ? 'Telefon (pro Zásilkovnu)' : 'Telefon (nepovinné)'}
+              {delivery === 'alzabox' ? 'Telefon (pro AlzaBox)' : 'Telefon (nepovinné)'}
             </label>
             <input
               id="salon-phone"
@@ -419,13 +417,30 @@ export const SalonSaleCard = () => {
           </div>
         )}
 
-        {delivery === 'packeta' && (
+        {delivery === 'alzabox' && (
           <div className="p-3 rounded-lg bg-surface-tile space-y-3">
             <p className={`m-0 ${hintCls}`}>
-              Výdejní místo najděte na mapě zasilkovna.cz/pobocky a opište jeho číslo (ID) a název. Zásilku pak
-              založíte v kabinetu Zásilkovny z bloku „Tištěné vouchery“.
+              AlzaBox najděte se zákaznicí na mapě{' '}
+              <a href="https://www.alza.cz/alzabox" target="_blank" rel="noopener noreferrer" className="underline font-semibold">
+                alza.cz/alzabox
+              </a>{' '}
+              a opište jeho název nebo adresu. Zásilku pak pošlete v aplikaci Alza z bloku „Tištěné vouchery“.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="salon-point-name" className={labelCls}>
+                  AlzaBox (název nebo adresa)
+                </label>
+                <input
+                  id="salon-point-name"
+                  value={form.pointName}
+                  onChange={set('pointName')}
+                  disabled={locked}
+                  maxLength={120}
+                  className={`${inputCls} w-full`}
+                  placeholder="AlzaBox Brno – Křenová"
+                />
+              </div>
               <div>
                 <label htmlFor="salon-recipient" className={labelCls}>
                   Příjemce zásilky (jméno a příjmení)
@@ -440,53 +455,8 @@ export const SalonSaleCard = () => {
                   placeholder="Petra Nováková"
                 />
               </div>
-              <div>
-                <label htmlFor="salon-point-id" className={labelCls}>
-                  Číslo (ID) výdejního místa
-                </label>
-                <input
-                  id="salon-point-id"
-                  value={form.pointId}
-                  onChange={set('pointId')}
-                  disabled={locked}
-                  inputMode="numeric"
-                  maxLength={12}
-                  className={`${inputCls} w-full`}
-                  placeholder="např. 1234"
-                />
-              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="salon-point-name" className={labelCls}>
-                  Název místa
-                </label>
-                <input
-                  id="salon-point-name"
-                  value={form.pointName}
-                  onChange={set('pointName')}
-                  disabled={locked}
-                  maxLength={120}
-                  className={`${inputCls} w-full`}
-                  placeholder="Z-BOX Brno, Křenová"
-                />
-              </div>
-              <div>
-                <label htmlFor="salon-point-address" className={labelCls}>
-                  Adresa místa
-                </label>
-                <input
-                  id="salon-point-address"
-                  value={form.pointAddress}
-                  onChange={set('pointAddress')}
-                  disabled={locked}
-                  maxLength={120}
-                  className={`${inputCls} w-full`}
-                  placeholder="Křenová 1, 602 00 Brno"
-                />
-              </div>
-            </div>
-            <p className={`m-0 ${hintCls}`}>Telefon výše je pro Zásilkovnu povinný.</p>
+            <p className={`m-0 ${hintCls}`}>Telefon výše je pro AlzaBox povinný — Alza na něj pošle kód k vyzvednutí.</p>
           </div>
         )}
 

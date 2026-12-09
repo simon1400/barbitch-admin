@@ -1,6 +1,6 @@
 // s329/s331: «Tištěné vouchery – k vyřízení» — zaplacené tištěné vouchery (web i salon): vytisknout →
-// označit → připraveno (e-mail) / odesláno poštou nebo Zásilkovnou (e-mail) → vydáno / doručeno.
-// Číslo zásilky povinné u doporučeného psaní a Zásilkovny, obyčejné psaní ho nemá; obyčejné psaní,
+// označit → připraveno (e-mail) / odesláno poštou nebo do AlzaBoxu (e-mail) → vydáno / doručeno.
+// Číslo zásilky povinné u doporučeného psaní, u AlzaBoxu nepovinné, obyčejné psaní ho nemá; obyčejné psaní,
 // které nedorazilo: „Nedorazilo – poslat znovu“ (zpět do „vytištěno“, zápis do historie).
 // Kroky jdou na server podmíněně: dvojí kliknutí = jeden přechod a jeden e-mail.
 import type { FulfillmentAction, FulfillmentMailKind, FulfillmentStatus, PaperHistoryEntry, PaperVoucher } from './fetch'
@@ -69,15 +69,13 @@ const missingMail = (v: PaperVoucher): FulfillmentMailKind | null => {
   return null
 }
 
-/** Údaje pro kabinet Zásilkovny — jeden blok ke zkopírování. */
-const packetaText = (v: PaperVoucher) =>
+/** Údaje pro aplikaci Alza (Pošli to AlzaBoxem) — jeden blok ke zkopírování. */
+const alzaboxText = (v: PaperVoucher) =>
   [
+    `AlzaBox: ${v.pickupPointLine || ''}`,
     `Příjemce: ${v.recipientName || ''}`,
     `Telefon: ${v.phone || ''}`,
     `E-mail: ${v.email || ''}`,
-    `Výdejní místo (ID): ${v.pickupPoint?.id || ''}`,
-    `Výdejní místo: ${v.pickupPointLine || ''}`,
-    `Číslo objednávky: ${v.idVoucher}`,
   ].join('\n')
 
 /** Adresa na obálku — jeden blok ke zkopírování. */
@@ -192,15 +190,17 @@ const Row = ({
       </div>
       {v.used && <div className={`${mutedCls} mt-0.5`}>Voucher už byl využit při návštěvě.</div>}
 
-      {v.delivery === 'packeta' && open && (
+      {v.delivery === 'alzabox' && open && (
         <div className="mt-2 p-3 rounded-lg bg-surface-tile text-[13px] leading-[1.5] text-ink-body">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 whitespace-pre-line break-words">{packetaText(v)}</div>
-            <button type="button" className={btnNeutralCls} onClick={() => void copy(packetaText(v))}>
+            <div className="min-w-0 whitespace-pre-line break-words">{alzaboxText(v)}</div>
+            <button type="button" className={btnNeutralCls} onClick={() => void copy(alzaboxText(v))}>
               {copied ? '✓ Zkopírováno' : 'Kopírovat'}
             </button>
           </div>
-          <p className={`m-0 mt-1 ${hintCls}`}>Zásilku založte v kabinetu Zásilkovny, číslo zásilky vepište níže.</p>
+          <p className={`m-0 mt-1 ${hintCls}`}>
+            Obálku pošlete v aplikaci Alza (Pošli to AlzaBoxem) do tohoto boxu. Číslo zásilky můžete vepsat níže — nepovinné.
+          </p>
         </div>
       )}
 
@@ -253,11 +253,11 @@ const Row = ({
           )}
           {isShipped(v.delivery) && (v.status === 'new' || v.status === 'printed') && (
             <>
-              {tracked && (
+              {(tracked || v.delivery === 'alzabox') && (
                 <input
                   value={tracking}
                   onChange={(e) => setTracking(e.target.value)}
-                  placeholder={v.delivery === 'post_registered' ? 'Podací číslo (RR …CZ)' : 'Číslo zásilky (Z …)'}
+                  placeholder={v.delivery === 'post_registered' ? 'Podací číslo (RR …CZ)' : 'Číslo zásilky (nepovinné)'}
                   aria-label={v.delivery === 'post_registered' ? 'Podací číslo' : 'Číslo zásilky'}
                   className={`${inputCls} !w-[190px]`}
                 />
@@ -266,7 +266,7 @@ const Row = ({
                 type="button"
                 className={btnPinkCls}
                 disabled={busy || (tracked && tracking.trim().length < 6)}
-                onClick={() => onAction(v, 'shipped', tracked ? tracking : undefined)}
+                onClick={() => onAction(v, 'shipped', tracked || tracking.trim() ? tracking : undefined)}
               >
                 Odesláno – poslat e-mail
               </button>
@@ -298,8 +298,8 @@ const CONFIRM: Partial<Record<FulfillmentAction, (v: PaperVoucher) => string>> =
       ? `Zásilka s voucherem #${v.idVoucher} je doručená / vyzvednutá?`
       : `Voucher #${v.idVoucher} jste předali zákaznici?\n\nPo vydání se při vrácení peněz vrací jen cena voucheru, bez doplatku.`,
   shipped: (v) =>
-    v.delivery === 'packeta'
-      ? `Voucher #${v.idVoucher} je odeslaný Zásilkovnou?\n\nZákaznici odejde e-mail s číslem zásilky.`
+    v.delivery === 'alzabox'
+      ? `Voucher #${v.idVoucher} je odeslaný do AlzaBoxu?\n\nZákaznici odejde e-mail, že je na cestě (kód k vyzvednutí jí pošle Alza).`
       : v.delivery === 'post_registered'
         ? `Voucher #${v.idVoucher} je podaný na poště doporučeně?\n\nZákaznici odejde e-mail s podacím číslem.`
         : `Voucher #${v.idVoucher} je odeslaný obyčejným psaním?\n\nZákaznici odejde e-mail, že je na cestě.`,
@@ -376,7 +376,7 @@ export const PaperQueueCard = () => {
       </div>
       <p className={`m-0 mb-2 ${hintCls}`}>
         Zaplacené tištěné vouchery z webu i ze salonu. Vytisknout na růžový papír → označit → připravit k
-        vyzvednutí, nebo odeslat poštou / Zásilkovnou. E-maily zákaznici odcházejí samy při kroku.
+        vyzvednutí, nebo odeslat poštou / do AlzaBoxu. E-maily zákaznici odcházejí samy při kroku.
       </p>
       <PrintTips />
       {error && <p className="m-0 mb-2 text-[13px] font-semibold text-neg">{error}</p>}

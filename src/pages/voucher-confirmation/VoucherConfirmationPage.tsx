@@ -28,7 +28,7 @@ const PDF_AMOUNTS = [500, 1000, 1500, 2000]
 const canAttachPdf = (f: FormData): boolean =>
   !f.paper && Number(f.sum) > 0 && (Boolean(f.serviceName) || PDF_AMOUNTS.includes(Number(f.sum)))
 
-/** s329: tištěný voucher (vyzvednutí / Zásilkovna / předán hned) */
+/** s329: tištěný voucher (vyzvednutí / pošta / AlzaBox / předán hned) */
 const isPaper = (v: { deliveryMethod?: string | null }) =>
   Boolean(v.deliveryMethod) && v.deliveryMethod !== 'email'
 
@@ -49,7 +49,7 @@ interface Voucher {
   serviceName?: string | null
   /** s275: `paid` = zaplaceno kartou (e-mail s PDF odešel sám), `refunded` = peníze vráceny. */
   paymentStatus?: 'manual' | 'pending' | 'paid' | 'cancelled' | 'refunded' | null
-  /** s329/s331: email | pickup | post | post_registered | packeta | handover */
+  /** s329/s331: email | pickup | post | post_registered | alzabox | handover */
   deliveryMethod?: string | null
 }
 

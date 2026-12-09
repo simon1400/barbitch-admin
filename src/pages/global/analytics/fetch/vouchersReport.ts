@@ -50,7 +50,7 @@ export interface VouchersReport {
   /** s329: доплаты за бумажные ваучеры (печать/доставка), отдельная выручка; номиналы не трогаются */
   surchargeTotalCount: number
   surchargeTotalSum: number
-  /** s331: доплаты раздельно — печать и конверт / доставка (почта, Zásilkovna) */
+  /** s331: доплаты раздельно — печать и конверт / доставка (почта, AlzaBox) */
   paperFeeTotalSum: number
   deliveryFeeTotalSum: number
   outstanding: VoucherRecord[] // оплачены, не реализованы — по возрасту

@@ -105,9 +105,9 @@ export interface TodayPaperVoucher {
   sum: number
   serviceName: string | null
   /** s331: + pošta */
-  delivery: 'pickup' | 'post' | 'post_registered' | 'packeta'
+  delivery: 'pickup' | 'post' | 'post_registered' | 'alzabox'
   recipientName?: string | null
-  /** adresa (pošta) / výdejní místo (Zásilkovna); u vyzvednutí prázdné */
+  /** adresa (pošta) / AlzaBox; u vyzvednutí prázdné */
   where?: string
   status: 'new' | 'printed'
   datePay: string | null

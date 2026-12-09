@@ -75,7 +75,7 @@ export const refundCardPayment = async (id: string, expectAmount?: number): Prom
 
 // ── s329 / s331: tištěné vouchery ─────────────────────────────────────────────────────
 /** email = PDF e-mailem; ostatní = tištěný + doprava; handover = předán hned v salonu (jen salon) */
-export type VoucherDelivery = 'email' | 'pickup' | 'post' | 'post_registered' | 'packeta' | 'handover'
+export type VoucherDelivery = 'email' | 'pickup' | 'post' | 'post_registered' | 'alzabox' | 'handover'
 export type PaperDelivery = Exclude<VoucherDelivery, 'email'>
 export type FulfillmentStatus = 'new' | 'printed' | 'ready' | 'shipped' | 'done' | 'cancelled'
 export type FulfillmentAction = 'printed' | 'ready' | 'shipped' | 'done' | 'resend'
@@ -88,15 +88,15 @@ export const DELIVERY_FEE: Record<PaperDelivery, number> = {
   pickup: 0,
   post: 36,
   post_registered: 88,
-  packeta: 89,
+  alzabox: 54,
 }
 export const surchargeOf = (d: VoucherDelivery) => (d === 'email' ? 0 : PAPER_FEE + DELIVERY_FEE[d])
 /** Pošta (adresa povinná). */
 export const isPostal = (d: VoucherDelivery | string) => d === 'post' || d === 'post_registered'
-/** „Odesláno“ s povinným číslem zásilky. */
-export const isTracked = (d: VoucherDelivery | string) => d === 'post_registered' || d === 'packeta'
+/** „Odesláno“ s povinným číslem zásilky (u AlzaBoxu nepovinné). */
+export const isTracked = (d: VoucherDelivery | string) => d === 'post_registered'
 /** Odesílané (krok „Odesláno“). */
-export const isShipped = (d: VoucherDelivery | string) => isPostal(d) || d === 'packeta'
+export const isShipped = (d: VoucherDelivery | string) => isPostal(d) || d === 'alzabox'
 
 export const DELIVERY_LABEL: Record<VoucherDelivery, string> = {
   email: 'E-mailem (PDF)',
@@ -104,7 +104,7 @@ export const DELIVERY_LABEL: Record<VoucherDelivery, string> = {
   pickup: 'Tištěný – vyzvednutí později',
   post: 'Tištěný – pošta obyčejně',
   post_registered: 'Tištěný – pošta doporučeně',
-  packeta: 'Tištěný – Zásilkovna',
+  alzabox: 'Tištěný – AlzaBox',
 }
 
 /** Krátký název dopravy (formulář salonu, souhrn). */
@@ -113,7 +113,7 @@ export const DELIVERY_SHORT: Record<PaperDelivery, string> = {
   pickup: 'Vyzvedne později',
   post: 'Česká pošta – obyčejné psaní',
   post_registered: 'Česká pošta – doporučené psaní',
-  packeta: 'Zásilkovna',
+  alzabox: 'AlzaBox',
 }
 
 export const FULFILLMENT_LABEL: Record<FulfillmentStatus, string> = {
@@ -125,13 +125,9 @@ export const FULFILLMENT_LABEL: Record<FulfillmentStatus, string> = {
   cancelled: 'Zrušeno (vráceno)',
 }
 
+/** AlzaBox: název nebo adresa boxu (zadané ručně) */
 export interface PickupPoint {
-  id: string
   name: string
-  street: string
-  city: string
-  zip: string
-  country: 'cz'
 }
 
 export interface PaperHistoryEntry {
@@ -261,13 +257,13 @@ export interface SalonSaleInput {
   /** s331: forma a doprava zvlášť (server bere i starý tvar jen s `delivery`) */
   form: 'email' | 'paper'
   delivery?: PaperDelivery
-  /** Pošta / Zásilkovna: adresát / příjemce (jméno a příjmení) */
+  /** Pošta / AlzaBox: adresát / příjemce (jméno a příjmení) */
   recipientName?: string
   addressStreet?: string
   addressCity?: string
   addressZip?: string
-  /** Zásilkovna: výdejní místo zadané ručně */
-  pickupPoint?: { id: string; name: string; street: string }
+  /** AlzaBox: název nebo adresa boxu */
+  pickupPoint?: { name: string }
 }
 
 export interface SalonSaleResult {
@@ -307,7 +303,7 @@ const salonApi = makeApiFetch(
     invalid_delivery: 'Vyberte dopravu tištěného voucheru',
     invalid_recipientName: 'Vyplňte jméno a příjmení adresáta / příjemce',
     invalid_phone: 'Vyplňte telefon příjemce (aspoň 9 číslic)',
-    invalid_pickupPoint: 'Vyplňte číslo (ID) a název výdejního místa',
+    invalid_pickupPoint: 'Vyplňte název nebo adresu AlzaBoxu',
   },
   (s) => `Chyba ${s}`,
 )

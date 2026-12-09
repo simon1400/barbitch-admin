@@ -50,7 +50,7 @@ const PAPER_HOW: Record<string, string> = {
   pickup: 'самовывоз',
   post: 'почта, обычное письмо',
   post_registered: 'почта, заказное',
-  packeta: 'Zásilkovna',
+  alzabox: 'AlzaBox',
 }
 
 const POLL_MS = 120_000
