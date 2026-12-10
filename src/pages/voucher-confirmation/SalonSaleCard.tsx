@@ -44,7 +44,7 @@ const EMPTY = {
   fromName: '',
   email: '',
   phone: '',
-  // s329/s331: pošta / AlzaBox — adresát / příjemce, adresa, AlzaBox (ručně, z mapy alza.cz/alzabox)
+  // s329/s331: pošta / AlzaBox — adresát / příjemce, adresa, AlzaBox (ručně, z mapy alzabox.cz/mapa-alzaboxu)
   recipientName: '',
   addressStreet: '',
   addressCity: '',
@@ -58,7 +58,7 @@ const PAPER_OPTIONS: { value: PaperDelivery; hint: string }[] = [
   { value: 'pickup', hint: 'Vytisknete později, zákaznice si přijde, dostane e-mail' },
   { value: 'post', hint: 'Známka A, bez sledování; když nedorazí, pošleme znovu zdarma' },
   { value: 'post_registered', hint: 'Podat na poště, podací číslo pak do fronty' },
-  { value: 'alzabox', hint: 'Do AlzaBoxu, box opíšete z mapy alza.cz/alzabox' },
+  { value: 'alzabox', hint: 'Do AlzaBoxu, box opíšete z mapy alzabox.cz/mapa-alzaboxu' },
 ]
 
 const doneText = (r: SalonSaleResult) => {
@@ -421,8 +421,8 @@ export const SalonSaleCard = () => {
           <div className="p-3 rounded-lg bg-surface-tile space-y-3">
             <p className={`m-0 ${hintCls}`}>
               AlzaBox najděte se zákaznicí na mapě{' '}
-              <a href="https://www.alza.cz/alzabox" target="_blank" rel="noopener noreferrer" className="underline font-semibold">
-                alza.cz/alzabox
+              <a href="https://www.alzabox.cz/mapa-alzaboxu" target="_blank" rel="noopener noreferrer" className="underline font-semibold">
+                alzabox.cz/mapa-alzaboxu
               </a>{' '}
               a opište jeho název nebo adresu. Zásilku pak pošlete v aplikaci Alza z bloku „Tištěné vouchery“.
             </p>
