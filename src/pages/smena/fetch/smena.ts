@@ -11,6 +11,8 @@
 // s266 (Фаза 3): «Kontrola směny» (`GET …/:date/check` — тот же расчёт, что виджет панели Strapi),
 // руководство правит любой прошедший день и часы любой администраторки (`personal`), сводка для
 // «Сегодня» (`GET …/attention`), текст и вложения задач в «Úkoly splněné dnes».
+// s333 «Odpisy ze mzdy»: списание с зарплаты любой сотруднице при закрытии смены — черновик `payroll`
+// (`POST …/:date/payroll`, `DELETE …/:date/payroll/:id`), публикует его «Uzavření směny».
 import { ApiError, makeApiFetch } from '../../../lib/apiFetch'
 
 export interface FlowLine {
@@ -122,6 +124,39 @@ export interface SmenaDay {
   colleagues?: { documentId: string; name: string }[]
   /** s265: кто следующий по графику — только подсказка (имена в графике — свободный текст) */
   nextDuty?: { date: string; name: string } | null
+  /** s333: списания с зарплаты дня (у старого сервера полей нет — карточки нет) */
+  payrolls?: PayrollDay[]
+  payrollStaff?: PayrollStaff[]
+  /** s333: сбой чтения списаний — карточка показывает ошибку, а не «пусто» */
+  payrollError?: boolean
+  payrollMax?: number
+}
+
+/** s333: списание с зарплаты дня (черновик до «Uzavření směny»). */
+export interface PayrollDay {
+  documentId: string
+  personal: string | null
+  name: string
+  sum: number
+  comment: string
+  /** логин автора (журнал); пусто — заведено в панели Strapi */
+  by: string
+  /** опубликовано закрытием смены — уже в зарплатах */
+  closed: boolean
+  canDelete?: boolean
+  createdAt: string | null
+}
+
+export interface PayrollStaff {
+  documentId: string
+  name: string
+  position: string | null
+}
+
+export interface PayrollInput {
+  personal: string
+  sum: number
+  comment: string
 }
 
 export interface SmenaSummaryPerson {
@@ -211,6 +246,7 @@ const CODE_MESSAGES: Record<string, string> = {
   stale: 'Záznam mezitím někdo změnil — načtěte ho znovu.',
   shift_closed: 'Směna je uzavřená vedením — opravu udělá vedení.',
   cash_duplicate: 'Za tento den jsou dvě pokladny — opraví vedení.',
+  not_author: 'Smazat může jen ta, kdo odpis zapsala, nebo vedení.',
 }
 
 const smenaFetch = makeApiFetch('/api/engine/admin/smena', CODE_MESSAGES, (status) => `Chyba ${status}`)
@@ -232,6 +268,12 @@ export const fetchSmenaAttention = () => smenaFetch<SmenaAttention>('GET', '/att
 export const fetchSmenaSummary = (date: string) => smenaFetch<SmenaSummary>('GET', `/${encodeURIComponent(date)}/summary`)
 
 export const saveHandover = (date: string, body: HandoverInput) => smenaFetch<HandoverResult>('PUT', `/${encodeURIComponent(date)}/handover`, body)
+
+/** s333: «Zapsat odpis» — черновик списания; ответ — день. */
+export const addSmenaPayroll = (date: string, body: PayrollInput) => smenaFetch<SmenaDay>('POST', `/${encodeURIComponent(date)}/payroll`, body)
+
+export const deleteSmenaPayroll = (date: string, id: string) =>
+  smenaFetch<SmenaDay>('DELETE', `/${encodeURIComponent(date)}/payroll/${encodeURIComponent(id)}`)
 
 export const readHandover = (id: string) => smenaFetch<{ handover: Handover }>('POST', `/handover/${encodeURIComponent(id)}/read`)
 
@@ -255,6 +297,10 @@ export const SMENA_ERROR_FIELD: Record<string, string> = {
   // s266
   personal_required: 'personal',
   bad_personal: 'personal',
+  // s333
+  personal_not_found: 'personal',
+  bad_sum: 'sum',
+  sum_too_big: 'sum',
   // s265
   bad_recipient: 'to',
   handover_empty: 'text',
@@ -309,3 +355,5 @@ export const INCOME_CHIPS = ['Tržba hotově', 'Vklad do pokladny'] as const
 export const OUTFLOW_CHIPS = ['Nákup', 'Výběr vedení', 'Drobné výdaje'] as const
 /** Типовые задачи смены (§8.6) — дописываются в текст «Co jsem dělal/a». */
 export const WORK_CHIPS = ['Recepce a klienti', 'Úklid', 'Nástroje', 'Instagram', 'Telefonáty', 'Sklad'] as const
+/** s333: частые причины списания (по записям прода) — только подстановка текста. */
+export const PAYROLL_CHIPS = ['Pozdní příchod', 'Sleva klientce', 'Vrácení peněz klientce', 'Nepřišla do práce'] as const

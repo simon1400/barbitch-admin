@@ -82,9 +82,13 @@ export const PayrollCard = memo(({ data }: { data: ShiftCheckResult['payroll'] }
     {data.found && data.items.length > 0 && (
       <div className="mt-2 space-y-1">
         {data.items.map((item: any, i: number) => (
-          <div key={i} className="text-sm text-ink-muted flex justify-between">
-            <span>{item.personal?.name || '—'}</span>
-            <span className="font-medium">{item.sum} Kč</span>
+          <div key={i} className="text-sm text-ink-muted">
+            <div className="flex justify-between">
+              <span>{item.personal?.name || '—'}</span>
+              <span className="font-medium">{item.sum} Kč</span>
+            </div>
+            {/* s333: за что — администраторки теперь заводят списания в «Směna» */}
+            {item.comment && <div className="text-[12px] text-ink-faint break-words">{item.comment}</div>}
           </div>
         ))}
       </div>

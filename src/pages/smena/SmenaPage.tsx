@@ -11,6 +11,7 @@
 // s266 (Фаза 3): «Kontrola směny» под кассой и часами (порт виджета панели Strapi, перечитывается
 // после сохранения); руководство листает любой прошедший день и пишет/правит часы каждой
 // администраторки (карточка на человека), у старого сервера — прежний список только для чтения.
+// s333: «Odpisy ze mzdy» — списание с зарплаты любой сотруднице (черновик до «Uzavření směny»).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
@@ -25,6 +26,7 @@ import { HandoverCard } from './components/HandoverCard'
 import { HandoverInbox } from './components/HandoverInbox'
 import { HoursCard } from './components/HoursCard'
 import { KontrolaCard } from './components/KontrolaCard'
+import { OdpisyCard } from './components/OdpisyCard'
 import { PokladnaCard } from './components/PokladnaCard'
 import { TodayTasks } from './components/TodayTasks'
 import { fetchSmenaDay, fmtHours, type Handover, type SmenaDay, type WorkTimeDay } from './fetch/smena'
@@ -290,6 +292,8 @@ export default function SmenaPage() {
                 {isAdmin && date === today && <TodayTasks reloadKey={todayKey} onChanged={() => setTasksKey((k) => k + 1)} onShowAll={() => setTab('ukoly')} />}
               </div>
             </div>
+            {/* s333: списания с зарплаты при закрытии смены (у старого сервера полей нет — карточки нет) */}
+            {data.payrollStaff && <OdpisyCard key={`odpisy-${data.date}`} day={data} onSaved={saved} />}
             {/* s266: порт виджета «Kontrola směny» панели Strapi */}
             <KontrolaCard date={data.date} reloadKey={checkKey} />
             {/* у старого сервера полей передачи нет — карточки нет */}
