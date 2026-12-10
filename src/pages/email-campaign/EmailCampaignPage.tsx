@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { errMsg } from '../../lib/errMsg'
 import { sendCampaign, skippedSummary } from '../../lib/campaignApi'
-import { formCardCls, hintCls, kickerCls, pageShellCls, pillCls } from '../../ui/kit'
+import { formCardCls, hintCls, kickerCls, pageShellCls, tabPillCls } from '../../ui/kit'
 import { CampaignResults } from './CampaignResults'
 import { ScheduledCampaigns } from './ScheduledCampaigns'
+import { Unsubscribes } from './Unsubscribes'
 
 // Example emails list for bulk
 const exampleBulkEmails = `example1@email.com
@@ -16,6 +17,10 @@ interface EmailRecipient {
 }
 
 type CampaignMode = 'personalized' | 'bulk'
+
+// s335: + «Odhlášení» (отписки переехали сюда из аналитики напоминаний)
+type PageTab = 'campaigns' | 'results' | 'unsubscribes'
+const TAB_PARAM: Record<string, PageTab> = { vysledky: 'results', odhlaseni: 'unsubscribes' }
 
 interface TemplateConfig {
   name: string
@@ -74,8 +79,8 @@ const templates: Record<string, TemplateConfig> = {
 
 const EmailCampaignPage = () => {
   // s326: вкладки «Kampaně» (план + ручная отправка) / «Výsledky» (таблицы броней по рассылкам)
-  const [tab, setTab] = useState<'campaigns' | 'results'>(() =>
-    new URLSearchParams(window.location.search).get('tab') === 'vysledky' ? 'results' : 'campaigns',
+  const [tab, setTab] = useState<PageTab>(
+    () => TAB_PARAM[new URLSearchParams(window.location.search).get('tab') || ''] || 'campaigns',
   )
   const [mode, setMode] = useState<CampaignMode>('personalized')
   const [template, setTemplate] = useState('birthday-discount')
@@ -172,15 +177,19 @@ const EmailCampaignPage = () => {
           </p>
 
           <div className="flex gap-1.5 flex-wrap mb-4" role="tablist" data-testid="email-campaign-tabs">
-            <button type="button" role="tab" aria-selected={tab === 'campaigns'} className={pillCls(tab === 'campaigns')} onClick={() => setTab('campaigns')} data-tab="campaigns">
+            <button type="button" role="tab" aria-selected={tab === 'campaigns'} className={tabPillCls(tab === 'campaigns')} onClick={() => setTab('campaigns')} data-tab="campaigns">
               Kampaně
             </button>
-            <button type="button" role="tab" aria-selected={tab === 'results'} className={pillCls(tab === 'results')} onClick={() => setTab('results')} data-tab="results">
+            <button type="button" role="tab" aria-selected={tab === 'results'} className={tabPillCls(tab === 'results')} onClick={() => setTab('results')} data-tab="results">
               Výsledky
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'unsubscribes'} className={tabPillCls(tab === 'unsubscribes')} onClick={() => setTab('unsubscribes')} data-tab="unsubscribes">
+              Odhlášení
             </button>
           </div>
 
           {tab === 'results' && <CampaignResults />}
+          {tab === 'unsubscribes' && <Unsubscribes />}
 
           <div className={tab === 'campaigns' ? '' : 'hidden'}>
           <ScheduledCampaigns onShowResults={() => setTab('results')} />

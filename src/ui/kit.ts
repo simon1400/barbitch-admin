@@ -151,6 +151,14 @@ export const pillCls = (on: boolean): string =>
   'px-3 py-1.5 rounded-full border-0 text-[12px] font-bold whitespace-nowrap cursor-pointer transition-colors ' +
   (on ? 'bg-brand text-white' : 'bg-surface-input text-ink-muted hover:text-ink')
 
+/** Вкладки страницы прямо на фоне (не внутри карточки): выключенная — белая с рамкой,
+ *  иначе серая pillCls сливается с фоном (s335). */
+export const tabPillCls = (on: boolean): string =>
+  'px-3.5 py-2 rounded-full border text-[12.5px] font-bold whitespace-nowrap cursor-pointer transition-colors ' +
+  (on
+    ? 'bg-brand border-brand text-white shadow-brand-sm'
+    : 'bg-white border-line text-ink-muted shadow-panel hover:text-ink hover:border-line-btn')
+
 /** Чип-тогл с галочкой (вкл/выкл опции). */
 export const chipCls = (on: boolean): string =>
   'inline-flex items-center gap-[7px] px-[13px] py-[7px] rounded-full cursor-pointer select-none text-[12.5px] font-bold transition-all border ' +

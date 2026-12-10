@@ -23,7 +23,7 @@ import {
   iconBtnCls,
   mutedCls,
   pageShellCls,
-  pillCls,
+  tabPillCls,
 } from '../../ui/kit'
 import { WEEKDAYS_CS, addDaysYmd, dowOfYmd, fmtCsDate, todayYmd } from '../../utils/date'
 import { kc } from '../../utils/money'
@@ -222,13 +222,13 @@ export default function UpsellPage() {
             data-tab={g.key}
             data-count={g.list.length}
             data-pending={pending > 0 ? pending : undefined}
-            className={`${pillCls(on)} inline-flex items-center gap-2 !px-3.5 !py-2 !text-[12.5px] disabled:opacity-40 disabled:cursor-not-allowed`}
+            className={`${tabPillCls(on)} inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed`}
             onClick={() => setTab(g.key)}
             title={pending > 0 ? `Не отмечен результат: ${pending}` : undefined}
           >
             <span className={`w-2 h-2 rounded-full ${g.dot}`} />
             {g.title}
-            <span className={`${tabCountCls} ${on ? 'bg-white/25 text-white' : 'bg-white text-ink'}`}>{g.list.length}</span>
+            <span className={`${tabCountCls} ${on ? 'bg-white/25 text-white' : 'bg-surface-input text-ink'}`}>{g.list.length}</span>
             {pending > 0 && <span className={`${tabCountCls} bg-warn-bg text-warn !px-2`}>не отмечено: {pending}</span>}
           </button>
         )

@@ -1,11 +1,17 @@
-import { Axios } from '../../../../lib/api'
 import { fmtCsDate, ymdPrague } from '../../../../utils/date'
 import { fetchAllPagesStrapi } from '../../../../lib/strapiRest'
+import {
+  fetchOptOuts,
+  getOptOutVersion,
+  setReminderOptOut as setOptOutFlag,
+} from '../../../../lib/unsubscribes'
 
 // Автонапоминания «пора записаться снова» (comeback-reminder, крон 11:00 Праги).
 // Лог отправок пишет ТОЛЬКО сервер (strapi api::comeback-reminder-log) — Public-прав
 // у коллекции нет, читаем через fetchAllPagesStrapi (явный Bearer, см. lib/mirror.ts).
 // Отписка клиента = поле client.reminderOptOut (его же проверяет сервис перед отправкой).
+// Журнал и список отписок — «Email kampaň» → «Odhlášení» (lib/unsubscribes.ts, s335);
+// здесь отписки нужны только для пометки «отписана» и плитки.
 
 interface ComebackLog {
   id: number
@@ -17,14 +23,6 @@ interface ComebackLog {
   serviceTitle: string | null
   bookingDocId: string | null
   sentAt: string
-}
-
-export interface ClientBrief {
-  documentId: string
-  name: string
-  email: string | null
-  phone: string | null
-  reminderOptOut?: boolean
 }
 
 interface ConvBooking {
@@ -48,56 +46,9 @@ export interface ComebackDay {
   converted: number
 }
 
-// Журнал отписок по ссылке из письма (s271, api::unsubscribe.unsubscribe-log).
-// Пишет только сервер, REST — только чтение. Ручные отписки (кнопка ниже) сюда не попадают.
-export type UnsubscribeReason =
-  | 'too_often'
-  | 'not_interested'
-  | 'not_coming'
-  | 'other_salon'
-  | 'never_signed'
-  | 'other'
-
-export interface UnsubscribeLog {
-  id: number
-  documentId: string
-  clientDocId: string
-  clientName: string | null
-  email: string | null
-  action: 'unsubscribe' | 'resubscribe'
-  via: 'link' | 'one_click' | null
-  origin: 'comeback' | 'review' | 'campaign' | null
-  reason: UnsubscribeReason | null
-  comment: string | null
-  createdAt: string
-}
-
-export const UNSUB_REASON_LABELS: Record<UnsubscribeReason, string> = {
-  too_often: 'Слишком много писем',
-  not_interested: 'Письма неинтересны',
-  not_coming: 'Больше не ходит к нам',
-  other_salon: 'Ходит в другой салон',
-  never_signed: 'Не просила такие письма',
-  other: 'Другое',
-}
-
-export const UNSUB_ORIGIN_LABELS: Record<NonNullable<UnsubscribeLog['origin']>, string> = {
-  comeback: 'Čas na další návštěvu',
-  review: 'Просьба об отзыве',
-  campaign: 'Рассылка',
-}
-
-export const UNSUB_VIA_LABELS: Record<NonNullable<UnsubscribeLog['via']>, string> = {
-  link: 'ссылка в письме',
-  one_click: 'кнопка почтовика',
-}
-
 export interface ComebackReport {
   rows: ComebackRow[] // desc по sentAt
-  /** журнал отписок по ссылке, desc по времени (s271); [] у старого сервера */
-  unsubscribes: UnsubscribeLog[]
   byDay: ComebackDay[] // asc по дате
-  optOuts: ClientBrief[]
   totals: {
     sent: number
     clients: number
@@ -108,9 +59,6 @@ export interface ComebackReport {
   }
 }
 
-const CLIENT_FIELDS =
-  'fields[0]=name&fields[1]=email&fields[2]=phone&fields[3]=reminderOptOut'
-
 /** День отправки в пражской зоне. */
 export const dayKeyPrague = ymdPrague
 
@@ -118,15 +66,6 @@ export const fmtDay = fmtCsDate
 
 const fetchLogs = (): Promise<ComebackLog[]> =>
   fetchAllPagesStrapi<ComebackLog>('/api/comeback-reminder-logs?sort=sentAt:desc')
-
-// Старый сервер (до s271) коллекции не знает → 404; вкладка работает и без журнала.
-const fetchUnsubscribes = (): Promise<UnsubscribeLog[]> =>
-  fetchAllPagesStrapi<UnsubscribeLog>('/api/unsubscribe-logs?sort=createdAt:desc').catch(() => [])
-
-const fetchOptOuts = (): Promise<ClientBrief[]> =>
-  fetchAllPagesStrapi<ClientBrief>(
-    `/api/clients?filters[reminderOptOut][$eq]=true&${CLIENT_FIELDS}&sort=name:asc`,
-  )
 
 /** Брони, созданные начиная с fromIso (для атрибуции «записалась после письма»). */
 const fetchBookingsCreatedSince = (fromIso: string): Promise<ConvBooking[]> =>
@@ -140,17 +79,21 @@ const fetchBookingsCreatedSince = (fromIso: string): Promise<ConvBooking[]> =>
       `&populate[client][fields][0]=name&sort=createdAt:asc`,
   )
 
-let cache: { ts: number; data: ComebackReport } | null = null
+let cache: { ts: number; optOutVersion: number; data: ComebackReport } | null = null
 const TTL_MS = 2 * 60 * 1000
 
 export const getComebackReport = async (force = false): Promise<ComebackReport> => {
-  if (!force && cache && Date.now() - cache.ts < TTL_MS) return cache.data
+  if (
+    !force &&
+    cache &&
+    cache.optOutVersion === getOptOutVersion() &&
+    Date.now() - cache.ts < TTL_MS
+  ) {
+    return cache.data
+  }
 
-  const [logs, optOuts, unsubscribes] = await Promise.all([
-    fetchLogs(),
-    fetchOptOuts(),
-    fetchUnsubscribes(),
-  ])
+  const optOutVersion = getOptOutVersion()
+  const [logs, optOuts] = await Promise.all([fetchLogs(), fetchOptOuts()])
 
   // конверсии считаем только с самого раннего письма (раньше — не наша заслуга)
   let bookings: ConvBooking[] = []
@@ -201,9 +144,7 @@ export const getComebackReport = async (force = false): Promise<ComebackReport> 
 
   const data: ComebackReport = {
     rows,
-    unsubscribes,
     byDay,
-    optOuts,
     totals: {
       sent: rows.length,
       clients: uniqueClients.size,
@@ -216,29 +157,9 @@ export const getComebackReport = async (force = false): Promise<ComebackReport> 
     },
   }
 
-  cache = { ts: Date.now(), data }
+  cache = { ts: Date.now(), optOutVersion, data }
   return data
 }
 
-const invalidateComebackReport = (): void => {
-  cache = null
-}
-
-/** Поиск клиента по e-mail или имени (для ручной отписки). */
-export const searchClientsForOptOut = async (q: string): Promise<ClientBrief[]> => {
-  const query = q.trim()
-  if (query.length < 3) return []
-  const enc = encodeURIComponent(query)
-  return fetchAllPagesStrapi<ClientBrief>(
-    `/api/clients?filters[$or][0][email][$containsi]=${enc}` +
-      `&filters[$or][1][name][$containsi]=${enc}` +
-      `&${CLIENT_FIELDS}&sort=name:asc`,
-    50,
-  )
-}
-
-/** Ставит/снимает отписку. Мутация идёт через Axios — интерсептор подставляет токен. */
-export const setReminderOptOut = async (clientDocId: string, optOut: boolean): Promise<void> => {
-  await Axios.put(`/api/clients/${clientDocId}`, { data: { reminderOptOut: optOut } })
-  invalidateComebackReport()
-}
+/** Отписка кнопкой из таблицы писем; кэш отчёта сбросится сам по версии флага. */
+export const setReminderOptOut = setOptOutFlag

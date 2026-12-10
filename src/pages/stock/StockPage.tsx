@@ -17,7 +17,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { errMsg } from '../../lib/errMsg'
-import { btnNeutralCls, h1Cls, hintCls, kickerCls, pageShellCls, pillCls } from '../../ui/kit'
+import { btnNeutralCls, h1Cls, hintCls, kickerCls, pageShellCls, tabPillCls } from '../../ui/kit'
 import { NotificationButton } from '../calendar/NotificationButton'
 import { fetchStock, type StockItem, type StockMeta } from './fetch/stock'
 import OverviewTab from './tabs/OverviewTab'
@@ -107,7 +107,7 @@ export default function StockPage() {
 
       <div className="flex gap-1.5 flex-wrap mb-4" role="tablist">
         {visible.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={pillCls(tab === t.key)} onClick={() => setTab(t.key)} data-tab={t.key}>
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tabPillCls(tab === t.key)} onClick={() => setTab(t.key)} data-tab={t.key}>
             {t.label}
             {t.key === 'inventory' && inventoryLeft > 0 && ` ${inventoryLeft}`}
           </button>

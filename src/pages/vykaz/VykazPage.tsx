@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { btnNeutralCls, btnPinkCls, cardPadCls, hintCls, iconBtnCls, inputCls, kickerCls, labelCls, pageShellCls, pillCls, selectCls } from '../../ui/kit'
+import { btnNeutralCls, btnPinkCls, cardPadCls, hintCls, iconBtnCls, inputCls, kickerCls, labelCls, pageShellCls, tabPillCls, selectCls } from '../../ui/kit'
 import { WEEKDAYS_CS, dowOfYmd, fmtCsDate, todayYmd } from '../../utils/date'
 import { ApiError } from '../../lib/apiFetch'
 import {
@@ -302,10 +302,10 @@ export default function VykazPage() {
       </div>
 
       <div className="flex gap-1.5 flex-wrap mb-4" role="tablist" data-testid="vykaz-tabs">
-        <button type="button" role="tab" aria-selected={tab === 'report'} className={pillCls(tab === 'report')} onClick={() => setTab('report')} data-tab="report">
+        <button type="button" role="tab" aria-selected={tab === 'report'} className={tabPillCls(tab === 'report')} onClick={() => setTab('report')} data-tab="report">
           Výkaz
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'tasks'} className={pillCls(tab === 'tasks')} onClick={() => setTab('tasks')} data-tab="tasks">
+        <button type="button" role="tab" aria-selected={tab === 'tasks'} className={tabPillCls(tab === 'tasks')} onClick={() => setTab('tasks')} data-tab="tasks">
           Úkoly{activeTasks ? ` · ${activeTasks}` : ''}
         </button>
       </div>

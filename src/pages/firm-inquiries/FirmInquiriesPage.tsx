@@ -16,7 +16,7 @@ import {
   labelCls,
   mutedCls,
   pageShellCls,
-  pillCls,
+  tabPillCls,
   selectCls,
 } from '../../ui/kit'
 import {
@@ -242,7 +242,7 @@ const FirmInquiriesPage = () => {
             type="button"
             role="tab"
             aria-selected={filter === f.key}
-            className={pillCls(filter === f.key)}
+            className={tabPillCls(filter === f.key)}
             onClick={() => setFilter(f.key)}
           >
             {f.label} {counts[f.key] ? `· ${counts[f.key]}` : ''}

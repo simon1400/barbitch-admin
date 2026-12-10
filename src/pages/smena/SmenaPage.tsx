@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { RefreshButton } from '../../components/RefreshButton'
-import { badgeMutedCls, badgeNegCls, badgePosCls, badgeWarnCls, btnNeutralCls, cardPadCls, cardTitleCls, hintCls, iconBtnCls, kickerCls, mutedCls, pageShellCls, pillCls } from '../../ui/kit'
+import { badgeMutedCls, badgeNegCls, badgePosCls, badgeWarnCls, btnNeutralCls, cardPadCls, cardTitleCls, hintCls, iconBtnCls, kickerCls, mutedCls, pageShellCls, tabPillCls } from '../../ui/kit'
 import { getSessionRole } from '../../services/auth'
 import { WEEKDAYS_CS, addDaysYmd, dowOfYmd, fmtCsDate, todayYmd } from '../../utils/date'
 import { NotificationButton } from '../calendar/NotificationButton'
@@ -178,10 +178,10 @@ export default function SmenaPage() {
 
       {isAdmin && (
         <div className="flex gap-1.5 flex-wrap mb-4" role="tablist" data-testid="smena-tabs">
-          <button type="button" role="tab" aria-selected={tab === 'smena'} className={pillCls(tab === 'smena')} onClick={() => setTab('smena')} data-tab="smena">
+          <button type="button" role="tab" aria-selected={tab === 'smena'} className={tabPillCls(tab === 'smena')} onClick={() => setTab('smena')} data-tab="smena">
             Směna
           </button>
-          <button type="button" role="tab" aria-selected={tab === 'ukoly'} className={pillCls(tab === 'ukoly')} onClick={() => setTab('ukoly')} data-tab="ukoly">
+          <button type="button" role="tab" aria-selected={tab === 'ukoly'} className={tabPillCls(tab === 'ukoly')} onClick={() => setTab('ukoly')} data-tab="ukoly">
             Úkoly{activeTasks ? ` · ${activeTasks}` : ''}
           </button>
         </div>
