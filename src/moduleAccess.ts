@@ -34,7 +34,8 @@ const MODULES: ModuleDef[] = [
   { path: '/smena', label: 'Směna', roles: ['owner', 'manager', 'administrator'] },
   // календарь: master попадает только по кнопке (read-only своя неделя), меню у него нет
   { path: '/calendar', label: 'Календарь', roles: ['owner', 'manager', 'administrator', 'master'] },
-  { path: '/global/analytics', label: 'Аналитика', roles: ['owner', 'manager'], hasTabs: true },
+  // «Экономика рекламы» (s338) — только владелец
+  { path: '/global/analytics', label: 'Аналитика', roles: ['owner', 'manager'], hasTabs: true, tabRoles: { ads: ['owner'] } },
   // «Výkazy» (s239) — отчёты управляющей читает только владелец; «Úkoly» (s240) — поручения
   // ей ставит только владелец (свои она видит в /vykaz)
   {

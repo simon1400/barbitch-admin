@@ -26,6 +26,8 @@ export const SUBNAV: SubnavDef[] = [
       { to: 'charts', label: 'Недельные графики' },
       { to: 'clients', label: 'Новые vs повторные' },
       { to: 'sources', label: 'Источники броней' },
+      // только владелец — tabRoles в moduleAccess.ts
+      { to: 'ads', label: 'Экономика рекламы' },
       { to: 'sleeping', label: 'Спящие клиенты' },
       { to: 'comeback', label: 'Напоминания о визите' },
       { to: 'retention', label: 'Возвращаемость' },
