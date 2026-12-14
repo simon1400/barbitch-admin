@@ -107,6 +107,8 @@ export interface SegmentCounts {
   blacklisted: number
   noVisit: number
   recentVisit: number
+  /** s340: poslední návštěva před více než rokem */
+  oldVisit?: number
   futureBooking: number
   total: number
 }

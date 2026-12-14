@@ -49,6 +49,7 @@ const excludedText = (c: SegmentCounts | null | undefined) => {
   if (c.futureBooking) p.push(`budoucí rezervace ${c.futureBooking}`)
   if (c.recentVisit) p.push(`návštěva < 21 dní ${c.recentVisit}`)
   if (c.noVisit) p.push(`bez návštěvy ${c.noVisit}`)
+  if (c.oldVisit) p.push(`naposledy před více než rokem ${c.oldVisit}`)
   if (c.optOut) p.push(`odhlášené ${c.optOut}`)
   if (c.blacklisted) p.push(`blacklist ${c.blacklisted}`)
   if (c.invalid) p.push(`neplatný e-mail ${c.invalid}`)

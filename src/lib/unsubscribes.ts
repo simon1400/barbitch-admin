@@ -31,8 +31,16 @@ export interface UnsubscribeLog {
   clientName: string | null
   email: string | null
   action: 'unsubscribe' | 'resubscribe'
-  via: 'link' | 'one_click' | null
-  origin: 'comeback' | 'review' | 'campaign' | null
+  via: 'link' | 'one_click' | 'form' | null
+  origin:
+    | 'comeback'
+    | 'review'
+    | 'campaign'
+    | 'confirmation'
+    | 'booking'
+    | 'voucher'
+    | 'cabinet'
+    | null
   reason: UnsubscribeReason | null
   comment: string | null
   createdAt: string
@@ -51,11 +59,16 @@ export const UNSUB_ORIGIN_LABELS: Record<NonNullable<UnsubscribeLog['origin']>, 
   comeback: 'Čas na další návštěvu',
   review: 'Žádost o recenzi',
   campaign: 'Kampaň',
+  confirmation: 'Potvrzení rezervace',
+  booking: 'Formulář rezervace',
+  voucher: 'Objednávka voucheru',
+  cabinet: 'Klientský kabinet',
 }
 
 export const UNSUB_VIA_LABELS: Record<NonNullable<UnsubscribeLog['via']>, string> = {
   link: 'odkaz v e-mailu',
   one_click: 'tlačítko v poště',
+  form: 'zaškrtla „Nepřeji si nabídky“',
 }
 
 const CLIENT_FIELDS = 'fields[0]=name&fields[1]=email&fields[2]=phone&fields[3]=reminderOptOut'
