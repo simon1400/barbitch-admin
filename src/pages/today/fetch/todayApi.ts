@@ -116,11 +116,11 @@ export interface TodayPaperVoucher {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Дашборд доступен только руководству салона.',
-  unauthorized: 'Сессия истекла — войдите снова.',
+  owner_only: 'Dashboard je dostupný jen vedení salonu.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
 }
 
-const todayFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const todayFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export const fetchTodayOverview = (date: string) =>
   todayFetch<TodayOverview>('GET', `/engine/admin/today?date=${encodeURIComponent(date)}`)

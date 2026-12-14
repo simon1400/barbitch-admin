@@ -9,7 +9,7 @@ import { birthdayLabel, daysLeftLabel, fetchBirthdays, type Birthdays } from '..
 import { errMsg } from '../lib/errMsg'
 import { TodayCard, TodayRow } from '../pages/today/components/TodayCard'
 import { badgeMutedCls, badgePosCls, badgeWarnCls, hintCls } from '../ui/kit'
-import { DOW_RU_SHORT, dowOfYmd } from '../utils/date'
+import { WEEKDAYS_CS, dowOfYmd } from '../utils/date'
 
 const smallCls = 'text-[11.5px] font-semibold text-ink-faint'
 
@@ -23,11 +23,11 @@ export function BirthdaysCardView({ data, loading, error }: ViewProps) {
   const items = data?.items ?? []
   const unknown = data?.unknown ?? []
   return (
-    <TodayCard id="birthdays" title="Дни рождения" count={null} loading={loading} error={error}>
+    <TodayCard id="birthdays" title="Narozeniny" count={null} loading={loading} error={error}>
       {(items.length === 0 || data?.nearestOnly) && (
         <div className={hintCls} data-birthdays-empty>
-          В ближайшие {data?.horizonDays ?? 30} дней дней рождения нет
-          {items.length > 0 && ' — ближайший:'}
+          V nejbližších {data?.horizonDays ?? 30} dnech nemá nikdo narozeniny
+          {items.length > 0 && ' — nejbližší:'}
         </div>
       )}
       {items.map((b) => (
@@ -45,14 +45,14 @@ export function BirthdaysCardView({ data, loading, error }: ViewProps) {
             {b.daysLeft === 0 ? '🎉' : b.position === 'salon' ? '🎈' : '🎂'} <b className="text-ink">{b.name}</b>
           </span>
           <div className={smallCls}>
-            {DOW_RU_SHORT[dowOfYmd(b.next)]} {b.next.slice(8, 10)}.{b.next.slice(5, 7)}
+            {WEEKDAYS_CS[dowOfYmd(b.next)]} {b.next.slice(8, 10)}.{b.next.slice(5, 7)}
             {birthdayLabel(b) && ` · ${birthdayLabel(b)}`}
           </div>
         </TodayRow>
       ))}
       {unknown.length > 0 && (
         <div className={hintCls} data-birthdays-unknown>
-          Дата рождения не распознана (поправить в карточке сотрудника в Strapi): {unknown.join(', ')}
+          Datum narození se nepodařilo rozpoznat (opravte v kartě zaměstnance ve Strapi): {unknown.join(', ')}
         </div>
       )}
     </TodayCard>
@@ -67,7 +67,7 @@ export function BirthdaysCard() {
     let alive = true
     fetchBirthdays()
       .then((d) => alive && setData(d))
-      .catch((e) => alive && setError(errMsg(e, 'Ошибка загрузки')))
+      .catch((e) => alive && setError(errMsg(e, 'Chyba načítání')))
     return () => {
       alive = false
     }

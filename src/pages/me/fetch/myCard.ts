@@ -35,10 +35,10 @@ export interface MyCard {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Сессия истекла — войдите снова.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
   // no_card — без подмены: сервер говорит, к кому обратиться
 }
 
-const meFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const meFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 export const fetchMyCard = () => meFetch<MyCard>('GET', '/my-card')

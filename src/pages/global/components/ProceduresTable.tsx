@@ -28,8 +28,8 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
 
       if (typeof aValue === 'string' && typeof bValue === 'string') {
         return sortDirection === 'asc'
-          ? aValue.localeCompare(bValue, 'ru')
-          : bValue.localeCompare(aValue, 'ru')
+          ? aValue.localeCompare(bValue, 'cs')
+          : bValue.localeCompare(aValue, 'cs')
       }
 
       if (typeof aValue === 'number' && typeof bValue === 'number') {
@@ -65,7 +65,7 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
   if (data.length === 0) {
     return (
       <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-        Нет данных за выбранный период
+        Za vybrané období nejsou žádná data
       </div>
     )
   }
@@ -73,7 +73,7 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
   return (
     <TableWrapper
       totalSum={`${kcNum(totalRevenue)} Kč`}
-      totalLabel={`Всего процедур: ${num(totalCount)}`}
+      totalLabel={`Procedur celkem: ${num(totalCount)}`}
     >
       {/* Названия комбо-услуг из снапшота брони («Gel lak manikúra + Francouzská
           manikúra + Posílení nehtů + …») длиннее экрана → min-w-max растягивал
@@ -89,7 +89,7 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
               onClick={() => handleSort('name')}
             >
               <p className={`flex items-center gap-2 ${colHeadCls} whitespace-nowrap`}>
-                Название процедуры
+                Název procedury
                 <span className="text-[10px]">{getSortIcon('name')}</span>
               </p>
             </th>
@@ -98,7 +98,7 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
               onClick={() => handleSort('count')}
             >
               <p className={`flex items-center gap-2 ${colHeadCls} whitespace-nowrap`}>
-                Количество
+                Počet
                 <span className="text-[10px]">{getSortIcon('count')}</span>
               </p>
             </th>
@@ -107,13 +107,13 @@ export const ProceduresTable = ({ data, totalCount, totalRevenue, loading }: Pro
               onClick={() => handleSort('totalRevenue')}
             >
               <p className={`flex items-center gap-2 ${colHeadCls} whitespace-nowrap`}>
-                Общая выручка
+                Celkové tržby
                 <span className="text-[10px]">{getSortIcon('totalRevenue')}</span>
               </p>
             </th>
             <th className="w-px whitespace-nowrap px-3 py-[7px] text-left border-b border-line">
               <p className={`${colHeadCls} whitespace-nowrap`}>
-                Ср. чек
+                Prům. útrata
               </p>
             </th>
           </tr>

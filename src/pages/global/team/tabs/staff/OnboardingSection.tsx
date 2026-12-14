@@ -39,7 +39,7 @@ const goTo = (section: ChecklistItem['section']) => {
 }
 
 /** Подпись ссылки автопункта: документы — «загрузить скан». */
-const linkLabel = (section: ChecklistItem['section']) => (section === 'documents' ? 'загрузить скан' : 'заполнить')
+const linkLabel = (section: ChecklistItem['section']) => (section === 'documents' ? 'nahrát sken' : 'vyplnit')
 
 // «Онбординг» (фаза 2): автопункты закрываются сами по данным карточки (сервер —
 // источник истины), свои пункты руководства — галочкой с «кто и когда». Процент — по тем
@@ -70,12 +70,12 @@ export function OnboardingSection({ card, onCard, onReload }: { card: StaffCard;
 
   return (
     <SectionCard
-      title={`Онбординг · ${list.percent} %`}
+      title={`Onboarding · ${list.percent} %`}
       testId="staff-onboarding"
       action={
         !setup && (
           <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={() => setSetup(true)}>
-            Настроить пункты
+            Nastavit položky
           </button>
         )
       }
@@ -86,15 +86,15 @@ export function OnboardingSection({ card, onCard, onReload }: { card: StaffCard;
         aria-valuenow={list.percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Заполненность карточки"
+        aria-label="Vyplněnost karty"
       >
         <div className={`h-full ${list.percent === 100 ? 'bg-pos' : 'bg-brand'}`} style={{ width: `${list.percent}%` }} />
       </div>
       <div className={`mt-1.5 ${hintCls}`}>
-        {list.open === 0 ? 'Всё готово.' : `Осталось пунктов: ${list.open}.`} Автоматические пункты закрываются сами, когда заполнены данные.
+        {list.open === 0 ? 'Vše hotovo.' : `Zbývá položek: ${list.open}.`} Automatické položky se splní samy, jakmile jsou údaje vyplněné.
       </div>
 
-      <div className={`${labelCls} mt-4`}>По данным карточки</div>
+      <div className={`${labelCls} mt-4`}>Podle údajů karty</div>
       <ul className="m-0 p-0 list-none" data-testid="staff-onboarding-auto">
         {auto.map((i) => (
           <li key={i.key} data-item={i.key} className="flex items-center gap-2 py-1.5">
@@ -109,9 +109,9 @@ export function OnboardingSection({ card, onCard, onReload }: { card: StaffCard;
         ))}
       </ul>
 
-      <div className={`${labelCls} mt-4`}>Свои пункты</div>
+      <div className={`${labelCls} mt-4`}>Vlastní položky</div>
       {own.length === 0 ? (
-        <div className="text-[13px] font-semibold text-ink-faint">Своих пунктов для этой должности нет.</div>
+        <div className="text-[13px] font-semibold text-ink-faint">Pro tuto pozici nejsou žádné vlastní položky.</div>
       ) : (
         <ul className="m-0 p-0 list-none" data-testid="staff-onboarding-own">
           {own.map((i) => (
@@ -131,7 +131,7 @@ export function OnboardingSection({ card, onCard, onReload }: { card: StaffCard;
                   {i.doneBy || '—'} · {fmtWhen(i.doneAt ?? null)}
                 </span>
               )}
-              {i.active === false && <span className={badgeFaintCls}>пункт выключен</span>}
+              {i.active === false && <span className={badgeFaintCls}>položka vypnutá</span>}
             </li>
           ))}
         </ul>
@@ -146,7 +146,7 @@ export function OnboardingSection({ card, onCard, onReload }: { card: StaffCard;
 function Mark({ done }: { done: boolean }) {
   return (
     <span
-      aria-label={done ? 'готово' : 'не готово'}
+      aria-label={done ? 'hotovo' : 'není hotovo'}
       className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[11px] font-extrabold shrink-0 ${
         done ? 'bg-pos text-white' : 'border border-line text-ink-faint'
       }`}
@@ -203,9 +203,9 @@ function CatalogEditor({ onClose, onChanged }: { onClose: () => void; onChanged:
   return (
     <div className="mt-4 rounded-xl border border-line px-4 py-3.5" data-testid="staff-checklist-catalog">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[13.5px] font-extrabold text-ink">Свои пункты — для всех сотрудников</span>
+        <span className="text-[13.5px] font-extrabold text-ink">Vlastní položky — pro všechny zaměstnance</span>
         <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={onClose}>
-          Готово
+          Hotovo
         </button>
       </div>
       {!items ? (
@@ -219,22 +219,22 @@ function CatalogEditor({ onClose, onChanged }: { onClose: () => void; onChanged:
       )}
       <div className="mt-3 flex items-end gap-2 flex-wrap">
         <label className="block flex-1 min-w-[200px]">
-          <span className={labelCls}>Новый пункт</span>
+          <span className={labelCls}>Nová položka</span>
           <input
             name="checklistTitle"
             className={`${inputCls} w-full`}
             value={title}
             maxLength={80}
-            placeholder="Например: выдан пропуск"
+            placeholder="Například: vydána vstupní karta"
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
         <PositionsPicker value={positions} onChange={setPositions} />
         <button type="button" className={btnPinkCls} onClick={add} disabled={busy || !title.trim() || !positions.length}>
-          Добавить
+          Přidat
         </button>
       </div>
-      <div className={`mt-2 ${hintCls}`}>Удаления нет: выключенный пункт уходит из новых чек-листов, поставленные отметки остаются.</div>
+      <div className={`mt-2 ${hintCls}`}>Mazat nelze: vypnutá položka zmizí z nových checklistů, už zaškrtnuté zůstanou.</div>
       <ErrorLine text={error} />
     </div>
   )
@@ -270,7 +270,7 @@ function CatalogRow({
           <span className={badgeMutedCls}>{item.positions.map((p) => POSITION_LABEL[p]).join(', ')}</span>
           <span className="flex-1" />
           <button type="button" className={`${btnNeutralCls} !px-2.5 !py-1`} disabled={busy} onClick={() => setEdit(true)}>
-            Изменить
+            Změnit
           </button>
           <button
             type="button"
@@ -278,13 +278,13 @@ function CatalogRow({
             disabled={busy}
             onClick={() => run(() => updateChecklistItem(item.documentId, { active: !item.active }))}
           >
-            {item.active ? 'Выключить' : 'Включить'}
+            {item.active ? 'Vypnout' : 'Zapnout'}
           </button>
         </div>
       ) : (
         <div className="flex items-end gap-2 flex-wrap">
           <input
-            aria-label="Название пункта"
+            aria-label="Název položky"
             className={`${inputCls} flex-1 min-w-[200px]`}
             value={title}
             maxLength={80}
@@ -292,10 +292,10 @@ function CatalogRow({
           />
           <PositionsPicker value={positions} onChange={setPositions} />
           <button type="button" className={btnPinkCls} disabled={busy || !title.trim() || !positions.length} onClick={save}>
-            Сохранить
+            Uložit
           </button>
           <button type="button" className={btnNeutralCls} disabled={busy} onClick={() => setEdit(false)}>
-            Отмена
+            Zrušit
           </button>
         </div>
       )}
@@ -306,7 +306,7 @@ function CatalogRow({
 function PositionsPicker({ value, onChange }: { value: Position[]; onChange: (v: Position[]) => void }) {
   return (
     <fieldset className="flex items-center gap-3 flex-wrap py-2">
-      <legend className="sr-only">Кому пункт</legend>
+      <legend className="sr-only">Pro koho je položka</legend>
       {POSITIONS.map((p) => (
         <label key={p} className="flex items-center gap-1.5 cursor-pointer text-[13px] font-semibold text-ink-body">
           <input

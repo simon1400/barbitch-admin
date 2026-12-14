@@ -1,4 +1,4 @@
-import { daysInMonth, monthLabelRu, todayDate, ym as ymOfDate } from '../../../../utils/date'
+import { daysInMonth, monthLabelCs, todayDate, ym as ymOfDate } from '../../../../utils/date'
 import { getEventsHistory, isAttended, isActive, todayStr } from './eventsHistory'
 import { getExpenses } from '../../fetch/expenses'
 
@@ -90,14 +90,14 @@ export const getForecast = async (force = false): Promise<ForecastData> => {
   while (cursor <= historyEnd) {
     const m = ymOfDate(cursor)
     const h = histRevenue.get(m) || { revenue: 0, visits: 0 }
-    history.push({ month: m, label: monthLabelRu(m), revenue: Math.round(h.revenue), visits: h.visits })
+    history.push({ month: m, label: monthLabelCs(m), revenue: Math.round(h.revenue), visits: h.visits })
     cursor.setMonth(cursor.getMonth() + 1)
   }
 
   const expensesMonth = expenses.reduce((a, x) => a + (x.sum || 0), 0)
 
   return {
-    monthLabel: monthLabelRu(curMonth),
+    monthLabel: monthLabelCs(curMonth),
     daysPassed,
     daysTotal,
     actualToDate: Math.round(actualToDate),

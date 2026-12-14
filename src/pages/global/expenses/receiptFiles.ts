@@ -20,20 +20,20 @@ export async function prepareReceipts(list: File[], room: number): Promise<{ fil
   const errors: string[] = []
   for (const raw of list) {
     if (files.length >= room) {
-      errors.push(`К затрате — не больше ${MAX_COST_FILES} чеков.`)
+      errors.push(`K nákladu nejvýše ${MAX_COST_FILES} účtenek.`)
       break
     }
     const f = await shrinkPhoto(raw)
     if (!RECEIPT_TYPES.includes(f.type)) {
       errors.push(
         /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name)
-          ? `«${f.name}»: HEIC не поддерживается — выберите фото как JPEG.`
-          : `«${f.name}»: чек — фото (JPG, PNG, WEBP) или PDF.`,
+          ? `„${f.name}“: HEIC není podporován — vyberte foto jako JPEG.`
+          : `„${f.name}“: účtenka musí být foto (JPG, PNG, WEBP) nebo PDF.`,
       )
       continue
     }
     if (f.size > MAX_COST_FILE_BYTES) {
-      errors.push(`«${f.name}»: больше 10 МБ.`)
+      errors.push(`„${f.name}“: více než 10 MB.`)
       continue
     }
     files.push(f)

@@ -166,16 +166,16 @@ export const buildLegalLeave = (
     let note: string | null = null
     if (c.type === 'hpp') {
       entitlement = hppEntitlement(from, yEnd)
-      if (entitlement === 0) note = `меньше ${MIN_WEEKS} недель в году — отпуск не положен`
+      if (entitlement === 0) note = `méně než ${MIN_WEEKS} týdnů v roce — nárok na dovolenou nevzniká`
     } else {
       months = dppMonths(c.start, year, today)
       hoursCounted = Math.min(months * DPP_MONTHLY_HOURS, DPP_YEAR_LIMIT)
       const longEnough = !c.start || spanDays(c.start, today) >= MIN_WEEKS * 7
       entitlement = longEnough ? dppEntitlement(hoursCounted) : 0
-      if (!longEnough) note = `работает меньше ${MIN_WEEKS} недель — отпуск пока не положен`
-      else if (entitlement === 0) note = `меньше ${MIN_WEEKS * DPP_WEEKLY_HOURS} ч за год — отпуск пока не положен`
+      if (!longEnough) note = `pracuje méně než ${MIN_WEEKS} týdnů — nárok na dovolenou zatím nevznikl`
+      else if (entitlement === 0) note = `méně než ${MIN_WEEKS * DPP_WEEKLY_HOURS} h za rok — nárok na dovolenou zatím nevznikl`
     }
-    if (c.source === 'default' && !c.start) note = [note, 'дата начала работы не указана — считается весь год'].filter(Boolean).join('; ')
+    if (c.source === 'default' && !c.start) note = [note, 'datum nástupu není uvedeno — počítá se celý rok'].filter(Boolean).join('; ')
 
     rows.push({
       personalId: p.documentId,

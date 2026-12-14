@@ -94,7 +94,7 @@ export default function TaxesTab() {
       const existing = written.get(person.documentId) ?? []
       if (existing.length > 0) {
         if (all) continue // «всем» — только тех, за кого ещё не записано
-        const q = `За ${person.name} ${periodLabel(period)} налоги уже записаны (${kc(existing.reduce((a, r) => a + r.sum, 0))}). Записать ещё раз?`
+        const q = `Za ${person.name} ${periodLabel(period)} už jsou daně zapsané (${kc(existing.reduce((a, r) => a + r.sum, 0))}). Zapsat ještě jednou?`
         if (!window.confirm(q)) return
       }
       setWriting(person.documentId)
@@ -110,13 +110,13 @@ export default function TaxesTab() {
       }
       if (r.error) {
         setWriting(null)
-        showToast(`${person.name}: ${r.error.message}${r.rows.length ? ` (записано ${r.rows.length} из ${entries.length})` : ''}`, 'info')
+        showToast(`${person.name}: ${r.error.message}${r.rows.length ? ` (zapsáno ${r.rows.length} z ${entries.length})` : ''}`, 'info')
         return
       }
     }
     setWriting(null)
-    if (done.length === 0) showToast(all ? 'Записывать некого: у всех либо уже записано, либо нет сотрудника из списка.' : 'Нечего записывать.', 'info')
-    else showToast(`Записано ${periodLabel(period)}: ${done.join(', ')} · ${kc(total)}. Видно в «Корректировки» и «Зарплаты».`)
+    if (done.length === 0) showToast(all ? 'Není koho zapsat: všichni už zapsaní jsou, nebo chybí zaměstnanec ze seznamu.' : 'Není co zapsat.', 'info')
+    else showToast(`Zapsáno ${periodLabel(period)}: ${done.join(', ')} · ${kc(total)}. Uvidíte to v „Úpravy mezd“ a „Mzdy“.`)
   }
 
   const patch = useCallback((id: string, p: Partial<Row>) => {
@@ -231,24 +231,24 @@ export default function TaxesTab() {
       <div className={toolbarCardCls}>
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
         <span className={mutedCls}>
-          Pracovních dnů v měsíci: <b>{fondDays}</b> · данные нигде не сохраняются
+          Pracovních dnů v měsíci: <b>{fondDays}</b> · data se nikam neukládají
         </span>
       </div>
 
       <div className={cardPadCls}>
         <div className="flex items-center justify-between gap-3 flex-wrap mb-3.5">
           <h2 className={`${cardTitleCls} flex items-center gap-2`}>
-            Сотрудники за месяц <span className={countBadgeCls}>{results.length}</span>
+            Zaměstnanci za měsíc <span className={countBadgeCls}>{results.length}</span>
           </h2>
           <div className="flex gap-2 flex-wrap">
             <button onClick={() => setRows((p) => [...p, newRow()])} className={btnPinkCls}>
-              ＋ Сотрудник
+              ＋ Zaměstnanec
             </button>
             <button onClick={prefill} disabled={loadingTimeOff} className={btnNeutralCls}>
-              {loadingTimeOff ? 'Načítám…' : 'Подставить команду + дни отсутствия'}
+              {loadingTimeOff ? 'Načítám…' : 'Doplnit tým + dny nepřítomnosti'}
             </button>
             <button onClick={() => setRows([newRow()])} className={btnNeutralCls}>
-              Очистить
+              Vymazat
             </button>
             <span data-testid="tax-write-all">
               <button
@@ -256,9 +256,9 @@ export default function TaxesTab() {
                 onClick={() => writeFor(results, true)}
                 disabled={!!writing || !results.some(({ row, res }) => personOf(row.name) && taxEntriesFor(res).length > 0 && !(written.get(personOf(row.name)!.documentId)?.length))}
                 className={btnNeutralCls}
-                title="Записать налоги в «Корректировки» за всех, за кого ещё не записано"
+                title="Zapsat daně do „Úprav mezd“ za všechny, u koho ještě zapsané nejsou"
               >
-                {writing ? 'Записываю…' : `Записать налоги всем · ${periodLabel(period)}`}
+                {writing ? 'Zapisuji…' : `Zapsat daně všem · ${periodLabel(period)}`}
               </button>
               <span data-tax-write-end="true"></span>
             </span>
@@ -294,7 +294,7 @@ export default function TaxesTab() {
         {/* Итог по всем сотрудникам — те же ячейки, что в карточке */}
         <div className="bg-surface-tile rounded-[10px] px-4 py-3.5">
           <div className="mb-2.5 text-[12.5px] font-extrabold text-ink-body">
-            Итого за месяц · {results.filter((r) => r.res.gross > 0).length} сотр.
+            Celkem za měsíc · {results.filter((r) => r.res.gross > 0).length} zam.
           </div>
           <ResultGrid
             gross={totals.gross}
@@ -311,10 +311,9 @@ export default function TaxesTab() {
       <div className={cardPadCls}>
         <div className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-x-7 gap-y-[18px]">
           <div>
-            <h2 className={cardTitleCls + ' mb-1.5'}>Сверка с платежами</h2>
+            <h2 className={cardTitleCls + ' mb-1.5'}>Porovnání s platbami</h2>
             <p className={'m-0 ' + hintCls}>
-              Введи, сколько реально ушло со счёта за месяц — разница покажет расхождение с
-              расчётом по закону.
+              Zadejte, kolik za měsíc skutečně odešlo z účtu — rozdíl ukáže odchylku od výpočtu podle zákona.
             </p>
           </div>
 
@@ -328,12 +327,12 @@ export default function TaxesTab() {
                   <div className={`text-[13px] font-extrabold ${c.tone}`}>{c.label}</div>
 
                   <div className="flex items-baseline justify-between mt-2.5 mb-3">
-                    <span className={tileLabCls}>По расчёту</span>
+                    <span className={tileLabCls}>Podle výpočtu</span>
                     <span className="text-[14px] font-extrabold text-ink">{kc(c.calc)}</span>
                   </div>
 
                   <label className="block mb-3">
-                    <span className={`block ${tileLabCls} mb-[5px]`}>Заплачено фактически</span>
+                    <span className={`block ${tileLabCls} mb-[5px]`}>Skutečně zaplaceno</span>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -369,9 +368,9 @@ export default function TaxesTab() {
       <div className={cardPadCls}>
         <div className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-x-7 gap-y-[18px]">
           <div>
-            <h2 className={cardTitleCls + ' mb-1.5'}>Параметры года (2026)</h2>
+            <h2 className={cardTitleCls + ' mb-1.5'}>Parametry roku (2026)</h2>
             <p className={'m-0 ' + hintCls}>
-              При смене законов поправь здесь — расчёт пересчитается сразу.
+              Při změně zákonů upravte zde — výpočet se hned přepočítá.
             </p>
           </div>
 

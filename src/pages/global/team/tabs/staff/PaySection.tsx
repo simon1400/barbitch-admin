@@ -64,22 +64,21 @@ export function PaySection({ card, onCard }: { card: StaffCard; onCard: (c: Staf
   const rates = [...p.rates].reverse()
 
   return (
-    <SectionCard title="Оплата" testId="staff-pay" action={!edit && !card.left && <EditButton onClick={startEdit} />}>
+    <SectionCard title="Platba" testId="staff-pay" action={!edit && !card.left && <EditButton onClick={startEdit} />}>
       {!edit ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {master && (
-            <Field label="Доля мастера">
-              {p.ratePercent == null ? <span className={badgeWarnCls}>не задана</span> : `${p.ratePercent} %`}
+            <Field label="Podíl mastera">
+              {p.ratePercent == null ? <span className={badgeWarnCls}>není zadán</span> : `${p.ratePercent} %`}
             </Field>
           )}
-          <Field label="Порог превышения">{kc(p.excessThreshold ?? 0)}</Field>
-          <Field label="Ставка сейчас">
-            {p.currentRate ? rateText(p.currentRate) : card.position === 'master' ? '—' : <span className={badgeWarnCls}>не задана</span>}
+          <Field label="Práh překročení">{kc(p.excessThreshold ?? 0)}</Field>
+          <Field label="Aktuální sazba">
+            {p.currentRate ? rateText(p.currentRate) : card.position === 'master' ? '—' : <span className={badgeWarnCls}>není zadán</span>}
           </Field>
           {contractMismatch(p.currentRate, card.contracts?.current) && (
             <div className={`sm:col-span-3 ${hintCls}`} data-testid="staff-contract-mismatch">
-              Ставка — {p.currentRate?.typeWork.toUpperCase()}, а договор — {CONTRACT_LABEL[card.contracts!.current!.type]}. Проверьте:
-              тип ставки задаёт расчёт зарплаты, договор — только учёт.
+              Sazba — {p.currentRate?.typeWork.toUpperCase()}, ale smlouva — {CONTRACT_LABEL[card.contracts!.current!.type]}. Zkontrolujte: výpočet mzdy určuje typ sazby, smlouva slouží jen k evidenci.
             </div>
           )}
         </div>
@@ -88,26 +87,26 @@ export function PaySection({ card, onCard }: { card: StaffCard; onCard: (c: Staf
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {master && (
               <label className="block">
-                <span className={labelCls}>Доля мастера, %</span>
+                <span className={labelCls}>Podíl mastera, %</span>
                 <input name="ratePercent" type="number" min={0} max={100} className={`${inputCls} w-full`} value={percent} onChange={(e) => setPercent(e.target.value)} />
               </label>
             )}
             <label className="block">
-              <span className={labelCls}>Порог превышения, Kč</span>
+              <span className={labelCls}>Práh překročení, Kč</span>
               <input name="excessThreshold" type="number" min={0} className={`${inputCls} w-full`} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
             </label>
           </div>
           <div className={`mt-2 ${hintCls}`}>
-            {master ? 'Доля применяется при закрытии визита. ' : ''}
-            Сумма к выплате сверх порога показывается в зарплатах как «превышение».
+            {master ? 'Podíl se použije při uzavření návštěvy. ' : ''}
+            Částka k výplatě nad práh se ve mzdách zobrazuje jako „překročení“.
           </div>
           <ErrorLine text={error} />
           <div className="mt-4 flex gap-2">
             <button type="button" className={btnPinkCls} onClick={save} disabled={!dirty || saving}>
-              {saving ? 'Сохраняю…' : 'Сохранить'}
+              {saving ? 'Ukládám…' : 'Uložit'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setEdit(false)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </>
@@ -117,33 +116,33 @@ export function PaySection({ card, onCard }: { card: StaffCard; onCard: (c: Staf
 
       <div className="mt-5">
         <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-          <span className={labelCls}>История ставок</span>
+          <span className={labelCls}>Historie sazeb</span>
           {!card.left && !rateOpen && (
             <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={() => setRateOpen(true)}>
-              + Новая ставка с даты
+              + Nová sazba od data
             </button>
           )}
         </div>
         {rateOpen && <NewRateForm card={card} onCard={onCard} onClose={() => setRateOpen(false)} />}
         {rates.length === 0 ? (
-          <div className="text-[13px] font-semibold text-ink-faint">Ставок нет.</div>
+          <div className="text-[13px] font-semibold text-ink-faint">Žádné sazby.</div>
         ) : (
           <ul className="m-0 p-0 list-none" data-testid="staff-rates">
             {rates.map((r, i) => (
               <li key={`${r.from}-${i}`} className={`flex items-center gap-3 flex-wrap py-2 ${i ? 'border-t border-line-soft' : ''}`}>
                 <span className="text-[13.5px] font-bold text-ink">{rateText(r)}</span>
                 <span className="text-[12.5px] font-semibold text-ink-soft">
-                  {fmtCsDate(r.from)} — {r.to ? fmtCsDate(r.to) : 'сейчас'}
+                  {fmtCsDate(r.from)} — {r.to ? fmtCsDate(r.to) : 'nyní'}
                 </span>
-                {!r.to && <span className={badgeMutedCls}>действует</span>}
+                {!r.to && <span className={badgeMutedCls}>platí</span>}
               </li>
             ))}
           </ul>
         )}
         <div className={`mt-2 ${hintCls}`}>
-          Прошлые ставки не правятся. Расчёт зарплат —{' '}
+          Minulé sazby se neupravují. Výpočet mezd —{' '}
           <Link to="/global/team/salaries" className="font-semibold text-brand-dark underline">
-            «Зарплаты»
+            „Mzdy“
           </Link>
           .
         </div>
@@ -186,39 +185,39 @@ function NewRateForm({ card, onCard, onClose }: { card: StaffCard; onCard: (c: S
     <div className="mb-3 rounded-lg border border-line px-4 py-3" data-testid="staff-new-rate">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <label className="block">
-          <span className={labelCls}>Договор</span>
+          <span className={labelCls}>Smlouva</span>
           <select name="typeWork" className={`${inputCls} w-full`} value={typeWork} onChange={(e) => setTypeWork(e.target.value as TypeWork)}>
-            <option value="dpp">DPP — почасовая</option>
-            <option value="hpp">HPP — оклад</option>
+            <option value="dpp">DPP — hodinová sazba</option>
+            <option value="hpp">HPP — měsíční plat</option>
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>{typeWork === 'hpp' ? 'Оклад, Kč/мес' : 'Ставка, Kč/час'}</span>
+          <span className={labelCls}>{typeWork === 'hpp' ? 'Měsíční plat, Kč/měs.' : 'Sazba, Kč/hod.'}</span>
           <input name="rate" type="number" min={1} className={`${inputCls} w-full`} value={rate} onChange={(e) => setRate(e.target.value)} />
         </label>
         {typeWork === 'hpp' && (
           <label className="block">
-            <span className={labelCls}>+ Kč/час (необяз.)</span>
+            <span className={labelCls}>+ Kč/hod. (nepov.)</span>
             <input name="hourlyRate" type="number" min={1} className={`${inputCls} w-full`} value={hourly} onChange={(e) => setHourly(e.target.value)} />
           </label>
         )}
         <label className="block">
-          <span className={labelCls}>С даты</span>
+          <span className={labelCls}>Od data</span>
           <input name="from" type="date" min={minFrom} className={`${inputCls} w-full`} value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
       </div>
       <div className={`mt-2 ${hintCls}`}>
-        Не раньше {fmtCsDate(minFrom)}
-        {last ? ` и позже начала последней ставки (${fmtCsDate(last)})` : ''}.
-        {fromOk && open.length > 0 && ` Действующая ставка закроется ${fmtCsDate(addDaysYmd(from, -1))}.`}
+        Nejdříve {fmtCsDate(minFrom)}
+        {last ? ` a později než začátek poslední sazby (${fmtCsDate(last)})` : ''}.
+        {fromOk && open.length > 0 && ` Platná sazba se uzavře ${fmtCsDate(addDaysYmd(from, -1))}.`}
       </div>
       <ErrorLine text={error} />
       <div className="mt-3 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Добавить ставку'}
+          {saving ? 'Ukládám…' : 'Přidat sazbu'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={onClose} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>
@@ -228,7 +227,7 @@ function NewRateForm({ card, onCard, onClose }: { card: StaffCard; onCard: (c: S
 const YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 
 const dualText = (g: PayrollGroup) =>
-  !g.dualRole ? 'нет' : g.dualRoleUntil ? `да — по ${fmtYm(g.dualRoleUntil)} включительно` : 'да — бессрочно'
+  !g.dualRole ? 'ne' : g.dualRoleUntil ? `ano — do ${fmtYm(g.dualRoleUntil)} včetně` : 'ano — na dobu neurčitou'
 
 // Зарплатная группа (s229, §5а.2): раньше — списки имён в коде (teamSplit.ts). Правится и у
 // ушедших: прошлые месяцы совмещения считаются по ней же.
@@ -286,18 +285,18 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
   return (
     <div className="mt-5 rounded-lg border border-line px-4 py-3" data-testid="staff-payroll-group">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-        <span className={labelCls}>Зарплатная группа</span>
+        <span className={labelCls}>Mzdová skupina</span>
         {!edit && <EditButton onClick={start} />}
       </div>
       {!edit ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <Field label="Совместитель (мастер + администратор)">{dualText(group)}</Field>
+          <Field label="Kombinovaná role (master + administrátorka)">{dualText(group)}</Field>
           {showManager && (
-            <Field label="Управляющая (оклад)">
+            <Field label="Manažerka (měsíční plat)">
               {group.managerSince ? (
-                `с ${fmtYm(group.managerSince)}${group.managerUntil ? ` по ${fmtYm(group.managerUntil)} включительно` : ' — по сей день'}`
+                `od ${fmtYm(group.managerSince)}${group.managerUntil ? ` do ${fmtYm(group.managerUntil)} včetně` : ' — dosud'}`
               ) : (
-                <span className={badgeWarnCls}>не задано</span>
+                <span className={badgeWarnCls}>není zadáno</span>
               )}
             </Field>
           )}
@@ -307,38 +306,37 @@ function PayrollGroupBlock({ card, group, onCard }: { card: StaffCard; group: Pa
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <label className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
               <input name="dualRole" type="checkbox" checked={dual} onChange={(e) => setDual(e.target.checked)} />
-              Совместитель (мастер + администратор)
+              Kombinovaná role (master + administrátorka)
             </label>
             {dual && (
               <label className="block">
-                <span className={labelCls}>Последний месяц совмещения (пусто — бессрочно)</span>
+                <span className={labelCls}>Poslední měsíc kombinované role (prázdné — na dobu neurčitou)</span>
                 <input name="dualRoleUntil" type="month" className={`${inputCls} w-full`} value={until} onChange={(e) => setUntil(e.target.value)} />
               </label>
             )}
             {showManager && (
               <label className="block">
-                <span className={labelCls}>Управляющая с месяца</span>
+                <span className={labelCls}>Manažerka od měsíce</span>
                 <input name="managerSince" type="month" className={`${inputCls} w-full`} value={since} onChange={(e) => setSince(e.target.value)} />
               </label>
             )}
             {showManager && since !== '' && (
               <label className="block">
-                <span className={labelCls}>Последний месяц управляющей (пусто — по сей день)</span>
+                <span className={labelCls}>Poslední měsíc manažerky (prázdné — dosud)</span>
                 <input name="managerUntil" type="month" className={`${inputCls} w-full`} value={mUntil} onChange={(e) => setMUntil(e.target.value)} />
               </label>
             )}
           </div>
           <div className="mt-2 text-[12.5px] font-semibold text-neg" data-testid="staff-payroll-group-warning">
-            Меняет расчёт зарплат ВСЕХ месяцев, где группа действует, — и прошлых тоже. Совместителю корректировки
-            считаются один раз; снять совмещение с месяцев, где были и услуги, и смены, — значит задвоить их.
+            Mění výpočet mezd ve VŠECH měsících, kdy skupina platí — i v minulých. U kombinované role se úpravy počítají jednou; zrušit ji u měsíců, kde byly služby i směny, znamená započítat je dvakrát.
           </div>
           <ErrorLine text={error} />
           <div className="mt-3 flex gap-2">
             <button type="button" className={btnPinkCls} onClick={save} disabled={!dirty || saving}>
-              {saving ? 'Сохраняю…' : 'Сохранить'}
+              {saving ? 'Ukládám…' : 'Uložit'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setEdit(false)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </>

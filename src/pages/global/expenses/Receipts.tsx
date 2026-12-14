@@ -32,7 +32,7 @@ export function ReceiptPicker({ files, onChange }: { files: File[]; onChange: (f
 
   return (
     <div className="sm:col-span-2" data-testid="receipt-picker">
-      <span className={labelCls}>Чек — фото или PDF (необязательно)</span>
+      <span className={labelCls}>Účtenka — foto nebo PDF (nepovinné)</span>
       {files.length < MAX_COST_FILES && (
         <input
           ref={input}
@@ -45,7 +45,7 @@ export function ReceiptPicker({ files, onChange }: { files: File[]; onChange: (f
           onChange={(e) => void pick(e.target.files)}
         />
       )}
-      {busy && <div className={`${hintCls} mt-1`}>Готовлю фото…</div>}
+      {busy && <div className={`${hintCls} mt-1`}>Připravuji foto…</div>}
       {files.length > 0 && (
         <ul className="list-none m-0 mt-2 p-0 flex flex-col gap-1">
           {files.map((f, i) => (
@@ -54,7 +54,7 @@ export function ReceiptPicker({ files, onChange }: { files: File[]; onChange: (f
                 📎 {f.name} <span className="text-ink-faint">· {fmtSize(f.size)}</span>
               </span>
               <button type="button" className={btnNeutralCls} onClick={() => onChange(files.filter((_, j) => j !== i))}>
-                Убрать
+                Odebrat
               </button>
             </li>
           ))}
@@ -112,7 +112,7 @@ export function ReceiptList({
       try {
         added.push(await uploadCostFile(row, f))
       } catch (e) {
-        errs.push(`«${f.name}»: ${(e as Error).message}`)
+        errs.push(`„${f.name}“: ${(e as Error).message}`)
       }
     }
     if (input.current) input.current.value = ''
@@ -125,12 +125,12 @@ export function ReceiptList({
   const remove = (f: CostFile) =>
     run(f.id, async () => {
       if (isOwner) {
-        if (!window.confirm(`Удалить чек «${f.fileName}»? Файл будет удалён с сервера навсегда.`)) return
+        if (!window.confirm(`Smazat účtenku „${f.fileName}“? Soubor bude ze serveru smazán natrvalo.`)) return
         await deleteCostFile(row, f.id)
         setFiles((cur) => cur.filter((x) => x.id !== f.id))
         onFilesChanged()
       } else {
-        if (!window.confirm(`Отправить владельцу запрос на удаление чека «${f.fileName}»?`)) return
+        if (!window.confirm(`Odeslat majiteli žádost o smazání účtenky „${f.fileName}“?`)) return
         await requestCostFileDelete(row, f.id)
         onRequested()
       }
@@ -138,8 +138,8 @@ export function ReceiptList({
 
   return (
     <div className="mt-4" data-testid="receipt-list">
-      <span className={labelCls}>Чеки ({files.length})</span>
-      {files.length === 0 && <div className={`${hintCls} mt-1`}>Чек не приложен.</div>}
+      <span className={labelCls}>Účtenky ({files.length})</span>
+      {files.length === 0 && <div className={`${hintCls} mt-1`}>Účtenka není přiložena.</div>}
       {files.length > 0 && (
         <ul className="list-none m-0 mt-1 p-0 flex flex-col gap-1">
           {files.map((f) => {
@@ -159,7 +159,7 @@ export function ReceiptList({
                   {f.uploadedBy ? ` · ${f.uploadedBy}` : ''}
                 </span>
                 {asked ? (
-                  <span className="text-[12px] font-semibold text-warn">ждёт одобрения: удаление</span>
+                  <span className="text-[12px] font-semibold text-warn">čeká na schválení: smazání</span>
                 ) : (
                   <button
                     type="button"
@@ -167,7 +167,7 @@ export function ReceiptList({
                     disabled={busy !== null || (!isOwner && hasRequest)}
                     onClick={() => void remove(f)}
                   >
-                    {busy === f.id ? '…' : isOwner ? 'Удалить' : 'Запросить удаление'}
+                    {busy === f.id ? '…' : isOwner ? 'Smazat' : 'Požádat o smazání'}
                   </button>
                 )}
               </li>
@@ -177,7 +177,7 @@ export function ReceiptList({
       )}
       {files.length < MAX_COST_FILES && (
         <label className="block mt-2">
-          <span className="sr-only">Приложить чек</span>
+          <span className="sr-only">Přiložit účtenku</span>
           <input
             ref={input}
             name="receiptAdd"
@@ -190,7 +190,7 @@ export function ReceiptList({
           />
         </label>
       )}
-      {busy === 'add' && <div className={`${hintCls} mt-1`}>Загружаю…</div>}
+      {busy === 'add' && <div className={`${hintCls} mt-1`}>Načítám…</div>}
       {errors.map((e) => (
         <div key={e} role="alert" className="mt-1 text-[12px] font-semibold text-neg">
           {e}

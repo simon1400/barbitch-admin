@@ -8,7 +8,7 @@ import { fmtCsDate } from '../../../../utils/date'
 import { getCancellations, type CancellationsData } from '../fetch/cancellations'
 
 import { kc } from '../../../../utils/money'
-const fmtH = (min: number) => `${Math.round((min / 60) * 10) / 10} ч`
+const fmtH = (min: number) => `${Math.round((min / 60) * 10) / 10} h`
 const fmtDate = fmtCsDate
 
 export default function CancellationsTab() {
@@ -23,7 +23,7 @@ export default function CancellationsTab() {
     try {
       setData(await getCancellations(month, year))
     } catch {
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -40,7 +40,7 @@ export default function CancellationsTab() {
       <div className="mb-6 flex justify-between items-center gap-3 flex-wrap sticky top-0 z-40">
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
         <span className="text-xs text-ink-faint">
-          No-show = фактическая потеря · отмена = верхняя оценка (слот могли перебронировать)
+          No-show = skutečná ztráta · zrušení = horní odhad (termín mohl být znovu obsazen)
         </span>
       </div>
 
@@ -57,17 +57,17 @@ export default function CancellationsTab() {
               </div>
             </div>
             <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-              <div className="text-xs text-ink-faint">Отмены</div>
+              <div className="text-xs text-ink-faint">Zrušené</div>
               <div className="text-2xl font-bold text-warn">{data.cancelled.count}</div>
               <div className="text-xs text-ink-faint mt-1">
                 {fmtH(data.cancelled.lostMin)} · {kc(data.cancelled.lostMoney)}
               </div>
             </div>
             <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-              <div className="text-xs text-ink-faint">Состоявшихся визитов</div>
+              <div className="text-xs text-ink-faint">Uskutečněných návštěv</div>
               <div className="text-2xl font-bold text-ink">{data.totalVisits}</div>
               <div className="text-xs text-ink-faint mt-1">
-                доля no-show:{' '}
+                podíl no-show:{' '}
                 {data.totalVisits + data.noshow.count
                   ? Math.round(
                       (data.noshow.count / (data.totalVisits + data.noshow.count)) * 100,
@@ -78,19 +78,19 @@ export default function CancellationsTab() {
             </div>
           </div>
 
-          <StatSection title="По мастерам" id="cancel-masters" defaultOpen>
+          <StatSection title="Podle masterů" id="cancel-masters" defaultOpen>
             {data.byMaster.length === 0 ? (
-              <div className="text-ink-soft py-8 text-center">За месяц отмен нет.</div>
+              <div className="text-ink-soft py-8 text-center">Za měsíc nejsou žádná zrušení.</div>
             ) : (
               <TableWrapper>
                 <table className="w-full text-left min-w-[620px]">
                   <thead>
                     <tr>
-                      <Cell title="Мастер" asHeader />
+                      <Cell title="Master" asHeader />
                       <Cell title="No-show" asHeader />
-                      <Cell title="Потеря (no-show)" asHeader />
-                      <Cell title="Отмены" asHeader />
-                      <Cell title="Объём отмен" asHeader />
+                      <Cell title="Ztráta (no-show)" asHeader />
+                      <Cell title="Zrušené" asHeader />
+                      <Cell title="Objem zrušených" asHeader />
                     </tr>
                   </thead>
                   <tbody>
@@ -116,19 +116,19 @@ export default function CancellationsTab() {
             )}
           </StatSection>
 
-          <StatSection title="Клиенты с отменами (топ-15)" id="cancel-clients">
+          <StatSection title="Klienti se zrušenými rezervacemi (top 15)" id="cancel-clients">
             {data.topClients.length === 0 ? (
-              <div className="text-ink-soft py-8 text-center">Нет данных.</div>
+              <div className="text-ink-soft py-8 text-center">Žádná data.</div>
             ) : (
               <TableWrapper>
                 <table className="w-full text-left min-w-[620px]">
                   <thead>
                     <tr>
-                      <Cell title="Клиент" asHeader />
+                      <Cell title="Klient" asHeader />
                       <Cell title="No-show" asHeader />
-                      <Cell title="Отмены" asHeader />
-                      <Cell title="Сумма броней" asHeader />
-                      <Cell title="Последняя" asHeader />
+                      <Cell title="Zrušené" asHeader />
+                      <Cell title="Částka rezervací" asHeader />
+                      <Cell title="Poslední" asHeader />
                     </tr>
                   </thead>
                   <tbody>
@@ -150,14 +150,14 @@ export default function CancellationsTab() {
             )}
           </StatSection>
 
-          <StatSection title="По дням недели" id="cancel-weekdays">
+          <StatSection title="Podle dnů v týdnu" id="cancel-weekdays">
             <TableWrapper>
               <table className="w-full text-left min-w-[620px]">
                 <thead>
                   <tr>
-                    <Cell title="День" asHeader />
+                    <Cell title="Den" asHeader />
                     <Cell title="No-show" asHeader />
-                    <Cell title="Отмены" asHeader />
+                    <Cell title="Zrušené" asHeader />
                   </tr>
                 </thead>
                 <tbody>

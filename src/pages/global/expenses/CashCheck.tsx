@@ -86,40 +86,39 @@ export function CashCheck({
   if (!ym) return null
 
   return (
-    <StatSection title={'Сверка с кассой'} id={'cash-check'} count={data?.unmatched.length} defaultOpen={false}>
+    <StatSection title={'Porovnání s pokladnou'} id={'cash-check'} count={data?.unmatched.length} defaultOpen={false}>
       {error && (
         <div role="alert" className="mb-3 text-[12.5px] font-semibold text-neg">
           {error}
         </div>
       )}
       {!data ? (
-        !error && <div className={mutedCls}>Загрузка…</div>
+        !error && <div className={mutedCls}>Načítání…</div>
       ) : data.cashDays === 0 ? (
-        <div className={hintCls}>За этот месяц касса ещё не закрывалась — сверять не с чем.</div>
+        <div className={hintCls}>Za tento měsíc se pokladna ještě neuzavírala — není co porovnávat.</div>
       ) : (
         <>
           <p className={`${hintCls} mt-0 mb-3`}>
-            Расходы кассы при закрытии смены сверяются с затратами той же суммы (±1 день) с оплатой «Hotovost z
-            kasy» или без оплаты. Сверено: {data.matched}.
+            Výdaje z pokladny při uzavírání směny se porovnávají s náklady ve stejné částce (±1 den) s platbou „Hotovost z kasy“ nebo bez platby. Spárováno: {data.matched}.
           </p>
 
           {data.unmatched.length === 0 ? (
             <div className="text-[13px] font-semibold text-pos" data-testid="cash-all-matched">
-              Все расходы кассы есть в затратах.
+              Všechny výdaje z pokladny jsou v nákladech.
             </div>
           ) : (
             <div data-testid="cash-unmatched">
-              <div className="text-[13px] font-extrabold text-ink mb-1">Из кассы ушло, а затраты нет</div>
+              <div className="text-[13px] font-extrabold text-ink mb-1">Z pokladny odešlo, ale náklad chybí</div>
               {data.unmatched.map((f) => (
                 <div key={f.key} className={rowCls} data-cash={f.key}>
                   <span className="text-[13px] font-semibold text-ink-soft whitespace-nowrap w-[84px]">{fmtCsDate(f.date)}</span>
                   <span className="text-[14px] font-extrabold text-neg whitespace-nowrap">−{kc(f.sum)}</span>
                   <span className="text-[13.5px] font-semibold text-ink min-w-0 flex-1">
-                    {f.comment ?? <span className={mutedCls}>без комментария</span>}
+                    {f.comment ?? <span className={mutedCls}>bez komentáře</span>}
                   </span>
                   <span className="flex gap-2 flex-wrap">
                     <button type="button" className={btnPinkCls} disabled={busy !== null} onClick={() => onCreateCost(prefillOf(f))}>
-                      Внести затрату
+                      Zapsat náklad
                     </button>
                     <button
                       type="button"
@@ -127,7 +126,7 @@ export function CashCheck({
                       disabled={busy !== null}
                       onClick={() => act(f.key, () => skipCashRow(f.key))}
                     >
-                      {busy === f.key ? 'Сохраняю…' : 'Это не затрата'}
+                      {busy === f.key ? 'Ukládám…' : 'Není to náklad'}
                     </button>
                   </span>
                 </div>
@@ -138,10 +137,10 @@ export function CashCheck({
           {data.cashCostsWithoutRow.length > 0 && (
             <div className="mt-4" data-testid="cash-costs-without-row">
               <div className="text-[13px] font-extrabold text-ink mb-1">
-                Затраты «из кассы», которых нет в кассе ({data.cashCostsWithoutRow.length})
+                Náklady „z kasy“, které v pokladně nejsou ({data.cashCostsWithoutRow.length})
               </div>
               <div className={`${hintCls} mb-1`}>
-                Возможно, оплата выбрана не та или покупку забыли записать при закрытии смены.
+                Možná je zvolena nesprávná platba nebo se nákup zapomněl zapsat při uzavírání směny.
               </div>
               {data.cashCostsWithoutRow.map((c) => (
                 <div key={c.documentId} className={rowCls}>
@@ -149,7 +148,7 @@ export function CashCheck({
                   <span className="text-[14px] font-extrabold text-ink whitespace-nowrap">{kc(c.sum)}</span>
                   <span className="text-[13.5px] font-semibold text-ink min-w-0 flex-1">{c.name}</span>
                   <button type="button" className={btnNeutralCls} onClick={() => onOpenCost(c.documentId)}>
-                    Открыть
+                    Otevřít
                   </button>
                 </div>
               ))}
@@ -164,7 +163,7 @@ export function CashCheck({
                 aria-pressed={showSkipped}
                 onClick={() => setShowSkipped((v) => !v)}
               >
-                Помечено «не затрата» ({data.skipped.length})
+                Označeno „není náklad“ ({data.skipped.length})
               </button>
               {showSkipped && (
                 <div className="mt-2" data-testid="cash-skipped">
@@ -175,8 +174,8 @@ export function CashCheck({
                       </span>
                       <span className="text-[14px] font-bold text-ink-soft whitespace-nowrap">−{kc(f.sum)}</span>
                       <span className="text-[13.5px] font-semibold text-ink-soft min-w-0 flex-1">
-                        {f.comment ?? 'без комментария'}
-                        {f.markedBy && <span className={`${mutedCls} ml-2`}>пометил(а): {f.markedBy}</span>}
+                        {f.comment ?? 'bez komentáře'}
+                        {f.markedBy && <span className={`${mutedCls} ml-2`}>označil(a): {f.markedBy}</span>}
                       </span>
                       <button
                         type="button"
@@ -184,7 +183,7 @@ export function CashCheck({
                         disabled={busy !== null}
                         onClick={() => act(f.skipId, () => unskipCashRow(f.skipId))}
                       >
-                        {busy === f.skipId ? 'Сохраняю…' : 'Вернуть в сверку'}
+                        {busy === f.skipId ? 'Ukládám…' : 'Vrátit do porovnání'}
                       </button>
                     </div>
                   ))}

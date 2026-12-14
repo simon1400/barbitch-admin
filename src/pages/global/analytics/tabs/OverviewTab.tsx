@@ -3,7 +3,7 @@ import { WeeklySection } from '../../components/WeeklySection'
 
 export default function OverviewTab() {
   return (
-    <StatSection title="Недельный обзор" id="weekly" defaultOpen>
+    <StatSection title="Týdenní přehled" id="weekly" defaultOpen>
       <WeeklySection />
     </StatSection>
   )

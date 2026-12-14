@@ -64,7 +64,7 @@ export function ClientCard({ client, busyKey, onBook, savingResult, onSaveResult
         </div>
         <div className="flex flex-col gap-0.5 min-w-0 flex-grow">
           <div className="flex items-baseline gap-2.5 flex-wrap">
-            <h3 className={cardTitleCls}>{client.clientName || 'Без имени'}</h3>
+            <h3 className={cardTitleCls}>{client.clientName || 'Beze jména'}</h3>
             {client.phone && (
               <a className="text-[12.5px] font-semibold text-ink-muted" href={`tel:${client.phone}`}>
                 {client.phone}
@@ -82,14 +82,14 @@ export function ClientCard({ client, busyKey, onBook, savingResult, onSaveResult
               <span>{b.employeeName}</span>
               <span className="text-ink-disabled">·</span>
               <span className="text-ink-muted">{b.services.join(' + ') || '—'}</span>
-              {b.isRebook && <span className={rebookTagCls}>дозапись</span>}
+              {b.isRebook && <span className={rebookTagCls}>dozápis</span>}
             </div>
           ))}
         </div>
         <div className="flex items-center gap-2 shrink-0 text-[11px] font-bold">
-          {rebooked && <span className={`${badgePosCls} ${statusChipCls} border-pos-line`}>уже есть дозапись</span>}
+          {rebooked && <span className={`${badgePosCls} ${statusChipCls} border-pos-line`}>dozápis už má</span>}
           {client.left ? (
-            <span className={`${badgeNeutralCls} ${statusChipCls} border-line-btn !text-ink-muted`}>визит окончен</span>
+            <span className={`${badgeNeutralCls} ${statusChipCls} border-line-btn !text-ink-muted`}>návštěva skončila</span>
           ) : client.inSalon ? (
             <span className={`${badgePosCls} ${statusChipCls} border-pos-line`}>v salonu{end ? ` · do ${end}` : ''}</span>
           ) : (
@@ -123,7 +123,7 @@ export function ClientCard({ client, busyKey, onBook, savingResult, onSaveResult
       ))}
 
       {groups.length === 0 && !rebooked && !client.left && (
-        <div className="mt-3 text-[12.5px] font-semibold text-ink-muted">Свободных окон рядом с визитом нет.</div>
+        <div className="mt-3 text-[12.5px] font-semibold text-ink-muted">V okolí návštěvy nejsou volná okna.</div>
       )}
     </div>
   )

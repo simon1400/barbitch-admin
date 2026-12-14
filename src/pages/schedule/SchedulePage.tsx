@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { btnNeutralCls, h1Cls, hintCls, iconBtnCls, kickerCls, mutedCls, pageShellCls, toolbarCardCls } from '../../ui/kit'
-import { fmtCsDate, monthLabelRu, todayYmd } from '../../utils/date'
+import { fmtCsDate, monthLabelCs, todayYmd } from '../../utils/date'
 import { ChevronLeft, ChevronRight } from '../upsell/components/icons'
 import { ConflictList } from '../global/team/tabs/timeoff/ConflictList'
 import { DayEditor } from './components/DayEditor'
@@ -38,7 +38,7 @@ const shiftMonth = (m: string, n: number): string => {
 type Panel = { kind: 'template' | 'legacy'; personal: string } | null
 type Notice = { text: string; tone: 'ok' | 'warn'; conflicts: Conflict[] } | null
 
-const blocksWord = (n: number) => (n === 1 ? 'блок' : n >= 2 && n <= 4 ? 'блока' : 'блоков')
+const blocksWord = (n: number) => (n === 1 ? 'blok' : n >= 2 && n <= 4 ? 'bloky' : 'bloků')
 
 export default function SchedulePage() {
   const [params] = useSearchParams()
@@ -135,10 +135,10 @@ export default function SchedulePage() {
     void run(async () => {
       const r = await saveDays(m.documentId, changes, note, m.schedule.updatedAt)
       setSelected(null)
-      if (r.pending) return { text: `Предложение отправлено на согласование (${m.name}).`, tone: 'ok', conflicts: [] }
+      if (r.pending) return { text: `Návrh odeslán ke schválení (${m.name}).`, tone: 'ok', conflicts: [] }
       const moved = r.reconcile.created + r.reconcile.deleted
       return {
-        text: `Сохранено: ${m.name}${moved ? ` · в календаре +${r.reconcile.created} / −${r.reconcile.deleted} ${blocksWord(moved)}` : ''}.`,
+        text: `Uloženo: ${m.name}${moved ? ` · v kalendáři +${r.reconcile.created} / −${r.reconcile.deleted} ${blocksWord(moved)}` : ''}.`,
         tone: 'ok',
         conflicts: r.conflicts,
       }
@@ -148,12 +148,12 @@ export default function SchedulePage() {
   const onDecide = (date: string, status: 'approved' | 'rejected') => {
     if (!selMaster) return
     const m = selMaster
-    if (status === 'rejected' && !window.confirm(`Отклонить предложение на ${fmtCsDate(date)} (${m.name})?`)) return
+    if (status === 'rejected' && !window.confirm(`Zamítnout návrh na ${fmtCsDate(date)} (${m.name})?`)) return
     void run(async () => {
       const r = await decideRequest(m.documentId, date, status)
       setSelected(null)
       return {
-        text: status === 'approved' ? `Согласовано: ${m.name}, ${fmtCsDate(date)}.` : `Отклонено: ${m.name}, ${fmtCsDate(date)}.`,
+        text: status === 'approved' ? `Schváleno: ${m.name}, ${fmtCsDate(date)}.` : `Zamítnuto: ${m.name}, ${fmtCsDate(date)}.`,
         tone: 'ok',
         conflicts: r.conflicts || [],
       }
@@ -168,7 +168,7 @@ export default function SchedulePage() {
       setPanel({ kind: 'legacy', personal: m.documentId })
       const moved = r.reconcile.created + r.reconcile.deleted
       return {
-        text: `Шаблон сохранён: ${m.name}, с ${fmtCsDate(from)}${moved ? ` · в календаре +${r.reconcile.created} / −${r.reconcile.deleted} ${blocksWord(moved)}` : ''}.`,
+        text: `Šablona uložena: ${m.name}, od ${fmtCsDate(from)}${moved ? ` · v kalendáři +${r.reconcile.created} / −${r.reconcile.deleted} ${blocksWord(moved)}` : ''}.`,
         tone: 'ok',
         conflicts: r.conflicts,
       }
@@ -183,28 +183,28 @@ export default function SchedulePage() {
 
   return (
     <div className={pageShellCls + ' !max-w-[1400px]'}>
-      <div className={kickerCls}>Команда</div>
-      <h1 className={h1Cls}>График мастеров</h1>
+      <div className={kickerCls}>Tým</div>
+      <h1 className={h1Cls}>Plán směn</h1>
 
       <div className={toolbarCardCls}>
         <div className="flex items-center gap-2">
-          <button type="button" className={iconBtnCls} aria-label="Предыдущий месяц" onClick={() => goMonth(shiftMonth(month, -1))}>
+          <button type="button" className={iconBtnCls} aria-label="Předchozí měsíc" onClick={() => goMonth(shiftMonth(month, -1))}>
             <ChevronLeft />
           </button>
           <span className="min-w-[96px] text-center text-[15px] font-extrabold text-ink" data-testid="month-label">
-            {monthLabelRu(month)}
+            {monthLabelCs(month)}
           </span>
-          <button type="button" className={iconBtnCls} aria-label="Следующий месяц" onClick={() => goMonth(shiftMonth(month, 1))}>
+          <button type="button" className={iconBtnCls} aria-label="Následující měsíc" onClick={() => goMonth(shiftMonth(month, 1))}>
             <ChevronRight />
           </button>
           <button type="button" className={btnNeutralCls} onClick={() => goMonth(todayYmd().slice(0, 7))}>
-            Этот месяц
+            Tento měsíc
           </button>
         </div>
         <div className="flex items-center gap-2">
           {pendingCount > 0 && (
             <span className="text-[12.5px] font-bold text-warn" data-testid="pending-count">
-              ждут согласования: {pendingCount}
+              čekají na schválení: {pendingCount}
             </span>
           )}
           <RefreshButton onClick={() => void load(month)} loading={loading} />
@@ -212,10 +212,9 @@ export default function SchedulePage() {
       </div>
 
       <p className={`${hintCls} m-0 mb-3`}>
-        ✓ — работает весь день, «12–19» — часы, «—» — выходной. Розовая точка — исключение из шаблона, пунктир — предложение
-        администратора, Б/О/Л — больничный / отпуск / личное, серый квадрат — другие блоки дня, «▪ блок» — день целиком закрыт блоками (записи нет).
-        {grid?.horizon && <> Запись на сайте открыта до {fmtCsDate(grid.horizon)} — дальше блоки появятся сами.</>}
-        {grid && !grid.canManage && <> Изменения, которые вы вносите, действуют после согласования руководства.</>}
+        ✓ — pracuje celý den, „12–19“ — hodiny, „—“ — volný den. Růžová tečka — výjimka ze šablony, přerušovaný rámeček — návrh administrátorky, N/D/V — nemoc / dovolená / volno, šedý čtverec — ostatní bloky dne, „▪ blok“ — den je celý uzavřen bloky (rezervace nejsou možné).
+        {grid?.horizon && <> Rezervace na webu jsou otevřené do {fmtCsDate(grid.horizon)} — dál se bloky objeví samy.</>}
+        {grid && !grid.canManage && <> Změny, které zadáte, začnou platit po schválení vedením.</>}
       </p>
 
       {notice && (
@@ -227,7 +226,7 @@ export default function SchedulePage() {
           data-testid="notice"
         >
           {notice.text}
-          <ConflictList rows={notice.conflicts} title="Записи в нерабочем времени — блок их не отменил, перенесите в календаре:" />
+          <ConflictList rows={notice.conflicts} title="Rezervace mimo pracovní dobu — blok je nezrušil, přesuňte je v kalendáři:" />
         </div>
       )}
 
@@ -249,7 +248,7 @@ export default function SchedulePage() {
           onClose={() => setPanel(null)}
           onDone={(deleted) => {
             setPanel(null)
-            setNotice({ text: `Удалено старых блоков: ${deleted} (${legacyMaster.name}).`, tone: 'ok', conflicts: [] })
+            setNotice({ text: `Smazáno starých bloků: ${deleted} (${legacyMaster.name}).`, tone: 'ok', conflicts: [] })
             void load(month)
           }}
         />
@@ -270,17 +269,17 @@ export default function SchedulePage() {
 
       {error && (
         <div role="alert" className="mb-3 rounded-lg border border-neg-line bg-neg-bg px-3 py-2.5 text-[13px] font-semibold text-neg">
-          Не удалось загрузить график: {error}
+          Nepodařilo se načíst plán směn: {error}
         </div>
       )}
-      {!grid && loading && <p className={mutedCls}>Загрузка…</p>}
-      {grid && grid.masters.length === 0 && <p className={mutedCls}>Нет мастеров с колонкой в календаре.</p>}
+      {!grid && loading && <p className={mutedCls}>Načítání…</p>}
+      {grid && grid.masters.length === 0 && <p className={mutedCls}>Žádní masteři se sloupcem v kalendáři.</p>}
       {grid && grid.masters.length > 0 && (
         <ScheduleTable grid={grid} selected={selected} onCell={onCell} onTemplate={(p) => setPanel({ kind: 'template', personal: p })} />
       )}
       {grid && (
         <p className={`${hintCls} m-0 mt-2`}>
-          Нажмите на день, чтобы изменить; Shift — выбрать диапазон дней одного мастера. Прошедшие дни не меняются.
+          Kliknutím na den ho změníte; Shift — výběr rozsahu dnů jednoho mastera. Uplynulé dny se nemění.
         </p>
       )}
     </div>

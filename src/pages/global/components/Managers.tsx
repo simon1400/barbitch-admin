@@ -25,24 +25,24 @@ export const Managers = ({ data, sumManagers }: { data: ManagerResult[]; sumMana
   const hourly = data.some((m) => m.pay)
 
   return (
-    <TableWrapper totalSum={`${kcNum(sumManagers)} Kč`} totalLabel={'Общая сумма'}>
+    <TableWrapper totalSum={`${kcNum(sumManagers)} Kč`} totalLabel={'Celková částka'}>
       <table className={'w-full text-left min-w-[640px]'}>
         <thead>
           <tr>
-            <Cell title={'Имя'} asHeader />
-            <Cell title={hourly ? 'За часы' : 'Оклад'} asHeader className={NUM_CELL} />
-            {!emptyKeys.has('countClient') && <Cell title={'Кл.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('sum') && <Cell title={'Зарб.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('sumTip') && <Cell title={'Чай'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('adminEarnings') && <Cell title={'Админ'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('penalty') && <Cell title={'Штр.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('extraProfit') && <Cell title={'Доп.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('payrolls') && <Cell title={'Спис.'} asHeader className={NUM_CELL} />}
-            <Cell title={'Результат'} asHeader className={NUM_CELL} />
-            {!emptyKeys.has('advance') && <Cell title={'Аванс'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('salaries') && <Cell title={'ЗП.'} asHeader className={NUM_CELL} />}
-            {hasRemaining && <Cell title={'Осталось'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('taxes') && <Cell title={'Налоги'} asHeader className={NUM_CELL} />}
+            <Cell title={'Jméno'} asHeader />
+            <Cell title={hourly ? 'Za hodiny' : 'Měsíční plat'} asHeader className={NUM_CELL} />
+            {!emptyKeys.has('countClient') && <Cell title={'Kl.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('sum') && <Cell title={'Výd.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('sumTip') && <Cell title={'Dýška'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('adminEarnings') && <Cell title={'Admin'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('penalty') && <Cell title={'Pok.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('extraProfit') && <Cell title={'Přípl.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('payrolls') && <Cell title={'Odp.'} asHeader className={NUM_CELL} />}
+            <Cell title={'Výsledek'} asHeader className={NUM_CELL} />
+            {!emptyKeys.has('advance') && <Cell title={'Záloha'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('salaries') && <Cell title={'Výpl.'} asHeader className={NUM_CELL} />}
+            {hasRemaining && <Cell title={'Zbývá'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('taxes') && <Cell title={'Daně'} asHeader className={NUM_CELL} />}
           </tr>
         </thead>
         <tbody>
@@ -58,7 +58,7 @@ export const Managers = ({ data, sumManagers }: { data: ManagerResult[]; sumMana
                   onClick={() => navigator.clipboard.writeText(item.name)}
                 />
                 <Cell
-                  title={item.fixedMissing ? 'не задан' : `${kcNum(item.fixed)}`}
+                  title={item.fixedMissing ? 'není zadán' : `${kcNum(item.fixed)}`}
                   className={item.fixedMissing ? `${NUM_CELL} text-warn font-bold` : NUM_CELL}
                 />
                 {!emptyKeys.has('countClient') && <Cell title={`${item.countClient}`} className={NUM_CELL} />}
@@ -100,16 +100,15 @@ export const Managers = ({ data, sumManagers }: { data: ManagerResult[]; sumMana
           const p = m.pay!
           return (
             <p key={`pay-${m.name}`} className={'mt-2 text-[12px] font-normal text-ink-muted'} data-testid={'manager-pay-note'}>
-              {shortName(m.name)}: оклад {kcNum(p.monthFixed)} / ({p.workDays} раб. дн. × 8 ч) ={' '}
-              {rateFmt(p.hourRate)} Kč/ч × {hoursFmt(p.workedHours + p.leaveHours)} ч (výkazy {hoursFmt(p.workedHours)} ч
-              {p.leaveHours ? ` + отпуск/больничный ${hoursFmt(p.leaveHours)} ч` : ''}) = {kcNum(m.fixed)} Kč. День без
-              поданного výkazu не оплачивается.
+              {shortName(m.name)}: měsíční plat {kcNum(p.monthFixed)} / ({p.workDays} prac. dnů × 8 h) ={' '}
+              {rateFmt(p.hourRate)} Kč/h × {hoursFmt(p.workedHours + p.leaveHours)} h (výkazy {hoursFmt(p.workedHours)} h
+              {p.leaveHours ? ` + dovolená/nemoc ${hoursFmt(p.leaveHours)} h` : ''}) = {kcNum(m.fixed)} Kč. Den bez podaného výkazu se neplatí.
             </p>
           )
         })}
       {data.some((m) => m.fixedMissing) && (
         <p className={'mt-2 text-[12px] font-normal text-warn'}>
-          Оклад не задан: в «Персонал → Ставки» нужна запись HPP с «from» не раньше первого дня роли.
+          Měsíční plat není zadán: v „Zaměstnanci → Sazby“ je potřeba záznam HPP s „from“ nejdříve od prvního dne role.
         </p>
       )}
     </TableWrapper>

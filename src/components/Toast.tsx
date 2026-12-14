@@ -43,7 +43,7 @@ export function Toast({
       <span className="flex-1">{message.text}</span>
       <button
         type="button"
-        aria-label="Закрыть"
+        aria-label="Zavřít"
         className="shrink-0 opacity-70 hover:opacity-100 text-[16px] leading-none"
         onClick={onClose}
       >

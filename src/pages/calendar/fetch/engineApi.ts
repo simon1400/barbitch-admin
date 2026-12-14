@@ -54,7 +54,7 @@ const CODE_MESSAGES: Record<string, string> = {
   // подтверждение блоков владельцем
   owner_only: 'Schvalovat bloky může jen majitel.',
   // плановый график мастеров (s218)
-  plan_block: 'Blok je z plánu směn — změňte ho v modulu «График мастеров».',
+  plan_block: 'Blok je z plánu směn — změňte ho v modulu „Plán směn“.',
   engine_only: 'Změny bloků jen přes kalendář nebo plán směn.',
   block_not_found: 'Blok nenalezen — možná už byl smazán.',
   bad_approval_status: 'Neplatný stav schválení.',

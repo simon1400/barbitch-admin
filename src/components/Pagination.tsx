@@ -28,7 +28,7 @@ export function Pagination({
   return (
     <div className={'mt-4 flex items-center justify-between'}>
       <span className={mutedCls}>
-        {from}–{to} из {total}
+        {from}–{to} z {total}
         {unit ? ` ${unit}` : ''}
       </span>
       <div className={'flex items-center gap-2'}>
@@ -38,7 +38,7 @@ export function Pagination({
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
         >
-          ← Назад
+          ← Zpět
         </button>
         <span className={'text-[13px] font-semibold text-ink-muted'}>
           {page} / {pageCount}
@@ -49,7 +49,7 @@ export function Pagination({
           disabled={page >= pageCount}
           onClick={() => onPage(page + 1)}
         >
-          Дальше →
+          Další →
         </button>
       </div>
     </div>

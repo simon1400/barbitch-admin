@@ -32,9 +32,9 @@ interface Props {
 }
 
 const STATES: Array<[DayState, string]> = [
-  ['on', 'весь день'],
-  ['hours', 'часы'],
-  ['off', 'выходной'],
+  ['on', 'celý den'],
+  ['hours', 'hodiny'],
+  ['off', 'volný den'],
 ]
 
 export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) {
@@ -69,14 +69,13 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
     <div className={cardPadCls} data-testid="template-editor">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className={cardTitleCls}>Шаблон недели · {master.name}</h3>
+          <h3 className={cardTitleCls}>Týdenní šablona · {master.name}</h3>
           <p className={`${hintCls} m-0 mt-1`}>
-            Система сама ставит по шаблону блоки «Volno» / «Mimo směnu» до конца окна записи и продлевает их каждый час.
-            Отдельные дни меняются в сетке.
+            Systém sám vkládá podle šablony bloky „Volno“ / „Mimo směnu“ až do konce okna rezervací a každou hodinu je prodlužuje. Jednotlivé dny se mění v mřížce.
           </p>
         </div>
         <button type="button" className={btnNeutralCls} onClick={onClose}>
-          Закрыть
+          Zavřít
         </button>
       </div>
 
@@ -89,7 +88,7 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
               <select
                 className={selectCls}
                 value={d.state}
-                aria-label={`${DOW_SHORT[k]}: режим`}
+                aria-label={`${DOW_SHORT[k]}: režim`}
                 onChange={(e) => {
                   const s = e.target.value as DayState
                   setDay(k, s === 'hours' ? { state: s, from: d.from ?? 720, to: d.to ?? 1140 } : { state: s })
@@ -105,7 +104,7 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
                 <>
                   <select
                     className={selectCls}
-                    aria-label={`${DOW_SHORT[k]}: с`}
+                    aria-label={`${DOW_SHORT[k]}: od`}
                     value={d.from}
                     onChange={(e) => setDay(k, { ...d, from: Number(e.target.value) })}
                   >
@@ -118,7 +117,7 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
                   <span className="text-ink-soft">–</span>
                   <select
                     className={selectCls}
-                    aria-label={`${DOW_SHORT[k]}: до`}
+                    aria-label={`${DOW_SHORT[k]}: do`}
                     value={d.to}
                     onChange={(e) => setDay(k, { ...d, to: Number(e.target.value) })}
                   >
@@ -136,12 +135,12 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
       </div>
 
       <label className="mt-3 block max-w-[220px]">
-        <span className={labelCls}>Действует с</span>
+        <span className={labelCls}>Platí od</span>
         <input type="date" className={inputCls + ' w-full'} min={today} value={from} onChange={(e) => setFrom(e.target.value)} data-testid="template-from" />
       </label>
       {templates.some((t) => t.from >= from) && (
         <p className="m-0 mt-1.5 text-[12px] font-semibold text-warn" data-testid="template-overrides">
-          Заменит шаблон{templates.filter((t) => t.from >= from).length > 1 ? 'ы' : ''} с{' '}
+          Nahradí {templates.filter((t) => t.from >= from).length > 1 ? 'šablony' : 'šablonu'} od{' '}
           {templates
             .filter((t) => t.from >= from)
             .map((t) => fmtCsDate(t.from))
@@ -150,22 +149,22 @@ export function TemplateEditor({ master, today, busy, onSave, onClose }: Props) 
         </p>
       )}
 
-      <ConflictList rows={conflicts} title="Эти записи окажутся в нерабочем времени — блок их не отменит, перенесите в календаре:" />
+      <ConflictList rows={conflicts} title="Tyto rezervace budou mimo pracovní dobu — blok je nezruší, přesuňte je v kalendáři:" />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className={btnPinkCls} disabled={busy || !valid} onClick={() => onSave(from, days)} data-testid="template-save">
-          Сохранить шаблон
+          Uložit šablonu
         </button>
-        {!valid && <span className="text-[12px] font-semibold text-neg">Проверьте часы и дату начала</span>}
+        {!valid && <span className="text-[12px] font-semibold text-neg">Zkontrolujte hodiny a datum začátku</span>}
       </div>
 
       {templates.length > 0 && (
         <div className="mt-4">
-          <div className={labelCls}>История шаблонов</div>
+          <div className={labelCls}>Historie šablon</div>
           <ul className="m-0 list-none space-y-1 p-0">
             {[...templates].reverse().map((t) => (
               <li key={t.from} className="text-[12px] text-ink-body">
-                <b>с {fmtCsDate(t.from)}</b>
+                <b>od {fmtCsDate(t.from)}</b>
                 {t.by ? ` · ${t.by}` : ''} — {WEEK_ORDER.map((k) => `${DOW_SHORT[k]} ${dayWords(t.days[k])}`).join(', ')}
               </li>
             ))}

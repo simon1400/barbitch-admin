@@ -30,7 +30,7 @@ export const NowSection = ({ reloadKey }: { reloadKey: number }) => {
   }, [reloadKey])
 
   return (
-    <StatSection title="Сейчас" id="now" defaultOpen>
+    <StatSection title="Nyní" id="now" defaultOpen>
       {error && (
         <div role="alert" className={`${badgeNegCls} !text-[12.5px] !px-3 !py-2 block mb-2.5`} data-testid="now-error">
           {error}

@@ -30,7 +30,7 @@ import {
   kickerCls,
   pageShellCls,
 } from '../../ui/kit'
-import { DOW_RU_SHORT, dowOfYmd, fmtCsDate, fmtTimePrague, minToHHMM, todayYmd } from '../../utils/date'
+import { WEEKDAYS_CS, dowOfYmd, fmtCsDate, fmtTimePrague, minToHHMM, todayYmd, daysText } from '../../utils/date'
 import { kc } from '../../utils/money'
 import { getSessionRole } from '../../services/auth'
 import { BirthdaysCardView } from '../../components/BirthdaysCard'
@@ -47,16 +47,16 @@ import { RefreshButton } from '../../components/RefreshButton'
 /** Автообновление, пока вкладка видна. */
 /** s331: доставка бумажного ваучера */
 const PAPER_HOW: Record<string, string> = {
-  pickup: 'самовывоз',
-  post: 'почта, обычное письмо',
-  post_registered: 'почта, заказное',
+  pickup: 'osobní vyzvednutí',
+  post: 'pošta, obyčejný dopis',
+  post_registered: 'pošta, doporučeně',
   alzabox: 'AlzaBox',
 }
 
 const POLL_MS = 120_000
 
 const dm = (ymd: string | null | undefined): string => (ymd ? `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}` : '—')
-const dayLabel = (ymd: string | null | undefined): string => (ymd ? `${DOW_RU_SHORT[dowOfYmd(ymd)]} ${dm(ymd)}` : '—')
+const dayLabel = (ymd: string | null | undefined): string => (ymd ? `${WEEKDAYS_CS[dowOfYmd(ymd)]} ${dm(ymd)}` : '—')
 const calLink = (date: string | null | undefined, highlight?: string | null): string =>
   `/calendar?date=${date || ''}${highlight ? `&highlight=${highlight}` : ''}`
 
@@ -73,7 +73,7 @@ interface CardDef {
 const staffLink = (personal: string): string => `/global/team/staff/${encodeURIComponent(personal)}`
 /** «просрочен 5 дн.» / «сегодня последний день» / «через 12 дн.» */
 const daysLeftText = (n: number): string =>
-  n < 0 ? `просрочен ${-n} дн.` : n === 0 ? 'сегодня последний день' : `через ${n} дн.`
+  n < 0 ? `po termínu ${daysText(-n)}` : n === 0 ? 'dnes je poslední den' : `za ${daysText(n)}`
 
 export default function TodayPage() {
   const [date, setDate] = useState(todayYmd)
@@ -177,34 +177,34 @@ export default function TodayPage() {
   // строкой; состояние считает `cardState` (тот же, что в карточке). Порядок — по важности:
   // блоки → смены → ваучеры → документы → поручения → дни рождения → кто работает → остальное.
   const defs = {
-    blocks: { title: 'Блоки ke schválení', count: pb?.ok ? blocksCount : null, error: pb && !pb.ok ? pb.error : null },
-    shifts: { title: 'Незакрытые смены', count: o ? shifts.length : null, error: overviewErr },
-    smena: { title: 'Смена администраторов', count: smData ? smMissing.length + smDiffs.length + smUnread.length : null, error: sm && !sm.ok ? sm.error : null },
+    blocks: { title: 'Bloky ke schválení', count: pb?.ok ? blocksCount : null, error: pb && !pb.ok ? pb.error : null },
+    shifts: { title: 'Neuzavřené směny', count: o ? shifts.length : null, error: overviewErr },
+    smena: { title: 'Směna administrátorek', count: smData ? smMissing.length + smDiffs.length + smUnread.length : null, error: sm && !sm.ok ? sm.error : null },
     // ваучеры: оплаченных нет → «в порядке», даже если есть неоплаченные заказы (это подсказка, не действие)
     // s329: + бумажные ваучеры, которые ещё не напечатаны / не переданы
-    vouchers: { title: 'Ваучеры', count: o ? paid.length + paper.length : null, error: overviewErr },
-    'staff-docs': { title: 'Документы и договоры — сроки', count: sr?.ok ? staffDocs.length + staffContracts.length : null, error: sr && !sr.ok ? sr.error : null },
+    vouchers: { title: 'Vouchery', count: o ? paid.length + paper.length : null, error: overviewErr },
+    'staff-docs': { title: 'Dokumenty a smlouvy — termíny', count: sr?.ok ? staffDocs.length + staffContracts.length : null, error: sr && !sr.ok ? sr.error : null },
     'owner-tasks': {
       // s262: у владельца здесь и поручения администраторам
-      title: isOwner ? 'Мои поручения' : 'Мои задачи',
+      title: isOwner ? 'Moje zadání' : 'Moje úkoly',
       count: tk?.ok ? (isOwner ? tkData!.overdue.length + tkData!.waiting.length : tkData!.overdue.length + tkData!.urgent.length) : null,
       error: tk && !tk.ok ? tk.error : null,
     },
     // s246: задачи, которые управляющая поставила владельцу, — все в работе
-    'tasks-for-me': { title: 'Задачи для меня', count: tk?.ok ? (forMe?.open ?? 0) : null, error: tk && !tk.ok ? tk.error : null, show: isOwner },
+    'tasks-for-me': { title: 'Úkoly pro mě', count: tk?.ok ? (forMe?.open ?? 0) : null, error: tk && !tk.ok ? tk.error : null, show: isOwner },
     // s262: управляющей — задачи администраторам: ждут её принятия и просроченные
-    'admin-tasks': { title: 'Задачи администраторов', count: tk?.ok ? adminRows.length : null, error: tk && !tk.ok ? tk.error : null, show: !isOwner && !!forAdmins },
-    visits: { title: 'Незакрытые визиты', count: o ? visits.length : null, error: overviewErr },
-    upsell: { title: 'Дозаписи без результата', count: up?.ok ? needResult.length : null, error: up && !up.ok ? up.error : null },
-    korekce: { title: 'Korekce — перенос доли ждёт', count: o ? korekce.length : null, error: overviewErr },
-    'work-reports': { title: 'Отчёты управляющей', count: rp?.ok ? repUnread.length + repMissing.length : null, error: rp && !rp.ok ? rp.error : null, show: isOwner },
+    'admin-tasks': { title: 'Úkoly administrátorek', count: tk?.ok ? adminRows.length : null, error: tk && !tk.ok ? tk.error : null, show: !isOwner && !!forAdmins },
+    visits: { title: 'Neuzavřené návštěvy', count: o ? visits.length : null, error: overviewErr },
+    upsell: { title: 'Dozápisy bez výsledku', count: up?.ok ? needResult.length : null, error: up && !up.ok ? up.error : null },
+    korekce: { title: 'Korekce — převod podílu čeká', count: o ? korekce.length : null, error: overviewErr },
+    'work-reports': { title: 'Výkazy manažerky', count: rp?.ok ? repUnread.length + repMissing.length : null, error: rp && !rp.ok ? rp.error : null, show: isOwner },
     'cost-requests': {
-      title: 'Затраты ждут одобрения',
+      title: 'Náklady čekají na schválení',
       count: cp?.ok ? (isOwner ? (costPending ?? 0) : stockReceipts) : null,
       error: cp && !cp.ok ? cp.error : null,
     },
     // s251: закончилось + ниже минимума; s252: + заказы не пришли, приходы без затраты, инвентура со вторника
-    stock: { title: 'Склад', count: st?.ok ? stockAttentionCount(st.data) : null, error: st && !st.ok ? st.error : null },
+    stock: { title: 'Sklad', count: st?.ok ? stockAttentionCount(st.data) : null, error: st && !st.ok ? st.error : null },
   } satisfies Record<string, CardDef>
   const ORDER: (keyof typeof defs)[] = ['blocks', 'shifts', 'smena', 'vouchers', 'staff-docs', 'owner-tasks', 'tasks-for-me', 'admin-tasks', 'visits', 'upsell', 'korekce', 'work-reports', 'cost-requests', 'stock']
   const okTitles = ORDER.map((id): CardDef => defs[id])
@@ -215,9 +215,9 @@ export default function TodayPage() {
     <div className={pageShellCls}>
       <div className="flex items-end justify-between gap-4 flex-wrap mb-4">
         <div>
-          <div className={kickerCls}>Что требует внимания</div>
+          <div className={kickerCls}>Co vyžaduje pozornost</div>
           <h1 className={`${h1Cls} !mb-0`}>
-            Сегодня · {dayLabel(date)}
+            Dnes · {dayLabel(date)}
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -234,8 +234,8 @@ export default function TodayPage() {
           {...defs.blocks}
           loading={first}
           hideOk
-          okText="Нет блоков, ждущих согласования"
-          link={{ to: `/calendar?date=${blockGroups[0]?.date || date}&pending=1`, label: 'Согласовать в календаре' }}
+          okText="Žádné bloky nečekají na schválení"
+          link={{ to: `/calendar?date=${blockGroups[0]?.date || date}&pending=1`, label: 'Schválit v kalendáři' }}
         >
           {blockGroups.slice(0, 8).map((b) => (
             <TodayRow
@@ -244,9 +244,9 @@ export default function TodayPage() {
             >
               <b className="text-ink">{b.employeeName}</b> · {b.title || 'Blok'}
               {b.kind === 'change' ? (
-                <span className={`${badgeWarnCls} ml-1.5`}>правка</span>
+                <span className={`${badgeWarnCls} ml-1.5`}>úprava</span>
               ) : (
-                b.seriesKey && <span className={`${badgeMutedCls} ml-1.5`}>серия</span>
+                b.seriesKey && <span className={`${badgeMutedCls} ml-1.5`}>série</span>
               )}
               <div className={smallCls}>
                 {dayLabel(b.date)}
@@ -258,11 +258,11 @@ export default function TodayPage() {
               </div>
             </TodayRow>
           ))}
-          {blockGroups.length > 8 && <div className={hintCls}>…и ещё {blockGroups.length - 8}</div>}
+          {blockGroups.length > 8 && <div className={hintCls}>…a dalších {blockGroups.length - 8}</div>}
           {planReqs.slice(0, 8).map((r) => (
             <TodayRow key={`plan|${r.personal}|${r.date}`} to={`/schedule?master=${r.personal}&date=${r.date}`} aside={<span className={smallCls}>{r.by}</span>}>
-              <b className="text-ink">{r.employeeName}</b> · график: {r.label}
-              <span className={`${badgeWarnCls} ml-1.5`}>план</span>
+              <b className="text-ink">{r.employeeName}</b> · plán směn: {r.label}
+              <span className={`${badgeWarnCls} ml-1.5`}>plán</span>
               <div className={smallCls}>{dayLabel(r.date)}</div>
             </TodayRow>
           ))}
@@ -274,16 +274,16 @@ export default function TodayPage() {
           {...defs.shifts}
           loading={first}
           hideOk
-          okText="Все смены за две недели закрыты"
+          okText="Všechny směny za dva týdny jsou uzavřené"
           link={{ to: '/global/shift-close', label: 'Uzavření směny' }}
         >
           {shifts.map((s) => (
             <TodayRow key={s.date} to={`/global/shift-close?date=${s.date}`}>
               <b className="text-ink">{dayLabel(s.date)}</b>
               <div className={smallCls}>
-                черновики: {s.services > 0 && `услуг ${s.services}`}
+                koncepty: {s.services > 0 && `služeb ${s.services}`}
                 {s.services > 0 && s.hours > 0 && ', '}
-                {s.hours > 0 && `часов админа ${s.hours}`}
+                {s.hours > 0 && `hodin administrátorek ${s.hours}`}
               </div>
             </TodayRow>
           ))}
@@ -295,21 +295,21 @@ export default function TodayPage() {
           {...defs.smena}
           loading={first}
           hideOk
-          okText="Кассы и часы администраторов за неделю на месте"
+          okText="Pokladna i hodiny administrátorek za týden jsou vyplněné"
           link={{ to: '/smena', label: 'Směna' }}
         >
           {smMissing.map((m) => (
-            <TodayRow key={`m|${m.date}`} to={`/smena?date=${m.date}`} aside={<span className={`${badgeNegCls} whitespace-nowrap`}>не заполнено</span>}>
-              <b className="text-ink">{dayLabel(m.date)}</b> · нет: {[m.cash ? 'касса' : '', m.workTime ? 'часы' : ''].filter(Boolean).join(' и ')}
+            <TodayRow key={`m|${m.date}`} to={`/smena?date=${m.date}`} aside={<span className={`${badgeNegCls} whitespace-nowrap`}>není vyplněno</span>}>
+              <b className="text-ink">{dayLabel(m.date)}</b> · chybí: {[m.cash ? 'pokladna' : '', m.workTime ? 'hodiny' : ''].filter(Boolean).join(' a ')}
               <div className={smallCls}>
-                {m.visits > 0 ? `броней ${m.visits}` : 'броней нет'}
-                {m.duty && ` · по графику: ${m.duty}`}
+                {m.visits > 0 ? `rezervací ${m.visits}` : 'žádné rezervace'}
+                {m.duty && ` · podle rozpisu: ${m.duty}`}
               </div>
             </TodayRow>
           ))}
           {smDiffs.map((d) => (
             <TodayRow key={`d|${d.cashDocId}|${d.diff}|${d.reason}`} to={`/smena?date=${d.date}`} aside={<b className="text-neg whitespace-nowrap">{kc(d.diff)}</b>}>
-              <b className="text-ink">{dayLabel(d.date)}</b> · расхождение в кассе
+              <b className="text-ink">{dayLabel(d.date)}</b> · rozdíl v pokladně
               <div className={smallCls}>
                 {d.reason || '—'}
                 {d.by && ` · ${d.by}`}
@@ -317,15 +317,15 @@ export default function TodayPage() {
             </TodayRow>
           ))}
           {smUnread.map((h) => (
-            <TodayRow key={`h|${h.documentId}`} to={`/global/shift-close?date=${h.date}`} aside={<span className={`${badgeWarnCls} whitespace-nowrap`}>{h.days} дн.</span>}>
+            <TodayRow key={`h|${h.documentId}`} to={`/global/shift-close?date=${h.date}`} aside={<span className={`${badgeWarnCls} whitespace-nowrap`}>{daysText(h.days)}</span>}>
               <b className="text-ink">
                 {h.fromName || '—'} → {h.toName || '—'}
               </b>{' '}
-              · сообщение смены не прочитано
-              <div className={smallCls}>смена {dayLabel(h.date)}</div>
+              · zpráva směny nepřečtena
+              <div className={smallCls}>směna {dayLabel(h.date)}</div>
             </TodayRow>
           ))}
-          {smPartial && <div className={hintCls}>Часть данных не загрузилась — обновите страницу.</div>}
+          {smPartial && <div className={hintCls}>Část dat se nenačetla — obnovte stránku.</div>}
         </TodayCard>
 
         {/* 3. Ваучеры */}
@@ -334,35 +334,35 @@ export default function TodayPage() {
           {...defs.vouchers}
           loading={first}
           hideOk
-          okText="Все potvrzení за неделю ушли"
+          okText="Všechna potvrzení za týden odešla"
           link={{ to: '/voucher-confirmation', label: 'Potvrzení voucheru' }}
         >
           {/* s329: бумажные — напечатать и передать / отправить (блок «Tištěné vouchery» в модуле) */}
-          {paper.length > 0 && <div className={smallCls}>Бумажные — напечатать и выдать / отправить:</div>}
+          {paper.length > 0 && <div className={smallCls}>Tištěné — vytisknout a předat / odeslat:</div>}
           {paper.map((v) => (
             <TodayRow key={v.documentId} to="/voucher-confirmation#tistene-vouchery" aside={<b className="text-ink">{kc(v.sum)}</b>}>
               <b className="text-ink">{v.name.trim()}</b>
               {v.for && ` → ${v.for}`}
               <div className={smallCls}>
-                № {v.idVoucher} · {PAPER_HOW[v.delivery] || 'самовывоз'}
+                № {v.idVoucher} · {PAPER_HOW[v.delivery] || 'osobní vyzvednutí'}
                 {v.where ? ` (${v.recipientName ? `${v.recipientName}, ` : ''}${v.where})` : ''} ·{' '}
-                {v.status === 'printed' ? 'напечатан, не передан' : 'не напечатан'} · оплачен {dm(v.datePay)}
-                {v.waitDays > 1 && <b className="text-neg"> · ждёт {v.waitDays} раб. дн.</b>}
+                {v.status === 'printed' ? 'vytištěn, nepředán' : 'nevytištěn'} · zaplacen {dm(v.datePay)}
+                {v.waitDays > 1 && <b className="text-neg"> · čeká {v.waitDays} prac. dní</b>}
               </div>
             </TodayRow>
           ))}
           {/* s325: оплаченные картой на сайте получают письмо сами — сюда попадают только те, где оно не ушло */}
-          {paid.length > 0 && <div className={smallCls}>Оплачены за 7 дней, potvrzení само не ушло — отправьте его:</div>}
+          {paid.length > 0 && <div className={smallCls}>Zaplaceno za 7 dní, potvrzení samo neodešlo — pošlete ho:</div>}
           {paid.map((v) => (
             <TodayRow key={v.documentId} to="/voucher-confirmation" aside={<b className="text-ink">{kc(v.sum)}</b>}>
               <b className="text-ink">{v.name.trim()}</b>
               {v.for && ` → ${v.for}`}
               <div className={smallCls}>
-                № {v.idVoucher} · оплачен {dm(v.datePay)} · {v.mailFailed ? <b className="text-ink">картой на сайте, письмо не ушло</b> : 'не через сайт'}
+                № {v.idVoucher} · zaplacen {dm(v.datePay)} · {v.mailFailed ? <b className="text-ink">kartou na webu, e-mail neodešel</b> : 'mimo web'}
               </div>
             </TodayRow>
           ))}
-          {unpaid.length > 0 && <div className={hintCls}>Не оплачено заказов за 30 дней: {unpaid.length}</div>}
+          {unpaid.length > 0 && <div className={hintCls}>Nezaplacených objednávek za 30 dní: {unpaid.length}</div>}
         </TodayCard>
 
         {/* 4. Сроки документов (s227) и договоров (фаза 2) работающих сотрудников */}
@@ -371,8 +371,8 @@ export default function TodayPage() {
           {...defs['staff-docs']}
           loading={first}
           hideOk
-          okText={`Ни у кого из работающих срок документов и договоров не кончается в ближайшие ${sr?.ok ? sr.data.horizonDays : 30} дней`}
-          link={{ to: '/global/team/staff', label: 'Сотрудники' }}
+          okText={`Nikomu z pracujících nekončí platnost dokumentů ani smluv v nejbližších ${sr?.ok ? sr.data.horizonDays : 30} dnech`}
+          link={{ to: '/global/team/staff', label: 'Zaměstnanci' }}
         >
           {staffDocs.map((d) => (
             <TodayRow
@@ -387,7 +387,7 @@ export default function TodayPage() {
               <b className="text-ink">{d.name}</b> · {d.title || DOC_KIND_LABEL[d.kind] || d.kind}
               <div className={smallCls}>
                 {d.title && d.title.toLowerCase() !== (DOC_KIND_LABEL[d.kind] ?? '').toLowerCase() && `${DOC_KIND_LABEL[d.kind] ?? d.kind} · `}
-                действует до {fmtCsDate(d.validUntil)}
+                platí do {fmtCsDate(d.validUntil)}
               </div>
             </TodayRow>
           ))}
@@ -402,13 +402,13 @@ export default function TodayPage() {
               }
             >
               <b className="text-ink">{c.name}</b> ·{' '}
-              {c.kind === 'probation_end' ? `испытательный срок (${CONTRACT_LABEL[c.type] ?? c.type})` : `договор ${CONTRACT_LABEL[c.type] ?? c.type}`}
+              {c.kind === 'probation_end' ? `zkušební doba (${CONTRACT_LABEL[c.type] ?? c.type})` : `smlouva ${CONTRACT_LABEL[c.type] ?? c.type}`}
               <div className={smallCls}>
                 {c.kind === 'probation_end'
-                  ? `кончается ${fmtCsDate(c.date)}`
+                  ? `končí ${fmtCsDate(c.date)}`
                   : c.daysLeft < 0
-                    ? `закончился ${fmtCsDate(c.date)} — нового договора нет`
-                    : `действует до ${fmtCsDate(c.date)}`}
+                    ? `skončila ${fmtCsDate(c.date)} — nová smlouva chybí`
+                    : `platí do ${fmtCsDate(c.date)}`}
               </div>
             </TodayRow>
           ))}
@@ -422,10 +422,10 @@ export default function TodayPage() {
           hideOk
           okText={
             tkData && tkData.open > 0
-              ? `Просроченных нет · в работе ${tkData.open}`
+              ? `Nic po termínu · v práci ${tkData.open}`
               : isOwner
-                ? 'Нет поручений в работе и ждущих принятия'
-                : 'Задач в работе нет'
+                ? 'Žádná zadání v práci ani čekající na převzetí'
+                : 'Žádné úkoly v práci'
           }
           link={isOwner ? { to: '/global/team/tasks', label: 'Úkoly' } : { to: '/vykaz?tab=ukoly', label: 'Všechny úkoly' }}
         >
@@ -435,21 +435,21 @@ export default function TodayPage() {
               to={`${isOwner ? '/global/team/tasks' : '/vykaz'}?task=${encodeURIComponent(t.documentId)}`}
               aside={
                 <span className={`${t.status === 'done' ? badgeWarnCls : t.overdue || t.priority === 'urgent' ? badgeNegCls : badgeMutedCls} whitespace-nowrap`}>
-                  {t.status === 'done' ? 'ждёт принятия' : t.overdue ? 'просрочено' : t.priority === 'urgent' ? 'срочно' : 'в работе'}
+                  {t.status === 'done' ? 'čeká na převzetí' : t.overdue ? 'po termínu' : t.priority === 'urgent' ? 'urgentní' : 'v práci'}
                 </span>
               }
             >
               <b className="text-ink">{t.title}</b>
               <div className={smallCls}>
-                {t.dueDate ? `срок ${dm(t.dueDate)}` : 'без срока'}
-                {isOwner ? (t.allAdmins ? ' · всем администраторам' : t.personalName ? ` · ${t.personalName}` : '') : ''}
+                {t.dueDate ? `termín ${dm(t.dueDate)}` : 'bez termínu'}
+                {isOwner ? (t.allAdmins ? ' · všem administrátorkám' : t.personalName ? ` · ${t.personalName}` : '') : ''}
               </div>
             </TodayRow>
           ))}
           {!isOwner && toOwner && (toOwner.open > 0 || toOwner.done > 0) && (
             <div className={`${smallCls} mt-1`} data-to-owner={`${toOwner.open}|${toOwner.done}`}>
-              Задачи владельцу: ждут — {toOwner.open}
-              {toOwner.done > 0 ? ` · выполнено за неделю — ${toOwner.done}` : ''}
+              Úkoly majiteli: čekají — {toOwner.open}
+              {toOwner.done > 0 ? ` · splněno za týden — ${toOwner.done}` : ''}
             </div>
           )}
         </TodayCard>
@@ -461,7 +461,7 @@ export default function TodayPage() {
             {...defs['tasks-for-me']}
             loading={first}
             hideOk
-            okText="Задач для вас нет"
+            okText="Žádné úkoly pro vás"
             link={{ to: '/global/team/tasks', label: 'Úkoly' }}
           >
             {(forMe?.list ?? []).map((t) => (
@@ -470,14 +470,14 @@ export default function TodayPage() {
                 to={`/global/team/tasks?task=${encodeURIComponent(t.documentId)}`}
                 aside={
                   <span className={`${t.overdue || t.priority === 'urgent' ? badgeNegCls : badgeMutedCls} whitespace-nowrap`}>
-                    {t.overdue ? 'просрочено' : t.priority === 'urgent' ? 'срочно' : 'в работе'}
+                    {t.overdue ? 'po termínu' : t.priority === 'urgent' ? 'urgentní' : 'v práci'}
                   </span>
                 }
               >
                 <b className="text-ink">{t.title}</b>
                 <div className={smallCls}>
-                  {t.dueDate ? `срок ${dm(t.dueDate)}` : 'без срока'}
-                  {t.personalName ? ` · от ${t.personalName}` : ' · своя'}
+                  {t.dueDate ? `termín ${dm(t.dueDate)}` : 'bez termínu'}
+                  {t.personalName ? ` · od ${t.personalName}` : ' · vlastní'}
                 </div>
               </TodayRow>
             ))}
@@ -491,7 +491,7 @@ export default function TodayPage() {
             {...defs['admin-tasks']}
             loading={first}
             hideOk
-            okText={forAdmins && forAdmins.open > 0 ? `Просроченных нет · в работе ${forAdmins.open}` : 'Задач администраторам в работе нет'}
+            okText={forAdmins && forAdmins.open > 0 ? `Nic po termínu · v práci ${forAdmins.open}` : 'Žádné úkoly administrátorek v práci'}
             link={{ to: '/vykaz?tab=ukoly', label: 'Všechny úkoly' }}
           >
             {adminRows.map((t) => (
@@ -499,13 +499,13 @@ export default function TodayPage() {
                 key={t.documentId}
                 to={`/vykaz?task=${encodeURIComponent(t.documentId)}`}
                 aside={
-                  <span className={`${t.status === 'done' ? badgeWarnCls : badgeNegCls} whitespace-nowrap`}>{t.status === 'done' ? 'ждёт принятия' : 'просрочено'}</span>
+                  <span className={`${t.status === 'done' ? badgeWarnCls : badgeNegCls} whitespace-nowrap`}>{t.status === 'done' ? 'čeká na převzetí' : 'po termínu'}</span>
                 }
               >
                 <b className="text-ink">{t.title}</b>
                 <div className={smallCls}>
-                  {t.dueDate ? `срок ${dm(t.dueDate)}` : 'без срока'}
-                  {t.allAdmins ? ' · всем администраторам' : t.personalName ? ` · ${t.personalName}` : ''}
+                  {t.dueDate ? `termín ${dm(t.dueDate)}` : 'bez termínu'}
+                  {t.allAdmins ? ' · všem administrátorkám' : t.personalName ? ` · ${t.personalName}` : ''}
                 </div>
               </TodayRow>
             ))}
@@ -522,19 +522,19 @@ export default function TodayPage() {
         {/* 7. Кто сегодня работает — с тремя интервалами дня (s245) */}
         <TodayCard
           id="working"
-          title="Кто сегодня работает"
+          title="Kdo dnes pracuje"
           count={null}
           loading={first}
           error={dayPart && !dayPart.ok ? dayPart.error : null}
-          link={{ to: '/calendar', label: 'Календарь' }}
+          link={{ to: '/calendar', label: 'Kalendář' }}
         >
           <div className="flex items-center gap-4 flex-wrap text-[13px] font-semibold text-ink-body">
             <span data-on-duty={onDuty || ''}>
-              Администратор: <b className="text-ink">{onDuty || 'в графике не указан'}</b>
+              Administrátorka: <b className="text-ink">{onDuty || 'není v rozpisu uvedena'}</b>
             </span>
             {working && (
               <span data-salon-load={working.loadPct ?? ''}>
-                Загрузка салона: <b className="text-ink">{working.loadPct == null ? '—' : `${working.loadPct} %`}</b>
+                Vytížení salonu: <b className="text-ink">{working.loadPct == null ? '—' : `${working.loadPct} %`}</b>
               </span>
             )}
           </div>
@@ -543,8 +543,8 @@ export default function TodayPage() {
               className="text-[13px] font-semibold text-ink-body"
               data-day-extents={[working.extents.salon, working.extents.open, working.extents.actual].map(ivText).join('|')}
             >
-              Салон <b className="text-ink">{ivText(working.extents.salon)}</b> · открыто для записи{' '}
-              <b className="text-ink">{ivText(working.extents.open)}</b> · фактически <b className="text-ink">{ivText(working.extents.actual)}</b>
+              Salon <b className="text-ink">{ivText(working.extents.salon)}</b> · otevřeno pro rezervace{' '}
+              <b className="text-ink">{ivText(working.extents.open)}</b> · skutečně <b className="text-ink">{ivText(working.extents.actual)}</b>
             </div>
           )}
           {working?.masters
@@ -555,7 +555,7 @@ export default function TodayPage() {
                 key={m.id}
                 aside={
                   m.off ? (
-                    <span className={`${badgeMutedCls} whitespace-nowrap`}>не работает</span>
+                    <span className={`${badgeMutedCls} whitespace-nowrap`}>nepracuje</span>
                   ) : (
                     <span className="text-[13px] font-extrabold text-ink">
                       {m.loadPct == null ? '—' : `${m.loadPct} %`}
@@ -567,8 +567,8 @@ export default function TodayPage() {
                   <b className="text-ink">{m.name}</b>
                   {!m.off && (
                     <span className={`${smallCls} ml-2`}>
-                      визитов {m.visits}
-                      {m.internal > 0 && ` + интерных ${m.internal}`}
+                      návštěv {m.visits}
+                      {m.internal > 0 && ` + interních ${m.internal}`}
                       {m.firstMin != null && m.lastMin != null && ` · ${minToHHMM(m.firstMin)}–${minToHHMM(m.lastMin)}`}
                     </span>
                   )}
@@ -588,8 +588,8 @@ export default function TodayPage() {
           {...defs.visits}
           loading={first}
           hideOk
-          okText="Все прошедшие визиты за неделю закрыты"
-          link={{ to: '/calendar', label: 'Календарь' }}
+          okText="Všechny uplynulé návštěvy za týden jsou uzavřené"
+          link={{ to: '/calendar', label: 'Kalendář' }}
         >
           {visits.map((v) => (
             <TodayRow
@@ -597,15 +597,15 @@ export default function TodayPage() {
               to={calLink(v.date, v.documentId)}
               aside={
                 v.reason === 'checked_out_no_record' ? (
-                  <span className={`${badgeNegCls} whitespace-nowrap`}>закрыт без записи</span>
+                  <span className={`${badgeNegCls} whitespace-nowrap`}>uzavřena bez záznamu</span>
                 ) : v.arrived ? (
-                  <span className={`${badgeWarnCls} whitespace-nowrap`}>не закрыт</span>
+                  <span className={`${badgeWarnCls} whitespace-nowrap`}>není uzavřena</span>
                 ) : (
-                  <span className={`${badgeWarnCls} whitespace-nowrap`}>не отмечен приход</span>
+                  <span className={`${badgeWarnCls} whitespace-nowrap`}>příchod není označen</span>
                 )
               }
             >
-              <b className="text-ink">{v.client || 'Без имени'}</b>
+              <b className="text-ink">{v.client || 'Beze jména'}</b>
               {v.internal && ' 🤝'}
               {v.korekce && ' 🔁'}
               <div className={smallCls}>
@@ -625,10 +625,10 @@ export default function TodayPage() {
           hideOk
           okText={
             upsellClients.length
-              ? `У всех пришедших клиентов результат отмечен (клиентов дня: ${upsellClients.length})`
-              : 'Сегодня клиентов нет'
+              ? `Všechny klientky, které přišly, mají označený výsledek (klientů dne: ${upsellClients.length})`
+              : 'Dnes nejsou žádní klienti'
           }
-          link={{ to: '/upsell', label: 'Дозаписи' }}
+          link={{ to: '/upsell', label: 'Dozápisy' }}
         >
           {needResult.map((c) => (
             <TodayRow
@@ -636,7 +636,7 @@ export default function TodayPage() {
               to="/upsell"
               aside={
                 <span className={`${c.left ? badgeMutedCls : badgePosCls} whitespace-nowrap`}>
-                  {c.left ? 'ушла' : 'в салоне'}
+                  {c.left ? 'odešla' : 'v salonu'}
                 </span>
               }
             >
@@ -654,7 +654,7 @@ export default function TodayPage() {
           {...defs.korekce}
           loading={first}
           hideOk
-          okText="Нет корекций, ждущих закрытия исходного визита"
+          okText="Žádné korekce nečekají na uzavření původní návštěvy"
         >
           {korekce.map((k) => (
             <TodayRow
@@ -664,7 +664,7 @@ export default function TodayPage() {
             >
               <b className="text-ink">{k.clientName}</b>
               <div className={smallCls}>
-                закрыть визит {dayLabel(k.originalDate)} у {k.originalMaster} · korekce {dm(k.korekceDate)} у {k.master}
+                uzavřít návštěvu {dayLabel(k.originalDate)} u {k.originalMaster} · korekce {dm(k.korekceDate)} u {k.master}
               </div>
             </TodayRow>
           ))}
@@ -674,20 +674,20 @@ export default function TodayPage() {
         {eraseDue.length + noLeftAt.length > 0 && (
           <TodayCard
             id="staff-erase"
-            title="Личные данные ушедших"
+            title="Osobní údaje bývalých zaměstnanců"
             count={eraseDue.length + noLeftAt.length}
             loading={first}
-            link={{ to: '/global/team/staff', label: 'Сотрудники' }}
+            link={{ to: '/global/team/staff', label: 'Zaměstnanci' }}
           >
             {eraseDue.map((r) => (
               <TodayRow
                 key={r.personal}
                 to={staffLink(r.personal)}
-                aside={<span className={`${badgeNegCls} whitespace-nowrap`}>можно стереть</span>}
+                aside={<span className={`${badgeNegCls} whitespace-nowrap`}>lze vymazat</span>}
               >
                 <b className="text-ink">{r.name}</b>
                 <div className={smallCls}>
-                  ушёл(ла) {fmtCsDate(r.leftAt)} · прошло 3 года — сотрите личные данные и сканы в карточке
+                  odešel/odešla {fmtCsDate(r.leftAt)} · uplynuly 3 roky — vymažte osobní údaje a skeny v kartě
                 </div>
               </TodayRow>
             ))}
@@ -695,10 +695,10 @@ export default function TodayPage() {
               <TodayRow
                 key={r.personal}
                 to={staffLink(r.personal)}
-                aside={<span className={`${badgeMutedCls} whitespace-nowrap`}>нет даты ухода</span>}
+                aside={<span className={`${badgeMutedCls} whitespace-nowrap`}>chybí datum odchodu</span>}
               >
                 <b className="text-ink">{r.name}</b>
-                <div className={smallCls}>укажите дату ухода — иначе срок стирания не посчитается</div>
+                <div className={smallCls}>doplňte datum odchodu — jinak se lhůta pro výmaz nespočítá</div>
               </TodayRow>
             ))}
           </TodayCard>
@@ -713,8 +713,8 @@ export default function TodayPage() {
             hideOk
             okText={
               rep?.todayState.some((t) => t.state === 'open')
-                ? 'Все отчёты прочитаны, пропусков нет · за сегодня ещё не сдан (вовремя — до 10:00 завтра)'
-                : 'Все отчёты прочитаны, пропусков нет'
+                ? 'Všechny výkazy jsou přečtené, nic nechybí · dnešní ještě není odevzdán (včas — do zítřka 10:00)'
+                : 'Všechny výkazy jsou přečtené, nic nechybí'
             }
             link={{ to: '/global/team/reports', label: 'Výkazy' }}
           >
@@ -724,14 +724,14 @@ export default function TodayPage() {
                 to={repLink(r.personal, r.date)}
                 aside={
                   <span className={`${r.editedAfterReview ? badgeWarnCls : badgeMutedCls} whitespace-nowrap`}>
-                    {r.editedAfterReview ? 'исправлен' : 'не прочитан'}
+                    {r.editedAfterReview ? 'opraven' : 'nepřečten'}
                   </span>
                 }
               >
                 <b className="text-ink">{dayLabel(r.date)}</b> · {r.name}
                 <div className={smallCls}>
-                  {r.hours == null ? '—' : `${String(r.hours).replace('.', ',')} ч`} · пунктов {r.items}
-                  {r.late === 'late' && ' · сдан поздно'}
+                  {r.hours == null ? '—' : `${String(r.hours).replace('.', ',')} h`} · položek {r.items}
+                  {r.late === 'late' && ' · odevzdán pozdě'}
                 </div>
               </TodayRow>
             ))}
@@ -739,7 +739,7 @@ export default function TodayPage() {
               <TodayRow
                 key={`${m.personal}|${m.date}`}
                 to={repLink(m.personal, m.date)}
-                aside={<span className={`${badgeNegCls} whitespace-nowrap`}>нет отчёта</span>}
+                aside={<span className={`${badgeNegCls} whitespace-nowrap`}>výkaz chybí</span>}
               >
                 <b className="text-ink">{dayLabel(m.date)}</b> · {m.name}
               </TodayRow>
@@ -749,7 +749,7 @@ export default function TodayPage() {
         {isOwner && repQuestions.length > 0 && (
           <TodayCard
             id="work-report-questions"
-            title="Вопросы от управляющей"
+            title="Dotazy od manažerky"
             count={repQuestions.length}
             loading={first}
             link={{ to: '/global/team/reports', label: 'Výkazy' }}
@@ -757,7 +757,7 @@ export default function TodayPage() {
             {repQuestions.map((q) => (
               <TodayRow key={q.documentId} to={repLink(q.personal, q.date)} aside={<span className={smallCls}>{dm(q.date)}</span>}>
                 <span className="whitespace-pre-wrap">{q.text}</span>
-                <div className={smallCls}>{q.name} · ответить в отчёте</div>
+                <div className={smallCls}>{q.name} · odpovědět ve výkazu</div>
               </TodayRow>
             ))}
           </TodayCard>
@@ -770,17 +770,17 @@ export default function TodayPage() {
           {...defs['cost-requests']}
           loading={first}
           hideOk
-          okText="Нет запросов по затратам"
-          link={{ to: '/global/expenses', label: 'Затраты' }}
+          okText="Žádné žádosti k nákladům"
+          link={{ to: '/global/expenses', label: 'Náklady' }}
         >
           {isOwner && (costPending ?? 0) - stockReceipts > 0 && (
             <div className="text-[13px] font-semibold text-ink-body">
-              Управляющая просит изменить или удалить затрату (или чек): <b className="text-ink">{(costPending ?? 0) - stockReceipts}</b>
+              Manažerka žádá o změnu nebo smazání nákladu (či účtenky): <b className="text-ink">{(costPending ?? 0) - stockReceipts}</b>
             </div>
           )}
           {stockReceipts > 0 && (
             <div className="text-[13px] font-semibold text-ink-body" data-stock-receipts={stockReceipts}>
-              {isOwner ? 'Затраты со склада (приход администратора)' : 'Затраты со склада ждут вашего одобрения'}: <b className="text-ink">{stockReceipts}</b>
+              {isOwner ? 'Náklady ze skladu (příjem administrátorky)' : 'Náklady ze skladu čekají na vaše schválení'}: <b className="text-ink">{stockReceipts}</b>
             </div>
           )}
         </TodayCard>
@@ -791,7 +791,7 @@ export default function TodayPage() {
         {/* s245: скрытые карточки «всё в порядке» — одной строкой (§0.2) */}
         {okTitles.length > 0 && (
           <div className={`${hintCls} mt-1`} data-ok-list={okTitles.join('|')}>
-            ✓ В порядке: {okTitles.join(' · ')}
+            ✓ V pořádku: {okTitles.join(' · ')}
           </div>
         )}
       </div>

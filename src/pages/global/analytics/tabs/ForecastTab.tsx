@@ -68,7 +68,7 @@ export default function ForecastTab() {
     try {
       setData(await getForecast(force))
     } catch {
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -89,7 +89,7 @@ export default function ForecastTab() {
   const runRateVsPrev = growthPct(data.forecastRunRate, data.prevMonthTotal)
   const bookedVsPrev = growthPct(data.forecastBooked, data.prevMonthTotal)
   const monthProgress = Math.round((data.daysPassed / data.daysTotal) * 100)
-  const vsPrevTitle = `против итога прошлого месяца: ${kc(data.prevMonthTotal)}`
+  const vsPrevTitle = `proti výsledku minulého měsíce: ${kc(data.prevMonthTotal)}`
 
   // ---- Динамика за период (история = все полные месяцы, срез выбирается кнопками) ----
   const history = data.history
@@ -112,7 +112,7 @@ export default function ForecastTab() {
       {/* Верхняя строка: дисклеймер + обновить */}
       <div className='flex items-center justify-between gap-3 mb-3 flex-wrap'>
         <span className={mutedCls}>
-          Суммы = цены броней (без скидок/допродаж) — оценка темпа, не касса.
+          Částky = ceny rezervací (bez slev a doprodejů) — odhad tempa, ne pokladna.
         </span>
         <RefreshButton onClick={() => load(true)} loading={loading} />
       </div>
@@ -121,9 +121,9 @@ export default function ForecastTab() {
       <div className={cardPadCls}>
         <div className='flex items-center justify-between gap-3 mb-2'>
           <span className={bodyBoldCls}>
-            День {data.daysPassed} из {data.daysTotal}
+            Den {data.daysPassed} z {data.daysTotal}
           </span>
-          <span className={mutedCls}>{monthProgress} % месяца прошло</span>
+          <span className={mutedCls}>{monthProgress} % měsíce uplynulo</span>
         </div>
         <div className='h-2 rounded-full bg-line-soft overflow-hidden mb-5'>
           <div
@@ -134,24 +134,24 @@ export default function ForecastTab() {
 
         <div className='grid grid-cols-1 md:grid-cols-[1fr_20px_1fr_20px_1.2fr] gap-3 items-center'>
           <div>
-            <div className={tileLabelCls}>Уже заработано (факт)</div>
+            <div className={tileLabelCls}>Už vyděláno (skutečnost)</div>
             <div className='text-[22px] font-extrabold text-ink'>
               {kc(data.actualToDate)}
             </div>
-            <div className={tileSubCls}>{data.visitsToDate} визитов с 1-го числа</div>
+            <div className={tileSubCls}>{data.visitsToDate} návštěv od 1. dne měsíce</div>
           </div>
           <span className='text-[18px] font-bold text-ink-disabled text-center'>＋</span>
           <div>
-            <div className={tileLabelCls}>Забронировано до конца</div>
+            <div className={tileLabelCls}>Rezervováno do konce měsíce</div>
             <div className='text-[22px] font-extrabold text-ink'>
               {kc(data.futureBooked)}
             </div>
-            <div className={tileSubCls}>{data.futureVisits} активных броней</div>
+            <div className={tileSubCls}>{data.futureVisits} aktivních rezervací</div>
           </div>
           <span className='text-[18px] font-bold text-ink-disabled text-center'>＝</span>
           <div className={tileAccentCls}>
             <div className={tileLabelAccentCls}>
-              Прогноз минимум
+              Minimální prognóza
             </div>
             <div className='flex items-center gap-2 flex-wrap'>
               <span className='text-[22px] font-extrabold text-brand-dark whitespace-nowrap'>
@@ -160,7 +160,7 @@ export default function ForecastTab() {
               {bookedVsPrev !== null && <PctBadge pct={bookedVsPrev} title={vsPrevTitle} />}
             </div>
             <div className='text-[11.5px] font-semibold text-brand-soft mt-[3px]'>
-              если новых записей не будет · % к итогу прошлого месяца
+              pokud nepřibudou nové rezervace · % k výsledku minulého měsíce
             </div>
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function ForecastTab() {
       {/* Вторичные показатели */}
       <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5'>
         <div className={`${cardCls} px-5 py-4`}>
-          <div className={tileLabelCls}>Прогноз по темпу записей</div>
+          <div className={tileLabelCls}>Prognóza podle tempa rezervací</div>
           <div className='flex items-center gap-2 flex-wrap'>
             <span className='text-[20px] font-extrabold text-ink whitespace-nowrap'>
               {kc(data.forecastRunRate)}
@@ -177,11 +177,11 @@ export default function ForecastTab() {
             {runRateVsPrev !== null && <PctBadge pct={runRateVsPrev} title={vsPrevTitle} />}
           </div>
           <div className={tileSubCls}>
-            если визиты идут тем же темпом: факт ÷ {data.daysPassed} дн × {data.daysTotal} дн
+            pokud návštěvy půjdou stejným tempem: skutečnost ÷ {data.daysPassed} dní × {data.daysTotal} dní
           </div>
         </div>
         <div className={`${cardCls} px-5 py-4`}>
-          <div className={tileLabelCls}>Прошлый месяц на эту же дату</div>
+          <div className={tileLabelCls}>Minulý měsíc ke stejnému dni</div>
           <div className='flex items-center gap-2 flex-wrap'>
             <span className='text-[20px] font-extrabold text-ink whitespace-nowrap'>
               {kc(data.prevMonthToSameDay)}
@@ -189,65 +189,65 @@ export default function ForecastTab() {
             {tempo !== null && (
               <PctBadge
                 pct={tempo}
-                title={`наш факт ${kc(data.actualToDate)} против ${kc(data.prevMonthToSameDay)} к ${data.daysPassed}-му дню прошлого месяца`}
+                title={`naše skutečnost ${kc(data.actualToDate)} proti ${kc(data.prevMonthToSameDay)} k ${data.daysPassed}. dni minulého měsíce`}
               />
             )}
           </div>
           <div className={tileSubCls}>
-            к {data.daysPassed}-му дню · зелёный % = идём быстрее прошлого месяца
+            k {data.daysPassed}. dni · zelené % = jsme rychlejší než minulý měsíc
           </div>
         </div>
         <div className={`${cardCls} px-5 py-4`}>
-          <div className={tileLabelCls}>Прошлый месяц (итог)</div>
+          <div className={tileLabelCls}>Minulý měsíc (celkem)</div>
           <div className='text-[20px] font-extrabold text-ink'>
             {kc(data.prevMonthTotal)}
           </div>
-          <div className={tileSubCls}>вся выручка по броням за месяц</div>
+          <div className={tileSubCls}>všechny tržby podle rezervací za měsíc</div>
         </div>
         <div className={`${cardCls} px-5 py-4`}>
-          <div className={tileLabelCls}>Затраты месяца</div>
+          <div className={tileLabelCls}>Náklady měsíce</div>
           <div className='text-[20px] font-extrabold text-ink'>
             {kc(data.expensesMonth)}
           </div>
-          <div className={tileSubCls}>из коллекции «Затраты» (текущий месяц)</div>
+          <div className={tileSubCls}>z kolekce „Náklady“ (aktuální měsíc)</div>
         </div>
       </div>
 
       {/* Динамика за период */}
       <div className={cardPadCls}>
         <div className='flex items-center justify-between gap-3 flex-wrap mb-1'>
-          <h2 className={cardTitleCls}>Динамика за период</h2>
+          <h2 className={cardTitleCls}>Vývoj za období</h2>
           <div className='flex gap-1 flex-wrap'>
             {PERIOD_PRESETS.map((n) => (
               <button
                 key={n}
                 onClick={() => setPeriodN(n)}
                 disabled={history.length < n}
-                title={history.length < n ? `данных только за ${history.length} мес` : undefined}
+                title={history.length < n ? `data jsou jen za ${history.length} měs.` : undefined}
                 className={`${pillCls(periodN === n)} disabled:opacity-40 disabled:cursor-not-allowed`}
               >
-                {n} мес
+                {n} měs.
               </button>
             ))}
             <button onClick={() => setPeriodN('all')} className={pillCls(periodN === 'all')}>
-              Всё время ({history.length} мес)
+              Za celou dobu ({history.length} měs.)
             </button>
           </div>
         </div>
         <div className='text-[12px] font-semibold text-ink-faint mb-4'>
-          {periodLabel} · только полные месяцы (текущий не входит)
+          {periodLabel} · jen celé měsíce (aktuální se nepočítá)
         </div>
 
         {period.length === 0 ? (
           <div className='py-12 text-center text-[13px] font-semibold text-ink-faint'>
-            Нет данных за период
+            Za období nejsou žádná data
           </div>
         ) : (
           <>
             {/* Сводка прироста за период */}
             <div className='grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-[18px]'>
               <div className={tileCls}>
-                <div className={tileLabelCls}>Выручка за период</div>
+                <div className={tileLabelCls}>Tržby za období</div>
                 <div className='flex items-center gap-[7px] flex-wrap'>
                   <span className='text-[19px] font-extrabold text-ink whitespace-nowrap'>
                     {kc(periodRevenue)}
@@ -256,34 +256,34 @@ export default function ForecastTab() {
                     <GrowthBadge
                       cur={periodRevenue}
                       base={prevRevenue}
-                      title={`против предыдущих ${periodN} мес: ${kc(prevRevenue)}`}
+                      title={`proti předchozím ${periodN} měs.: ${kc(prevRevenue)}`}
                     />
                   )}
                 </div>
                 <div className={tileSubCls}>
                   {hasPrevPeriod
-                    ? `пред. ${periodN} мес: ${kc(prevRevenue)}`
-                    : 'сравнить не с чем — не хватает истории'}
+                    ? `předch. ${periodN} měs.: ${kc(prevRevenue)}`
+                    : 'není s čím porovnat — chybí historie'}
                 </div>
               </div>
               <div className={tileCls}>
-                <div className={tileLabelCls}>Визитов за период</div>
+                <div className={tileLabelCls}>Návštěv za období</div>
                 <div className='flex items-center gap-[7px] flex-wrap'>
                   <span className='text-[19px] font-extrabold text-ink'>{periodVisits}</span>
                   {hasPrevPeriod && (
                     <GrowthBadge
                       cur={periodVisits}
                       base={prevVisits}
-                      title={`против предыдущих ${periodN} мес: ${prevVisits} визитов`}
+                      title={`proti předchozím ${periodN} měs.: ${prevVisits} návštěv`}
                     />
                   )}
                 </div>
                 <div className={tileSubCls}>
-                  в среднем {Math.round(periodVisits / period.length)} в месяц
+                  průměrně {Math.round(periodVisits / period.length)} měsíčně
                 </div>
               </div>
               <div className={tileCls}>
-                <div className={tileLabelCls}>Прирост за период</div>
+                <div className={tileLabelCls}>Růst za období</div>
                 <div
                   className={`text-[19px] font-extrabold ${
                     periodGrowth === null
@@ -301,16 +301,16 @@ export default function ForecastTab() {
                 </div>
                 <div className={tileSubCls}>
                   {periodGrowth !== null && periodGrowth >= 200
-                    ? `месячная выручка: ${first?.label} → ${last?.label} (во столько раз больше)`
-                    : `${first?.label} → ${last?.label} (по месячной выручке)`}
+                    ? `měsíční tržby: ${first?.label} → ${last?.label} (kolikrát více)`
+                    : `${first?.label} → ${last?.label} (podle měsíčních tržeb)`}
                 </div>
               </div>
               <div className={tileCls}>
-                <div className={tileLabelCls}>Средний месяц</div>
+                <div className={tileLabelCls}>Průměrný měsíc</div>
                 <div className='text-[19px] font-extrabold text-ink'>
                   {kc(avgMonthRevenue)}
                 </div>
-                <div className={tileSubCls}>выручка ÷ {period.length} мес</div>
+                <div className={tileSubCls}>tržby ÷ {period.length} měs.</div>
               </div>
             </div>
 
@@ -318,18 +318,18 @@ export default function ForecastTab() {
               <RevenueBarChart data={period} />
             </div>
             <p className={`m-0 mb-6 ${hintCls}`}>
-              Линия — выручка по броням; визиты видны при наведении и в таблице ниже.
+              Čára — tržby podle rezervací; návštěvy se zobrazí po najetí myší a v tabulce níže.
             </p>
 
             <TableWrapper>
               <table className='w-full text-left min-w-[560px]'>
                 <thead>
                   <tr>
-                    <Cell title='Месяц' asHeader />
-                    <Cell title='Визитов' asHeader />
-                    <Cell title='Выручка по броням' asHeader />
-                    <Cell title='К пред. месяцу' asHeader />
-                    <Cell title='К началу периода' asHeader />
+                    <Cell title="Měsíc" asHeader />
+                    <Cell title="Návštěv" asHeader />
+                    <Cell title="Tržby podle rezervací" asHeader />
+                    <Cell title="K předch. měsíci" asHeader />
+                    <Cell title="K začátku období" asHeader />
                   </tr>
                 </thead>
                 <tbody>
@@ -362,7 +362,7 @@ export default function ForecastTab() {
                             <GrowthBadge
                               cur={h.revenue}
                               base={first.revenue}
-                              title={`против ${first.label}: ${kc(first.revenue)}`}
+                              title={`proti ${first.label}: ${kc(first.revenue)}`}
                             />
                           ) : (
                             <span className='text-ink-disabled'>—</span>
@@ -372,7 +372,7 @@ export default function ForecastTab() {
                     )
                   })}
                   <tr className='bg-surface-tile'>
-                    <Cell title='Итого' className='font-bold text-ink' />
+                    <Cell title="Celkem" className='font-bold text-ink' />
                     <Cell title={String(periodVisits)} className='font-bold' />
                     <td className='p-4 border-b border-line-soft'>
                       <span className='text-[14px] font-extrabold text-brand-dark whitespace-nowrap'>
@@ -386,10 +386,9 @@ export default function ForecastTab() {
               </table>
             </TableWrapper>
             <p className={`m-0 mt-3 ${hintCls}`}>
-              «К пред. месяцу» — изменение против предыдущего месяца. «К началу периода» — против
-              первого месяца периода ({first?.label}); ×N = во столько раз месяц больше.
+              „K předch. měsíci“ — změna proti předchozímu měsíci. „K začátku období“ — proti prvnímu měsíci období ({first?.label}); ×N = kolikrát je měsíc větší.
               {periodN === 'all' &&
-                ' База «Всё время» — месяц открытия салона с маленькой выручкой, поэтому множители такие большие.'}
+                ' Základ „Za celou dobu“ je měsíc otevření salonu s malými tržbami, proto jsou násobky tak velké.'}
             </p>
           </>
         )}

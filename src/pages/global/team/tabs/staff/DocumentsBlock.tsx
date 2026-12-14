@@ -9,7 +9,7 @@ import {
   inputCls,
   labelCls,
 } from '../../../../../ui/kit'
-import { fmtCsDate, todayYmd } from '../../../../../utils/date'
+import { fmtCsDate, todayYmd, daysText } from '../../../../../utils/date'
 import {
   ACCEPT_DOC,
   DOC_KINDS,
@@ -31,9 +31,9 @@ import { ErrorLine } from './ui'
 export function ValidityBadge({ validUntil, today }: { validUntil: string | null; today: string }) {
   const v = validity(validUntil, today)
   if (v.state === 'none') return null
-  if (v.state === 'expired') return <span className={badgeNegCls}>просрочен {fmtCsDate(validUntil)}</span>
-  if (v.state === 'soon') return <span className={badgeWarnCls}>до {fmtCsDate(validUntil)} (через {v.days} дн.)</span>
-  return <span className={badgeMutedCls}>до {fmtCsDate(validUntil)}</span>
+  if (v.state === 'expired') return <span className={badgeNegCls}>po platnosti {fmtCsDate(validUntil)}</span>
+  if (v.state === 'soon') return <span className={badgeWarnCls}>do {fmtCsDate(validUntil)} (za {daysText(v.days ?? 0)})</span>
+  return <span className={badgeMutedCls}>do {fmtCsDate(validUntil)}</span>
 }
 
 // Документы сотрудника: закрытый каталог на сервере (не CDN). Открываются только
@@ -77,7 +77,7 @@ export function DocumentsBlock({
   }
 
   const remove = async (d: StaffDocument) => {
-    if (!window.confirm(`Удалить документ «${d.title}»? Файл будет удалён с сервера без возможности восстановления.`)) return
+    if (!window.confirm(`Smazat dokument „${d.title}“? Soubor bude ze serveru smazán bez možnosti obnovení.`)) return
     setBusy(d.documentId)
     setError(null)
     try {
@@ -95,10 +95,10 @@ export function DocumentsBlock({
   return (
     <div className="mt-6" data-testid="staff-documents">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-        <span className={labelCls}>Документы</span>
+        <span className={labelCls}>Dokumenty</span>
         {!adding && !erased && (
           <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={() => setAdding(true)}>
-            + Добавить документ
+            + Přidat dokument
           </button>
         )}
       </div>
@@ -113,7 +113,7 @@ export function DocumentsBlock({
         />
       )}
       {docs.length === 0 ? (
-        <div className="text-[13px] font-semibold text-ink-faint">Документов нет.</div>
+        <div className="text-[13px] font-semibold text-ink-faint">Žádné dokumenty.</div>
       ) : (
         <ul className="m-0 p-0 list-none">
           {docs.map((d, i) =>
@@ -145,13 +145,13 @@ export function DocumentsBlock({
                 </span>
                 <span className="ml-auto flex gap-1.5">
                   <button type="button" className={`${btnNeutralCls} !px-2.5 !py-1`} onClick={() => openDoc(d)} disabled={busy === d.documentId}>
-                    {busy === d.documentId ? '…' : 'Открыть'}
+                    {busy === d.documentId ? '…' : 'Otevřít'}
                   </button>
                   <button type="button" className={`${btnNeutralCls} !px-2.5 !py-1`} onClick={() => setEditing(d.documentId)}>
-                    Изменить
+                    Změnit
                   </button>
                   <button type="button" className={`${btnDangerCls} !px-2.5 !py-1`} onClick={() => remove(d)} disabled={busy === d.documentId}>
-                    Удалить
+                    Smazat
                   </button>
                 </span>
               </li>
@@ -199,7 +199,7 @@ function UploadForm({ card, onDone, onCancel }: { card: StaffCard; onDone: (d: S
     <div className="mb-3 rounded-lg border border-line px-4 py-3" data-testid="staff-upload">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="block sm:col-span-2">
-          <span className={labelCls}>Файл (JPG, PNG, WEBP, PDF · до 10 МБ)</span>
+          <span className={labelCls}>Soubor (JPG, PNG, WEBP, PDF · do 10 MB)</span>
           <input
             name="file"
             type="file"
@@ -209,7 +209,7 @@ function UploadForm({ card, onDone, onCancel }: { card: StaffCard; onDone: (d: S
           />
         </label>
         <label className="block">
-          <span className={labelCls}>Тип</span>
+          <span className={labelCls}>Typ</span>
           <select name="kind" className={`${inputCls} w-full`} value={kind} onChange={(e) => setKind(e.target.value as DocKind)}>
             {DOC_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -219,22 +219,22 @@ function UploadForm({ card, onDone, onCancel }: { card: StaffCard; onDone: (d: S
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>Действует до (необяз.)</span>
+          <span className={labelCls}>Platí do (nepov.)</span>
           <input name="validUntil" type="date" className={`${inputCls} w-full`} value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
         </label>
         <label className="block sm:col-span-2">
-          <span className={labelCls}>Название (необяз. — по имени файла)</span>
+          <span className={labelCls}>Název (nepov. — podle názvu souboru)</span>
           <input name="title" className={`${inputCls} w-full`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
         </label>
       </div>
-      {tooBig && <div className="mt-2 text-[12px] font-semibold text-neg">Файл больше 10 МБ.</div>}
+      {tooBig && <div className="mt-2 text-[12px] font-semibold text-neg">Soubor je větší než 10 MB.</div>}
       <ErrorLine text={error} />
       <div className="mt-3 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!canSave}>
-          {saving ? 'Загружаю…' : 'Загрузить'}
+          {saving ? 'Načítám…' : 'Načíst'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={onCancel} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>
@@ -281,7 +281,7 @@ function MetaForm({
     <div className="py-3">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="block">
-          <span className={labelCls}>Тип</span>
+          <span className={labelCls}>Typ</span>
           <select className={`${inputCls} w-full`} value={kind} onChange={(e) => setKind(e.target.value as DocKind)}>
             {DOC_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -291,21 +291,21 @@ function MetaForm({
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>Название</span>
+          <span className={labelCls}>Název</span>
           <input className={`${inputCls} w-full`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
         </label>
         <label className="block">
-          <span className={labelCls}>Действует до</span>
+          <span className={labelCls}>Platí do</span>
           <input type="date" className={`${inputCls} w-full`} value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
         </label>
       </div>
       <ErrorLine text={error} />
       <div className="mt-3 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Сохранить'}
+          {saving ? 'Ukládám…' : 'Uložit'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={onCancel} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>

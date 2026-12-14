@@ -22,7 +22,7 @@ const Light = ({ c }: { c: AdCampaign }) => (
 const VoucherNote = ({ c }: { c: AdCampaign }) =>
   c.vouchers > 0 ? (
     <div className="text-[12px] text-ink-muted">
-      + ваучеры: {c.vouchers} на {kc(c.vouchersSum)}
+      + vouchery: {c.vouchers} za {kc(c.vouchersSum)}
     </div>
   ) : null
 
@@ -37,8 +37,8 @@ export function CampaignsCard({ data }: { data: AdEconomics }) {
   const { settings: s } = data
   return (
     <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="campaigns">
-      <h2 className={`${cardTitleCls} mb-3`}>По кампаниям</h2>
-      {data.campaigns.length === 0 && <div className={hintCls}>За период нет ни расхода, ни броней из рекламы.</div>}
+      <h2 className={`${cardTitleCls} mb-3`}>Podle kampaní</h2>
+      {data.campaigns.length === 0 && <div className={hintCls}>Za období nejsou žádné výdaje ani rezervace z reklamy.</div>}
 
       <div className="md:hidden flex flex-col gap-3">
         {data.campaigns.map((c) => (
@@ -51,14 +51,14 @@ export function CampaignsCard({ data }: { data: AdEconomics }) {
               <Light c={c} />
             </div>
             <div className="grid grid-cols-2 gap-x-5 gap-y-1">
-              <Line label="Расход" value={kc(c.spend)} />
-              <Line label="Выручка" value={kc(c.revenue)} />
+              <Line label="Výdaje" value={kc(c.spend)} />
+              <Line label="Tržby" value={kc(c.revenue)} />
               <Line label="PNO" value={pnoOf(c)} />
-              <Line label="Итог" value={signedKc(c.result)} cls={resultCls(c.result)} />
-              <Line label="Броней" value={num(c.bookings)} />
-              <Line label="Новых" value={num(c.newClients)} />
-              <Line label="За новую" value={cacOf(c)} />
-              <Line label="Отмен" value={num(c.cancelled)} />
+              <Line label="Výsledek" value={signedKc(c.result)} cls={resultCls(c.result)} />
+              <Line label="Rezervací" value={num(c.bookings)} />
+              <Line label="Nových" value={num(c.newClients)} />
+              <Line label="Za novou" value={cacOf(c)} />
+              <Line label="Zrušených" value={num(c.cancelled)} />
             </div>
             <VoucherNote c={c} />
           </div>
@@ -69,20 +69,20 @@ export function CampaignsCard({ data }: { data: AdEconomics }) {
         <table className="w-full min-w-[860px]" data-table="ad-campaigns">
           <thead>
             <tr>
-              <th className={`${thL} min-w-[150px]`}>Кампания</th>
-              <th className={thR}>Расход</th>
-              <th className={thR}>Броней</th>
-              <th className={thR}>Новых</th>
-              <th className={thR}>За новую</th>
-              <th className={thR} title="Брони с меткой рекламы: состоявшиеся и в календаре">
-                Прямая
+              <th className={`${thL} min-w-[150px]`}>Kampaň</th>
+              <th className={thR}>Výdaje</th>
+              <th className={thR}>Rezervací</th>
+              <th className={thR}>Nových</th>
+              <th className={thR}>Za novou</th>
+              <th className={thR} title="Rezervace se značkou reklamy: uskutečněné i v kalendáři">
+                Přímé
               </th>
-              <th className={thR} title="Вместе с последующими визитами новых клиенток">
-                С повторн.
+              <th className={thR} title="Včetně dalších návštěv nových klientek">
+                S opakov.
               </th>
               <th className={thR}>PNO</th>
-              <th className={thR}>Итог</th>
-              <th className={thL}>Совет</th>
+              <th className={thR}>Výsledek</th>
+              <th className={thL}>Doporučení</th>
             </tr>
           </thead>
           <tbody>
@@ -94,13 +94,13 @@ export function CampaignsCard({ data }: { data: AdEconomics }) {
                   <VoucherNote c={c} />
                 </td>
                 <td className={numCls}>{kc(c.spend)}</td>
-                <td className={numCls} title={`Состоялось ${c.done}, в календаре ${c.active}, отменено ${c.cancelled}, не пришли ${c.noshow}`}>
+                <td className={numCls} title={`Uskutečněno ${c.done}, v kalendáři ${c.active}, zrušeno ${c.cancelled}, nepřišlo ${c.noshow}`}>
                   {c.bookings}
-                  {c.cancelled > 0 && <div className="text-[12px] text-ink-muted">отмен {c.cancelled}</div>}
+                  {c.cancelled > 0 && <div className="text-[12px] text-ink-muted">zrušených {c.cancelled}</div>}
                 </td>
                 <td className={numCls}>
                   {c.newClients}
-                  {c.returned > 0 && <div className="text-[12px] text-ink-muted">вернулось {c.returned}</div>}
+                  {c.returned > 0 && <div className="text-[12px] text-ink-muted">vrátilo se {c.returned}</div>}
                 </td>
                 <td className={numCls}>{cacOf(c)}</td>
                 <td className={numCls}>{kc(c.revenueDone + c.revenueActive)}</td>
@@ -116,8 +116,7 @@ export function CampaignsCard({ data }: { data: AdEconomics }) {
         </table>
       </div>
       <div className={`${hintCls} mt-3`}>
-        PNO — сколько крон рекламы приходится на 100 Kč выручки: прямой и с повторными визитами. До {s.growPno} % — наращивать, до {s.holdPno} % —
-        держать, выше {s.cutPno} % — резать. Пока потрачено меньше {kc(s.minSpend)}, совета нет.
+        PNO — kolik korun reklamy připadá na 100 Kč tržeb: přímých a včetně opakovaných návštěv. Do {s.growPno} % — navyšovat, do {s.holdPno} % — držet, nad {s.cutPno} % — omezit. Dokud je utraceno méně než {kc(s.minSpend)}, doporučení se nezobrazí.
       </div>
     </section>
   )

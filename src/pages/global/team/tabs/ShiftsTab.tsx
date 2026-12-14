@@ -14,7 +14,6 @@ import {
   saveShiftWeek,
   DAY_KEYS,
   type ShiftWeek,
-  type ShiftsLang,
   type WeekDays,
 } from '../fetch/shifts'
 import { WeekCard } from './shifts/WeekCard'
@@ -36,11 +35,11 @@ const emptyWeek = (w: ShiftWeek): ShiftWeek => ({
 // «Смены администраторов» (s217, Фаза E плана «Управляющая»): график недели
 // «кто дежурит» вместо Strapi CM. Тот же график показывают плашка календаря,
 // «Сегодня» и отчёт дозаписей.
-// s278: тот же экран по-чешски для администраторок (`lang='cs'`, `administrator`) —
+// s278: тот же экран для администраторок (`administrator`) —
 // вкладка «Rozpis směn» в «Směna»: прошлые недели только для чтения (сервер:
 // `week_locked`), удаления недели нет.
-export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang?: ShiftsLang; administrator?: boolean }) {
-  const t = SHIFTS_TEXT[lang]
+export default function ShiftsTab({ administrator = false }: { administrator?: boolean }) {
+  const t = SHIFTS_TEXT
   const today = todayYmd()
   const [start, setStart] = useState(() => defaultWindowStart(today))
   const [reload, setReload] = useState(0)
@@ -58,7 +57,7 @@ export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang
     let alive = true
     setLoading(true)
     setLoadError(null)
-    fetchShiftWindow(start, WINDOW_WEEKS, lang)
+    fetchShiftWindow(start, WINDOW_WEEKS)
       .then((res) => {
         if (!alive) return
         setWeeks(res.weeks)
@@ -77,7 +76,7 @@ export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang
     return () => {
       alive = false
     }
-  }, [start, reload, lang, t.loadError])
+  }, [start, reload, t.loadError])
 
   const dirtyCount = weeks.filter((w) => drafts[w.monday] && isDirty(w.days, drafts[w.monday])).length
   const leave = (next: () => void) => {
@@ -101,7 +100,7 @@ export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang
     setBusy(w.monday)
     setNote(w.monday, null)
     try {
-      const res = await saveShiftWeek(w.monday, days, w.updatedAt, lang)
+      const res = await saveShiftWeek(w.monday, days, w.updatedAt)
       replaceWeek(res.week)
       setDrafts((p) => ({ ...p, [w.monday]: { ...(res.week.days ?? days) } }))
       setNames((p) => mergeNames(p, res.week.days))
@@ -118,7 +117,7 @@ export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang
     setBusy(w.monday)
     setNote(w.monday, null)
     try {
-      await deleteShiftWeek(w.monday, w.updatedAt, lang)
+      await deleteShiftWeek(w.monday, w.updatedAt)
       replaceWeek(emptyWeek(w))
       setDrafts((p) => ({ ...p, [w.monday]: { ...EMPTY_DAYS } }))
       setNote(w.monday, t.noteDeleted)
@@ -163,7 +162,7 @@ export default function ShiftsTab({ lang = 'ru', administrator = false }: { lang
         </div>
         <div className="flex items-center gap-3">
           {dirtyCount > 0 && <span className="text-[12.5px] font-semibold text-warn">{t.dirtyWeeks(dirtyCount)}</span>}
-          <RefreshButton onClick={() => leave(() => setReload((n) => n + 1))} lang={lang} />
+          <RefreshButton onClick={() => leave(() => setReload((n) => n + 1))} />
         </div>
       </div>
 

@@ -372,7 +372,7 @@ export const PaperQueueCard = () => {
         <h2 className={cardTitleCls}>
           Tištěné vouchery – k vyřízení{openItems.length ? ` (${openItems.length})` : ''}
         </h2>
-        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} lang="cs" />
+        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} />
       </div>
       <p className={`m-0 mb-2 ${hintCls}`}>
         Zaplacené tištěné vouchery z webu i ze salonu. Vytisknout na růžový papír → označit → připravit k

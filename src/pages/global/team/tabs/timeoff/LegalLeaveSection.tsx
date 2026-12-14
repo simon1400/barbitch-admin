@@ -16,8 +16,8 @@ import {
 import type { TimeOffRecord } from '../../fetch/timeOff'
 
 const h = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')
-const daysWord = (n: number) => (n === 1 ? 'день' : n >= 2 && n <= 4 ? 'дня' : 'дней')
-const monthsWord = (n: number) => (n === 1 ? 'месяц' : n >= 2 && n <= 4 ? 'месяца' : 'месяцев')
+const daysWord = (n: number) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní')
+const monthsWord = (n: number) => (n === 1 ? 'měsíc' : n >= 2 && n <= 4 ? 'měsíce' : 'měsíců')
 
 // «Отпуск {год}» (s316): одна таблица по работающим сотрудникам — законный отпуск
 // HPP/DPP (положено / использовано / осталось) + дни больничного. Правила — fetch/legalLeave.ts.
@@ -38,27 +38,27 @@ export function LegalLeaveSection({ year, timeOffs }: { year: number; timeOffs: 
   const rows = staff ? buildLegalLeave(staff, timeOffs, year, todayYmd()) : null
 
   return (
-    <StatSection title={`Отпуск ${year}`} id="timeoff-legal" count={rows?.length} defaultOpen>
+    <StatSection title={`Dovolená ${year}`} id="timeoff-legal" count={rows?.length} defaultOpen>
       {error ? (
         <div role="alert" className="py-12 text-center text-[13px] font-semibold text-neg">
-          Не удалось загрузить сотрудников — обновите страницу.
+          Nepodařilo se načíst zaměstnance — obnovte stránku.
         </div>
       ) : !rows ? (
         <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">Načítání…</div>
       ) : rows.length === 0 ? (
-        <div className="py-8 text-center text-[13px] font-semibold text-ink-faint">Нет работающих сотрудников.</div>
+        <div className="py-8 text-center text-[13px] font-semibold text-ink-faint">Žádní pracující zaměstnanci.</div>
       ) : (
         <>
           <TableWrapper>
             <table className="w-full text-left min-w-[760px]" data-testid="timeoff-legal">
               <thead>
                 <tr>
-                  <Cell title="Сотрудник" asHeader />
-                  <Cell title="Договор" asHeader />
-                  <Cell title="Положено, ч" asHeader className="text-right" />
-                  <Cell title="Использовано" asHeader className="text-right" />
-                  <Cell title="Осталось, ч" asHeader className="text-right" />
-                  <Cell title="Больничный, дн." asHeader className="text-right" />
+                  <Cell title="Zaměstnanec" asHeader />
+                  <Cell title="Smlouva" asHeader />
+                  <Cell title="Nárok, h" asHeader className="text-right" />
+                  <Cell title="Využito" asHeader className="text-right" />
+                  <Cell title="Zbývá, h" asHeader className="text-right" />
+                  <Cell title="Nemoc, dnů" asHeader className="text-right" />
                 </tr>
               </thead>
               <tbody>
@@ -69,11 +69,7 @@ export function LegalLeaveSection({ year, timeOffs }: { year: number; timeOffs: 
             </table>
           </TableWrapper>
           <p className={`${mutedCls} mt-3`}>
-            HPP: 160 ч за полный год (40 ч/нед), за часть года — 1/52 за каждую неделю; день отпуска = {DAY_HOURS} ч,
-            только Пн–Пт без праздников. DPP: {DPP_MONTHLY_HOURS} ч за каждый месяц работы (не больше {DPP_YEAR_LIMIT} ч
-            за год), отпуск 80 ч/52 за каждые 20 ч — нужно ≥ 4 недель работы и ≥ 80 ч; день отпуска = {DAY_HOURS} ч, любой
-            день. Кто без договора в карточке — считается DPP. Учитываются оплачиваемые записи «Отпуск», включая внесённые
-            будущие. Остаток прошлого года не учтён.
+            HPP: 160 h za celý rok (40 h/týden), za část roku — 1/52 za každý týden; den dovolené = {DAY_HOURS} h, jen Po–Pá bez svátků. DPP: {DPP_MONTHLY_HOURS} h za každý měsíc práce (nejvýše {DPP_YEAR_LIMIT} h za rok), dovolená 80 h/52 za každých 20 h — je potřeba ≥ 4 týdny práce a ≥ 80 h; den dovolené = {DAY_HOURS} h, kterýkoli den. Kdo nemá v kartě smlouvu, počítá se jako DPP. Počítají se placené záznamy „Dovolená“ včetně zapsaných budoucích. Zůstatek z minulého roku není zahrnut.
           </p>
         </>
       )}
@@ -82,7 +78,7 @@ export function LegalLeaveSection({ year, timeOffs }: { year: number; timeOffs: 
 }
 
 function LegalRow({ row: r }: { row: LegalLeaveRow }) {
-  const used = r.usedDays === 0 ? '—' : `${r.usedDays} ${daysWord(r.usedDays)} = ${h(r.usedHours)} ч`
+  const used = r.usedDays === 0 ? '—' : `${r.usedDays} ${daysWord(r.usedDays)} = ${h(r.usedHours)} h`
   return (
     <tr data-legal={r.personalId}>
       <td className="px-3 py-[10px] border-b border-line-soft">
@@ -91,11 +87,11 @@ function LegalRow({ row: r }: { row: LegalLeaveRow }) {
       </td>
       <td className="px-3 py-[10px] border-b border-line-soft text-[13px] font-semibold text-ink-body">
         <span className="font-extrabold">{r.type.toUpperCase()}</span>
-        {r.start && <> с {fmtCsDate(r.start)}</>}
+        {r.start && <> od {fmtCsDate(r.start)}</>}
         {r.months != null && (
           <span className="block text-[11px] font-semibold text-ink-faint">
-            {r.months} {monthsWord(r.months)} × {DPP_MONTHLY_HOURS} ч = {h(r.months * DPP_MONTHLY_HOURS)} ч
-            {r.hoursCounted != null && r.hoursCounted < r.months * DPP_MONTHLY_HOURS && <> (в расчёт {h(r.hoursCounted)})</>}
+            {r.months} {monthsWord(r.months)} × {DPP_MONTHLY_HOURS} h = {h(r.months * DPP_MONTHLY_HOURS)} h
+            {r.hoursCounted != null && r.hoursCounted < r.months * DPP_MONTHLY_HOURS && <> (do výpočtu {h(r.hoursCounted)})</>}
           </span>
         )}
       </td>

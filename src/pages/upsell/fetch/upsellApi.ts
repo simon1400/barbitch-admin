@@ -173,25 +173,25 @@ export interface UpsellMine {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Сессия истекла — войдите заново.',
-  slot_taken: 'Окно уже заняли — обновите список.',
-  upsell_stale: 'У клиента что-то изменилось — обновите список.',
-  already_rebooked: 'У клиента уже есть дозапись сегодня.',
-  rebook_unavailable: 'Эту услугу нельзя дозаписать.',
-  employee_service_mismatch: 'Мастер не делает эту услугу.',
-  commission_failed: 'Не удалось создать комиссию — дозапись не создана.',
-  booking_not_found: 'Бронь клиента не найдена — обновите список.',
-  bad_date: 'Неверная дата.',
-  bad_month: 'Неверный месяц.',
-  result_not_arrived: 'Клиент ещё не пришёл — отметить результат можно после начала визита.',
-  result_auto: 'У клиента уже есть дозапись — результат отмечен сам. Обновите список.',
-  comment_required: 'Для «Другое» напишите, что случилось.',
-  bad_reason: 'Выберите причину.',
-  bad_outcome: 'Выберите результат.',
-  owner_only: 'Отчёт доступен только владельцу.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  slot_taken: 'Okno už je obsazené — obnovte seznam.',
+  upsell_stale: 'U klienta se něco změnilo — obnovte seznam.',
+  already_rebooked: 'Klient už dnes dozápis má.',
+  rebook_unavailable: 'Tuto službu nelze dopsat.',
+  employee_service_mismatch: 'Master tuto službu nedělá.',
+  commission_failed: 'Nepodařilo se vytvořit provizi — dozápis nebyl vytvořen.',
+  booking_not_found: 'Rezervace klienta nenalezena — obnovte seznam.',
+  bad_date: 'Neplatné datum.',
+  bad_month: 'Neplatný měsíc.',
+  result_not_arrived: 'Klient ještě nepřišel — výsledek lze označit až po začátku návštěvy.',
+  result_auto: 'Klient už dozápis má — výsledek se označil sám. Obnovte seznam.',
+  comment_required: 'U „Jiné“ napište, co se stalo.',
+  bad_reason: 'Vyberte důvod.',
+  bad_outcome: 'Vyberte výsledek.',
+  owner_only: 'Přehled je dostupný jen majiteli.',
 }
 
-const upsellFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const upsellFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export const fetchUpsellDay = (date: string) =>
   upsellFetch<UpsellDay>('GET', `/engine/admin/upsell/day?date=${encodeURIComponent(date)}`)

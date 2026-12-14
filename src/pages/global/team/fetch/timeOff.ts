@@ -32,9 +32,9 @@ interface RawTimeOff {
 
 // Человекочитаемые подписи типов отсутствия
 export const TYPE_LABELS: Record<TimeOffType, string> = {
-  sick: 'Больничный',
-  vacation: 'Отпуск',
-  personal: 'Личный',
+  sick: 'Nemoc',
+  vacation: 'Dovolená',
+  personal: 'Volno',
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -131,22 +131,22 @@ export interface TimeOffSaveResult {
 export const MAX_SPAN_DAYS = 92
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Отпуска вносит только руководство салона.',
-  unauthorized: 'Сессия истекла — войдите снова.',
-  personal_required: 'Выберите сотрудника.',
-  personal_not_found: 'Сотрудник не найден.',
-  bad_type: 'Неизвестный тип отсутствия.',
-  bad_date: 'Неверная дата.',
-  bad_range: 'Конец раньше начала.',
-  range_too_long: `Одна запись — не больше ${MAX_SPAN_DAYS} дней.`,
-  date_too_far: 'Дата слишком далеко в будущем.',
-  bad_paid: 'Оплачиваемость — да или нет.',
-  comment_too_long: 'Комментарий слишком длинный (до 500 символов).',
+  owner_only: 'Dovolené zapisuje jen vedení salonu.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  personal_required: 'Vyberte zaměstnance.',
+  personal_not_found: 'Zaměstnanec nenalezen.',
+  bad_type: 'Neznámý typ nepřítomnosti.',
+  bad_date: 'Neplatné datum.',
+  bad_range: 'Konec je dříve než začátek.',
+  range_too_long: `Jeden záznam — nejvýše ${MAX_SPAN_DAYS} dní.`,
+  date_too_far: 'Datum je příliš daleko v budoucnosti.',
+  bad_paid: 'Placené — ano nebo ne.',
+  comment_too_long: 'Komentář je příliš dlouhý (max. 500 znaků).',
   // timeoff_overlap — без подмены: сервер называет конкретный пересекающийся период
-  timeoff_not_found: 'Запись уже удалена.',
+  timeoff_not_found: 'Záznam už je smazaný.',
 }
 
-const timeOffFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const timeOffFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 export const createTimeOff = (input: TimeOffInput) =>
   timeOffFetch<TimeOffSaveResult>('POST', '/time-offs', input)

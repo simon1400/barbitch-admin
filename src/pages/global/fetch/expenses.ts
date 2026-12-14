@@ -35,18 +35,37 @@ export const PAYMENT_ORDER = Object.keys(PAYMENT_LABELS) as CostPayment[]
 
 /** Что просит запрос — для пометок «ждёт одобрения: …». */
 export const REQUEST_LABELS: Record<CostRequestAction, string> = {
-  edit: 'изменение',
-  delete: 'удаление',
-  file_delete: 'удаление чека',
-  create: 'новая затрата со склада',
+  edit: 'změna',
+  delete: 'smazání',
+  file_delete: 'smazání účtenky',
+  create: 'nový náklad ze skladu',
 }
 
 export const VAT_OPTIONS: { value: CostVat; label: string }[] = [
   { value: 21, label: '21 %' },
   { value: 12, label: '12 %' },
   { value: 0, label: 'bez DPH' },
-  { value: 'manual', label: 'вручную' },
+  { value: 'manual', label: 'ručně' },
 ]
+
+/**
+ * Категория затраты на экране по-чешски. 🟥 В базе и в запросах — русское значение
+ * (enum `cost.category` в Strapi, по нему же считают склад и «Ekonomika reklamy»):
+ * переводится только подпись, само значение не менять.
+ */
+const CATEGORY_LABELS: Record<string, string> = {
+  Маркетинг: 'Marketing',
+  Материалы: 'Materiál',
+  Оборудование: 'Vybavení',
+  Услуги: 'Služby',
+  Коммунальные: 'Energie a služby',
+  Персонал: 'Personál',
+  Продукты: 'Potraviny',
+  Интерьер: 'Interiér',
+  'Оптовые закупки': 'Velkoobchodní nákupy',
+  Другое: 'Jiné',
+}
+export const categoryLabel = (c: string | null | undefined): string => (c && CATEGORY_LABELS[c]) || c || '—'
 
 /** Подтверждение суммы — выше этого (максимум за 1,5 года — 17 000); потолок сервера — 300 000. */
 export const CONFIRM_SUM_KC = 30000
@@ -141,52 +160,52 @@ export interface CostInput {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Это действие доступно только владельцу.',
-  unauthorized: 'Сессия истекла — войдите снова.',
-  bad_month: 'Неверный месяц.',
-  name_required: 'Напишите название.',
-  name_too_long: 'Название слишком длинное (до 120 символов).',
-  bad_category: 'Выберите категорию.',
-  bad_sum: 'Сумма — целое положительное число крон.',
-  sum_too_big: 'Сумма больше 300 000 Kč — проверьте, нет ли лишнего нуля.',
-  bad_no_dph: 'Сумма без DPH — целые кроны, не больше суммы.',
-  payment_required: 'Выберите способ оплаты.',
-  bad_payment: 'Неизвестный способ оплаты.',
-  bad_date: 'Неверная дата.',
-  date_too_far: 'Дата слишком далеко в будущем.',
-  text_too_long: 'Комментарий слишком длинный (до 500 символов).',
-  no_changes: 'Ничего не изменилось.',
-  not_found: 'Затрата не найдена — возможно, её уже удалили.',
-  approval_required: 'Изменить или удалить затрату можно только через одобрение владельца.',
-  owner_direct: 'Владелец правит и удаляет затраты сразу, без запроса.',
-  bad_action: 'Неизвестный тип запроса.',
-  request_pending: 'По этой затрате уже есть запрос — дождитесь решения владельца.',
-  request_not_found: 'Запрос не найден.',
-  request_closed: 'Запрос уже решён или отозван.',
-  not_your_request: 'Отозвать запрос может только тот, кто его подал.',
-  cost_changed: 'Затрату изменили после запроса — проверьте актуальные данные и решите заново.',
-  request_at_owner: 'Запрос уже передан владельцу.',
+  owner_only: 'Tato akce je dostupná jen majiteli.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  bad_month: 'Neplatný měsíc.',
+  name_required: 'Napište název.',
+  name_too_long: 'Název je příliš dlouhý (max. 120 znaků).',
+  bad_category: 'Vyberte kategorii.',
+  bad_sum: 'Částka — celé kladné číslo v korunách.',
+  sum_too_big: 'Částka je vyšší než 300 000 Kč — zkontrolujte, zda tam není nula navíc.',
+  bad_no_dph: 'Částka bez DPH — celé koruny, ne více než částka.',
+  payment_required: 'Vyberte způsob platby.',
+  bad_payment: 'Neznámý způsob platby.',
+  bad_date: 'Neplatné datum.',
+  date_too_far: 'Datum je příliš daleko v budoucnosti.',
+  text_too_long: 'Komentář je příliš dlouhý (max. 500 znaků).',
+  no_changes: 'Nic se nezměnilo.',
+  not_found: 'Náklad nenalezen — možná už byl smazán.',
+  approval_required: 'Změnit nebo smazat náklad lze jen se schválením majitele.',
+  owner_direct: 'Majitel upravuje a maže náklady rovnou, bez žádosti.',
+  bad_action: 'Neznámý typ žádosti.',
+  request_pending: 'K tomuto nákladu už existuje žádost — počkejte na rozhodnutí majitele.',
+  request_not_found: 'Žádost nenalezena.',
+  request_closed: 'Žádost už je vyřízená nebo stažená.',
+  not_your_request: 'Stáhnout žádost může jen ten, kdo ji podal.',
+  cost_changed: 'Náklad se po podání žádosti změnil — zkontrolujte aktuální data a rozhodněte znovu.',
+  request_at_owner: 'Žádost už byla předána majiteli.',
   // Фаза 2: чеки, повтор
-  file_required: 'Выберите файл.',
-  file_empty: 'Файл пустой.',
-  file_too_big: 'Файл больше 10 МБ.',
-  bad_file_type: 'Чек — фото (JPG, PNG, WEBP) или PDF.',
-  too_many_files: 'К затрате — не больше 5 чеков.',
-  file_not_found: 'Чек не найден — возможно, его уже удалили.',
-  file_missing: 'Файл чека на сервере не найден.',
-  storage_not_configured: 'Хранилище чеков на сервере не настроено.',
-  batch_empty: 'Выберите хотя бы одну затрату.',
-  batch_too_big: 'За один раз — не больше 30 затрат.',
+  file_required: 'Vyberte soubor.',
+  file_empty: 'Soubor je prázdný.',
+  file_too_big: 'Soubor je větší než 10 MB.',
+  bad_file_type: 'Účtenka musí být foto (JPG, PNG, WEBP) nebo PDF.',
+  too_many_files: 'K nákladu nejvýše 5 účtenek.',
+  file_not_found: 'Účtenka nenalezena — možná už byla smazána.',
+  file_missing: 'Soubor účtenky na serveru nenalezen.',
+  storage_not_configured: 'Úložiště účtenek na serveru není nastaveno.',
+  batch_empty: 'Vyberte alespoň jeden náklad.',
+  batch_too_big: 'Najednou nejvýše 30 nákladů.',
   // Фаза 3: сверка с кассой, ZIP
-  bad_key: 'Неверная строка кассы.',
-  cash_row_not_found: 'Строку кассы не нашли — возможно, её изменили. Обновите сверку.',
-  already_skipped: 'Эта строка кассы уже помечена.',
-  skip_not_found: 'Пометка не найдена — возможно, её уже сняли.',
-  no_receipts: 'За этот месяц чеков нет.',
-  zip_too_big: 'Чеков за месяц слишком много для одного архива.',
+  bad_key: 'Neplatný řádek pokladny.',
+  cash_row_not_found: 'Řádek pokladny nenalezen — možná byl změněn. Obnovte porovnání.',
+  already_skipped: 'Tento řádek pokladny už je označen.',
+  skip_not_found: 'Označení nenalezeno — možná už bylo zrušeno.',
+  no_receipts: 'Za tento měsíc nejsou žádné účtenky.',
+  zip_too_big: 'Účtenek za měsíc je na jeden archiv příliš mnoho.',
 }
 
-const costsFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const costsFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 const enc = encodeURIComponent
 
@@ -194,7 +213,7 @@ const enc = encodeURIComponent
 const failFrom = async (res: Response): Promise<never> => {
   const json = await res.json().catch(() => null)
   const code = json?.error?.code || 'internal'
-  throw new ApiError(res.status, code, CODE_MESSAGES[code] || json?.error?.message || `Ошибка ${res.status}`)
+  throw new ApiError(res.status, code, CODE_MESSAGES[code] || json?.error?.message || `Chyba ${res.status}`)
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0')

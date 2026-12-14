@@ -206,11 +206,11 @@ export const uploadTaskFile = async (id: string, raw: File): Promise<TaskFile> =
       400,
       'bad_file_type',
       /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
-        ? `«${file.name}»: HEIC není podporován — vyberte fotku jako JPEG.`
-        : `«${file.name}»: příloha — fotka (JPG, PNG, WEBP) nebo PDF.`,
+        ? `„${file.name}“: HEIC není podporován — vyberte fotku jako JPEG.`
+        : `„${file.name}“: příloha — fotka (JPG, PNG, WEBP) nebo PDF.`,
     )
   }
-  if (file.size > MAX_TASK_FILE_BYTES) throw new ApiError(413, 'file_too_big', `«${file.name}»: větší než 10 MB.`)
+  if (file.size > MAX_TASK_FILE_BYTES) throw new ApiError(413, 'file_too_big', `„${file.name}“: větší než 10 MB.`)
   const fd = new FormData()
   fd.append('files', file, file.name)
   const res = await fetch(`${API_URL}/api/engine/admin/tasks/${enc(id)}/files`, {

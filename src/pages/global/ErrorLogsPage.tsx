@@ -166,7 +166,7 @@ export default function ErrorLogsPage() {
                 </button>
               ))}
             </div>
-            <RefreshButton onClick={() => void load()} lang="cs" />
+            <RefreshButton onClick={() => void load()} />
             <button
               onClick={handleDeleteResolved}
               className="px-3 py-1.5 bg-white border border-neg-line rounded-md text-[12.5px] font-semibold text-neg hover:bg-neg-bg"

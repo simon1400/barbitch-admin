@@ -42,10 +42,10 @@ export function OfferCard({ offer, busy, onBook }: Props) {
         </span>
       </div>
       <div className="relative min-w-0">
-        <select className={selectCls} value={svc.serviceDocId} onChange={(e) => setServiceId(e.target.value)} aria-label="Услуга">
+        <select className={selectCls} value={svc.serviceDocId} onChange={(e) => setServiceId(e.target.value)} aria-label="Služba">
           {offer.services.map((s) => (
             <option key={s.serviceDocId} value={s.serviceDocId}>
-              {s.title} · {s.durationMin} мин
+              {s.title} · {s.durationMin} min
             </option>
           ))}
         </select>

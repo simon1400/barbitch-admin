@@ -28,7 +28,7 @@ const GlobalMonthStates = () => {
     <OwnerProtection>
       <div className={pageShellCls}>
         <div className={kickerCls}>Barbitch Admin</div>
-        <h1 className={h1Cls}>Главная</h1>
+        <h1 className={h1Cls}>Domů</h1>
 
         {/* Тулбар: период + обновление кэша месяца */}
         <div className={toolbarCardCls}>
@@ -40,7 +40,7 @@ const GlobalMonthStates = () => {
         <NowSection reloadKey={nowKey} />
 
         {/* Overview Section */}
-        <StatSection title={'Финансовый обзор'} id={'overview'} defaultOpen>
+        <StatSection title={'Finanční přehled'} id={'overview'} defaultOpen>
           <BlocksContent
             items={blockStateItems(
               data.noDphCosts,
@@ -68,7 +68,7 @@ const GlobalMonthStates = () => {
         </StatSection>
 
         {/* Reservations Section */}
-        <StatSection title={'Резервации'} id={'reservations'} defaultOpen>
+        <StatSection title={'Rezervace'} id={'reservations'} defaultOpen>
           <BlocksContent
             items={blockReservationsItems(
               data.clients.all,

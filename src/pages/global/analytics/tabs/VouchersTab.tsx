@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Cell } from '../../../dashboard/components/Cell'
 import { StatSection } from '../../components/StatSection'
 import { TableWrapper } from '../../components/TableWrapper'
-import { fmtCsDate } from '../../../../utils/date'
+import { fmtCsDate, daysText } from '../../../../utils/date'
 import { getVouchersReport, type VouchersReport } from '../fetch/vouchersReport'
 
 import { kc } from '../../../../utils/money'
@@ -23,7 +23,7 @@ export default function VouchersTab() {
     try {
       setData(await getVouchersReport())
     } catch {
-      setError('Не удалось загрузить ваучеры из Strapi')
+      setError('Nepodařilo se načíst vouchery ze Strapi')
     } finally {
       setLoading(false)
     }
@@ -40,46 +40,46 @@ export default function VouchersTab() {
     <>
       <div className="flex gap-4 flex-wrap mb-6">
         <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-          <div className="text-xs text-ink-faint">Продано (оплачено) всего</div>
+          <div className="text-xs text-ink-faint">Prodáno (zaplaceno) celkem</div>
           <div className="text-2xl font-bold text-ink">{data.paidTotalCount}</div>
           <div className="text-xs text-ink-faint mt-1">{kc(data.paidTotalSum)}</div>
         </div>
         <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-          <div className="text-xs text-ink-faint">Реализовано</div>
+          <div className="text-xs text-ink-faint">Uplatněno</div>
           <div className="text-2xl font-bold text-pos">{data.realizedTotalCount}</div>
           <div className="text-xs text-ink-faint mt-1">{kc(data.realizedTotalSum)}</div>
         </div>
         <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-          <div className="text-xs text-ink-faint">Висит (оплачен, не использован)</div>
+          <div className="text-xs text-ink-faint">Nevyužito (zaplaceno, neuplatněno)</div>
           <div className="text-2xl font-bold text-brand">{data.outstandingCount}</div>
           <div className="text-xs text-ink-faint mt-1">
-            обязательство {kc(data.outstandingSum)}
+            závazek {kc(data.outstandingSum)}
           </div>
         </div>
         {/* s329: доплаты за бумажные ваучеры — не номинал, отдельная выручка (печать, доставка) */}
         <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-          <div className="text-xs text-ink-faint">Доплаты за бумажные (печать/доставка)</div>
+          <div className="text-xs text-ink-faint">Příplatky za tištěné (tisk/doprava)</div>
           <div className="text-2xl font-bold text-ink">{kc(data.surchargeTotalSum)}</div>
           <div className="text-xs text-ink-faint mt-1">
-            печать {kc(data.paperFeeTotalSum)} · доставка {kc(data.deliveryFeeTotalSum)}
+            tisk {kc(data.paperFeeTotalSum)} · doprava {kc(data.deliveryFeeTotalSum)}
           </div>
-          <div className="text-xs text-ink-faint">{data.surchargeTotalCount} ваучеров · не входит в суммы выше</div>
+          <div className="text-xs text-ink-faint">{data.surchargeTotalCount} voucherů · není zahrnuto v částkách výše</div>
         </div>
       </div>
 
-      <StatSection title="По месяцам (последние 12)" id="vouchers-monthly" defaultOpen>
+      <StatSection title="Podle měsíců (posledních 12)" id="vouchers-monthly" defaultOpen>
         <TableWrapper>
           <table className="w-full text-left min-w-[680px]">
             <thead>
               <tr>
-                <Cell title="Месяц" asHeader />
-                <Cell title="Заказано" asHeader />
-                <Cell title="Оплачено" asHeader />
-                <Cell title="Сумма продаж" asHeader />
-                <Cell title="Реализовано" asHeader />
-                <Cell title="Сумма реализаций" asHeader />
-                <Cell title="Печать" asHeader />
-                <Cell title="Доставка" asHeader />
+                <Cell title="Měsíc" asHeader />
+                <Cell title="Objednáno" asHeader />
+                <Cell title="Zaplaceno" asHeader />
+                <Cell title="Částka prodejů" asHeader />
+                <Cell title="Uplatněno" asHeader />
+                <Cell title="Částka uplatnění" asHeader />
+                <Cell title="Tisk" asHeader />
+                <Cell title="Doprava" asHeader />
               </tr>
             </thead>
             <tbody>
@@ -104,22 +104,22 @@ export default function VouchersTab() {
       </StatSection>
 
       <StatSection
-        title={`Неиспользованные ваучеры (${data.outstandingCount})`}
+        title={`Nevyužité vouchery (${data.outstandingCount})`}
         id="vouchers-outstanding"
       >
         {data.outstanding.length === 0 ? (
-          <div className="text-ink-soft py-8 text-center">Все оплаченные ваучеры использованы.</div>
+          <div className="text-ink-soft py-8 text-center">Všechny zaplacené vouchery jsou využité.</div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left min-w-[620px]">
               <thead>
                 <tr>
-                  <Cell title="Ваучер" asHeader />
-                  <Cell title="Покупатель" asHeader />
-                  <Cell title="Для" asHeader />
-                  <Cell title="Сумма" asHeader />
-                  <Cell title="Оплачен" asHeader />
-                  <Cell title="Возраст" asHeader />
+                  <Cell title="Voucher" asHeader />
+                  <Cell title="Kupující" asHeader />
+                  <Cell title="Pro" asHeader />
+                  <Cell title="Částka" asHeader />
+                  <Cell title="Zaplacen" asHeader />
+                  <Cell title="Stáří" asHeader />
                 </tr>
               </thead>
               <tbody>
@@ -133,7 +133,7 @@ export default function VouchersTab() {
                       <Cell title={kc(v.sum)} className="text-brand" />
                       <Cell title={fmtDate(v.datePay)} />
                       <Cell
-                        title={`${age} дн.`}
+                        title={daysText(age)}
                         className={age > 300 ? 'text-neg font-semibold' : ''}
                       />
                     </tr>

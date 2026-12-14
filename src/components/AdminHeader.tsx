@@ -156,7 +156,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
 
   const home = role ? HOME_BY_ROLE[role] : '/'
   const modules: RoleModuleDef[] = modulesForRole(role)
-  const items: NavItem[] = [{ path: home, label: 'Главная' }, ...modules]
+  const items: NavItem[] = [{ path: home, label: 'Domů' }, ...modules]
 
   // мало пунктов (administrator/master) → всё инлайн без «Ещё»
   const splitToMore = items.length > 8
@@ -199,7 +199,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
         <div className={'max-w-[1024px] mx-auto px-2 md:px-5'}>
           {/* Ряд 1: лого + юзер */}
           <div className={'flex items-center justify-between gap-4 py-1.5 md:pt-3.5 md:pb-2.5'}>
-            <Link to={home} aria-label={'Перейти на главную'} className={'flex-none'}>
+            <Link to={home} aria-label={'Přejít na úvodní stránku'} className={'flex-none'}>
               <LogoIcon className={'h-[17px] w-auto fill-ink'} dotFill={CHART.brand} />
             </Link>
 
@@ -242,7 +242,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
                 <button
                   type={'button'}
                   onClick={() => setDrawerOpen(true)}
-                  aria-label={'Открыть меню'}
+                  aria-label={'Otevřít menu'}
                   aria-expanded={drawerOpen}
                   aria-controls={'admin-mobile-menu'}
                   className={
@@ -300,7 +300,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
                     onClick={() => setMoreOpen((v) => !v)}
                     className={pillCls(moreOpen || moreActive)}
                   >
-                    {'Ещё '}
+                    {'Více '}
                     <span className={'text-[11px]'}>{'▾'}</span>
                   </button>
 
@@ -385,7 +385,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
         <div
           role={'dialog'}
           aria-modal={'true'}
-          aria-label={'Меню'}
+          aria-label={'Menu'}
           className={`absolute right-0 top-0 h-[100dvh] w-[min(86vw,340px)] bg-white shadow-pop flex flex-col transition-transform duration-200 ease-out ${
             drawerOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
@@ -409,7 +409,7 @@ export const AdminHeader = ({ userName }: { userName: string }) => {
             <button
               type={'button'}
               onClick={() => setDrawerOpen(false)}
-              aria-label={'Закрыть меню'}
+              aria-label={'Zavřít menu'}
               className={'inline-flex items-center justify-center w-[44px] h-[44px] -mr-2 rounded-full text-ink-muted hover:bg-surface-hover'}
             >
               <svg viewBox={'0 0 24 24'} className={'h-[22px] w-[22px]'} fill={'none'} stroke={'currentColor'} strokeWidth={2} strokeLinecap={'round'} aria-hidden>

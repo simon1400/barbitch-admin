@@ -152,7 +152,7 @@ export function CampaignResults() {
         <p className={`m-0 ${hintCls}`}>
           Rezervace přes odkaz z e-mailu a rezervace příjemkyň do 7 dní po odeslání (jakkoli). Zrušené se nepočítají.
         </p>
-        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} lang="cs" />
+        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} />
       </div>
       {error && <div className="text-neg text-[13px] mb-3">{error}</div>}
       {!loading && !error && started.length === 0 && (

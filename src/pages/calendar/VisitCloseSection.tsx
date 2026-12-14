@@ -228,7 +228,7 @@ export const VisitCloseSection = ({
       return
     }
     if (!editing && hint?.korekce?.status === 'no_link') {
-      setError('Vyberte původní návštěvu v kartě «Korekce po návštěvě».')
+      setError('Vyberte původní návštěvu v kartě „Korekce po návštěvě“.')
       return
     }
     // перенос доли едет только у бесплатной коррекции с выбранным визитом

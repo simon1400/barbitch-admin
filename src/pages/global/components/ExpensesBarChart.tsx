@@ -1,4 +1,5 @@
 import { kcNum } from '../../../utils/money'
+import { categoryLabel } from '../fetch/expenses'
 import {
   BarChart,
   Bar,
@@ -43,6 +44,7 @@ export const ExpensesBarChart = ({ data, title, onSelect }: Props) => {
             <CartesianGrid stroke={CHART.grid} strokeDasharray={'4 4'} />
             <XAxis
               dataKey={'name'}
+              tickFormatter={categoryLabel}
               tick={{ fontSize: 11, fontWeight: 600, fill: CHART.tick }}
               angle={-45}
               textAnchor={'end'}
@@ -56,12 +58,13 @@ export const ExpensesBarChart = ({ data, title, onSelect }: Props) => {
                 borderRadius: '10px',
               fontSize: '12px',
               }}
+              labelFormatter={(name) => categoryLabel(String(name))}
               formatter={(value: number) => `${kcNum(value)} Kč`}
             />
             <Legend align={'center'} verticalAlign={'top'} wrapperStyle={{ paddingBottom: '10px' }} />
             <Bar
               dataKey={'sum'}
-              name={'Сумма'}
+              name={'Částka'}
               radius={[8, 8, 0, 0]}
               cursor={onSelect ? 'pointer' : undefined}
               onClick={onSelect ? (entry: { name?: string }) => entry?.name && onSelect(entry.name) : undefined}
@@ -70,7 +73,7 @@ export const ExpensesBarChart = ({ data, title, onSelect }: Props) => {
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Bar>
-            <Bar dataKey={'noDph'} name={'Без DPH'} fill={CHART.mint} radius={[8, 8, 0, 0]} />
+            <Bar dataKey={'noDph'} name={'Bez DPH'} fill={CHART.mint} radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

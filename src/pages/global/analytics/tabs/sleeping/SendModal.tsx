@@ -65,7 +65,7 @@ export function SendModal({
 
   const handleSend = async () => {
     if (!toSend.length || sending) return
-    if (!window.confirm(`Отправить «${subject}» на ${toSend.length} адресов?`)) return
+    if (!window.confirm(`Odeslat „${subject}“ na ${toSend.length} adres?`)) return
     setSending(true)
     setSendError(null)
     try {
@@ -74,11 +74,11 @@ export function SendModal({
       try {
         await saveCampaignLog(templateKey, subject, toSend, filters)
       } catch {
-        setSendError('Письма отправлены, но лог не записался — колонка «Писали» не обновится')
+        setSendError('E-maily jsou odeslané, ale záznam se neuložil — sloupec „Psáno“ se neaktualizuje')
       }
       setResult(res)
     } catch (e) {
-      setSendError((e as Error).message || 'Не удалось отправить')
+      setSendError((e as Error).message || 'Nepodařilo se odeslat')
     } finally {
       setSending(false)
     }
@@ -93,7 +93,7 @@ export function SendModal({
         className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-2xl font-bold text-ink mb-4">Отправка email-кампании</h3>
+        <h3 className="text-2xl font-bold text-ink mb-4">Odeslání e-mailové kampaně</h3>
 
         {result ? (
           <>
@@ -104,8 +104,8 @@ export function SendModal({
                   : 'bg-warn-bg border-amber-200 text-amber-800'
               }`}
             >
-              Отправлено {result.successful} из {result.total}
-              {result.failed > 0 && ` · не дошло: ${result.failed}`}
+              Odesláno {result.successful} z {result.total}
+              {result.failed > 0 && ` · nedoručeno: ${result.failed}`}
             </div>
             {sendError && <div className="text-sm text-neg mb-4">{sendError}</div>}
             <button
@@ -113,12 +113,12 @@ export function SendModal({
               onClick={onSent}
               className="px-6 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold shadow-sm hover:opacity-90"
             >
-              Готово
+              Hotovo
             </button>
           </>
         ) : (
           <>
-            <label className="block text-sm font-semibold text-ink-body mb-1">Шаблон</label>
+            <label className="block text-sm font-semibold text-ink-body mb-1">Šablona</label>
             <select
               value={templateKey}
               onChange={(e) => onTemplateChange(e.target.value)}
@@ -132,7 +132,7 @@ export function SendModal({
             </select>
 
             <label className="block text-sm font-semibold text-ink-body mb-1">
-              Предмет письма
+              Předmět e-mailu
             </label>
             <input
               type="text"
@@ -154,7 +154,7 @@ export function SendModal({
             ))}
 
             <label className="block text-sm font-semibold text-ink-body mb-1">
-              Не слать, если уже писали за последние
+              Neposílat, pokud jsme psali za posledních
             </label>
             <select
               value={skipRecentDays}
@@ -163,22 +163,22 @@ export function SendModal({
             >
               {SKIP_RECENT_OPTIONS.map((d) => (
                 <option key={d} value={d}>
-                  {d === 0 ? 'слать всем выбранным (без защиты)' : `${d} дней`}
+                  {d === 0 ? 'poslat všem vybraným (bez ochrany)' : `${d} dní`}
                 </option>
               ))}
             </select>
 
             <div className="bg-surface-tile rounded-lg p-3 text-sm text-ink-body mb-4">
               <div>
-                Выбрано: <b>{recipients.length}</b>
+                Vybráno: <b>{recipients.length}</b>
               </div>
               {skipped.length > 0 && (
                 <div className="text-warn">
-                  Пропущено (недавно писали): <b>{skipped.length}</b>
+                  Vynecháno (nedávno psáno): <b>{skipped.length}</b>
                 </div>
               )}
               <div>
-                К отправке: <b className="text-brand">{toSend.length}</b>
+                K odeslání: <b className="text-brand">{toSend.length}</b>
               </div>
               {toSend.length > 0 && (
                 <div className="text-xs text-ink-faint mt-2 break-words">
@@ -186,7 +186,7 @@ export function SendModal({
                     .slice(0, 8)
                     .map((r) => r.email)
                     .join(', ')}
-                  {toSend.length > 8 && ` … и ещё ${toSend.length - 8}`}
+                  {toSend.length > 8 && ` … a dalších ${toSend.length - 8}`}
                 </div>
               )}
             </div>
@@ -200,7 +200,7 @@ export function SendModal({
                 disabled={sending || toSend.length === 0}
                 className="px-6 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold shadow-sm hover:opacity-90 disabled:opacity-40"
               >
-                {sending ? 'Отправка…' : `Отправить (${toSend.length})`}
+                {sending ? 'Odesílání…' : `Odeslat (${toSend.length})`}
               </button>
               <button
                 type="button"
@@ -208,7 +208,7 @@ export function SendModal({
                 disabled={sending}
                 className="px-6 py-2.5 rounded-lg border border-line-btn bg-white text-sm font-semibold shadow-sm hover:bg-surface-hover"
               >
-                Отмена
+                Zrušit
               </button>
             </div>
           </>

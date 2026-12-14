@@ -167,38 +167,38 @@ export const fmtCsShort = (d: Date): string => `${pad2(d.getDate())}.${pad2(d.ge
 /** Дни недели по `Date.getDay()`: 0=Ne … 6=So. */
 export const WEEKDAYS_CS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'] as const
 
-/** Короткие дни недели по `Date.getDay()`: 0=Вс … 6=Сб. */
-export const DOW_RU_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] as const
-
 /** Полные дни недели по `Date.getDay()`. */
-export const DOW_RU_FULL = [
-  'Воскресенье',
-  'Понедельник',
-  'Вторник',
-  'Среда',
-  'Четверг',
-  'Пятница',
-  'Суббота',
+export const WEEKDAYS_CS_FULL = [
+  'Neděle',
+  'Pondělí',
+  'Úterý',
+  'Středa',
+  'Čtvrtek',
+  'Pátek',
+  'Sobota',
 ] as const
 
-/** Месяцы по `Date.getMonth()`: 0=Янв … 11=Дек. */
-export const MONTHS_RU = [
-  'Янв',
-  'Фев',
-  'Мар',
-  'Апр',
-  'Май',
-  'Июн',
-  'Июл',
-  'Авг',
-  'Сен',
-  'Окт',
-  'Ноя',
-  'Дек',
+/** Месяцы по `Date.getMonth()`: 0=Led … 11=Pro. */
+export const MONTHS_CS = [
+  'Led',
+  'Úno',
+  'Bře',
+  'Dub',
+  'Kvě',
+  'Čvn',
+  'Čvc',
+  'Srp',
+  'Zář',
+  'Říj',
+  'Lis',
+  'Pro',
 ] as const
 
-/** 'YYYY-MM' → 'Сен 2026'. */
-export const monthLabelRu = (m: string): string => {
+/** 'YYYY-MM' → 'Zář 2026'. */
+export const monthLabelCs = (m: string): string => {
   const [y, mm] = m.split('-')
-  return `${MONTHS_RU[Number(mm) - 1]} ${y}`
+  return `${MONTHS_CS[Number(mm) - 1]} ${y}`
 }
+
+/** Число дней словами: «1 den», «2 dny», «5 dní». */
+export const daysText = (n: number): string => `${n} ${n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní'}`

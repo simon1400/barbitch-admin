@@ -16,7 +16,7 @@
 import { makeApiFetch } from '../../../../lib/apiFetch'
 import { invalidateGlobalMonthData } from '../../../dashboard/fetch/monthDataCache'
 import { kc } from '../../../../utils/money'
-import { monthEndYmd, monthLabelRu } from '../../../../utils/date'
+import { monthEndYmd, monthLabelCs } from '../../../../utils/date'
 
 export type CorrectionKind = 'penalty' | 'add-money' | 'payroll' | 'avans' | 'salary' | 'tax'
 
@@ -33,30 +33,30 @@ export interface CorrectionKindMeta {
 
 // Порядок — порядок селекта в форме.
 export const CORRECTION_KINDS: Record<CorrectionKind, CorrectionKindMeta> = {
-  penalty: { label: 'Штраф', effect: '−', textRequired: true, textLabel: 'За что', hasPeriod: false },
-  'add-money': { label: 'Доп. заработок', effect: '+', textRequired: true, textLabel: 'За что', hasPeriod: false },
-  payroll: { label: 'Списание с зарплаты', effect: '−', textRequired: true, textLabel: 'За что', hasPeriod: false },
-  avans: { label: 'Аванс', effect: 'выдано', textRequired: false, textLabel: 'Комментарий', hasPeriod: true },
-  salary: { label: 'Выплата зарплаты', effect: 'выдано', textRequired: false, textLabel: 'Комментарий', hasPeriod: true },
-  tax: { label: 'Налоги', effect: 'за сотрудника', textRequired: false, textLabel: 'Комментарий', hasPeriod: true },
+  penalty: { label: 'Pokuta', effect: '−', textRequired: true, textLabel: 'Za co', hasPeriod: false },
+  'add-money': { label: 'Příplatek', effect: '+', textRequired: true, textLabel: 'Za co', hasPeriod: false },
+  payroll: { label: 'Odpis ze mzdy', effect: '−', textRequired: true, textLabel: 'Za co', hasPeriod: false },
+  avans: { label: 'Záloha', effect: 'vyplaceno', textRequired: false, textLabel: 'Komentář', hasPeriod: true },
+  salary: { label: 'Výplata mzdy', effect: 'vyplaceno', textRequired: false, textLabel: 'Komentář', hasPeriod: true },
+  tax: { label: 'Daně', effect: 'za zaměstnance', textRequired: false, textLabel: 'Komentář', hasPeriod: true },
 }
 
 /** Вид налога — enum `tax.type` схемы Strapi. Порядок — порядок селекта. */
 export type TaxType = 'all' | 'social' | 'health' | 'income'
 export const TAX_TYPE_LABELS: Record<TaxType, string> = {
-  all: 'все налоги',
-  social: 'соц. страхование',
-  health: 'мед. страхование',
-  income: 'подоходный',
+  all: 'všechny daně a odvody',
+  social: 'soc. pojištění',
+  health: 'zdrav. pojištění',
+  income: 'daň z příjmů',
 }
 
 export const KIND_ORDER = Object.keys(CORRECTION_KINDS) as CorrectionKind[]
 
 /** Откуда взялась запись движка — подпись вместо кнопки «Удалить». */
 export const SOURCE_LABELS: Record<string, string> = {
-  upsell: 'комиссия за дозапись',
-  internal: 'интерная услуга',
-  korekce: 'коррекция',
+  upsell: 'provize za dozápis',
+  internal: 'interní služba',
+  korekce: 'korekce',
 }
 
 export interface CorrectionRow {
@@ -91,28 +91,28 @@ export interface CorrectionInput {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Корректировки доступны только руководству салона.',
-  unauthorized: 'Сессия истекла — войдите снова.',
-  bad_kind: 'Неизвестный тип корректировки.',
-  personal_required: 'Выберите сотрудника.',
-  personal_not_found: 'Сотрудник не найден.',
-  bad_date: 'Неверная дата.',
-  date_too_far: 'Дата слишком далеко в будущем.',
-  bad_sum: 'Сумма — целое положительное число крон.',
-  sum_too_big: 'Слишком большая сумма — проверьте, нет ли лишнего нуля.',
-  text_required: 'Напишите, за что.',
-  text_too_long: 'Комментарий слишком длинный (до 500 символов).',
-  correction_not_found: 'Запись уже удалена.',
-  correction_engine_owned: 'Эту запись ведёт календарь — удалить её здесь нельзя.',
-  bad_month: 'Неверный месяц.',
-  bad_tax_type: 'Выберите вид налога.',
-  period_required: 'Выберите, за какой месяц выплата.',
-  bad_period: 'Неверный месяц выплаты.',
-  period_in_future: 'Месяц выплаты позже даты выплаты.',
-  period_too_old: 'Месяц выплаты слишком давно — проверьте год.',
+  owner_only: 'Úpravy mezd jsou dostupné jen vedení salonu.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  bad_kind: 'Neznámý typ úpravy.',
+  personal_required: 'Vyberte zaměstnance.',
+  personal_not_found: 'Zaměstnanec nenalezen.',
+  bad_date: 'Neplatné datum.',
+  date_too_far: 'Datum je příliš daleko v budoucnosti.',
+  bad_sum: 'Částka — celé kladné číslo v korunách.',
+  sum_too_big: 'Příliš vysoká částka — zkontrolujte, zda tam není nula navíc.',
+  text_required: 'Napište, za co.',
+  text_too_long: 'Komentář je příliš dlouhý (max. 500 znaků).',
+  correction_not_found: 'Záznam už je smazaný.',
+  correction_engine_owned: 'Tento záznam spravuje kalendář — zde ho smazat nelze.',
+  bad_month: 'Neplatný měsíc.',
+  bad_tax_type: 'Vyberte druh daně.',
+  period_required: 'Vyberte, za který měsíc je výplata.',
+  bad_period: 'Neplatný měsíc výplaty.',
+  period_in_future: 'Měsíc výplaty je pozdější než datum vyplacení.',
+  period_too_old: 'Měsíc výplaty je příliš dávno — zkontrolujte rok.',
 }
 
-const correctionsFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const correctionsFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
 
@@ -184,7 +184,7 @@ export const defaultPeriodFor = (month: number, year: number, today: string): st
 }
 
 /** «за Окт 2026» — подпись периода в списке. */
-export const periodLabel = (ym: string | null | undefined): string => (ym ? `за ${monthLabelRu(ym)}` : '')
+export const periodLabel = (ym: string | null | undefined): string => (ym ? `za ${monthLabelCs(ym)}` : '')
 
 /** Итог по типам за видимые строки (черновики не считаются — в зарплатах их нет). */
 export const totalsByKind = (rows: CorrectionRow[]): Record<CorrectionKind, number> => {

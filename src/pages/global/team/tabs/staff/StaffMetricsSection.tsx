@@ -11,7 +11,7 @@ import {
   tileSubCls,
   tileValueCls,
 } from '../../../../../ui/kit'
-import { monthLabelRu, todayDate, todayYmd } from '../../../../../utils/date'
+import { monthLabelCs, todayDate, todayYmd } from '../../../../../utils/date'
 import { worksAsMaster } from '../../../../../lib/worksAsMaster'
 import { dec, kc } from '../../../../../utils/money'
 import { Select } from '../../../../dashboard/components/Select'
@@ -44,12 +44,12 @@ export function StaffMetricsSection({ card }: { card: StaffCard }) {
   const [open, setOpen] = useState(false)
   return (
     <SectionCard
-      title="Показатели"
+      title="Ukazatele"
       testId="staff-metrics"
       action={
         !open && (
           <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={() => setOpen(true)}>
-            Показать
+            Zobrazit
           </button>
         )
       }
@@ -58,8 +58,7 @@ export function StaffMetricsSection({ card }: { card: StaffCard }) {
         <MetricsBody card={card} />
       ) : (
         <div className={hintCls}>
-          Зарплата и загрузка за месяц, визиты по месяцам за год, возвращаемость клиентов — из тех же данных, что «Зарплаты»,
-          «Загрузка» и «Аналитика».
+          Mzda a vytížení za měsíc, návštěvy po měsících za rok, návratnost klientů — ze stejných dat jako „Mzdy“, „Vytížení“ a „Analytika“.
         </div>
       )}
     </SectionCard>
@@ -104,26 +103,26 @@ function MetricsBody({ card }: { card: StaffCard }) {
     <div data-testid="staff-metrics-body">
       <div className="flex items-center gap-3 flex-wrap mb-3">
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
-        {!monthData && <span className={mutedCls}>Загрузка…</span>}
+        {!monthData && <span className={mutedCls}>Načítání…</span>}
       </div>
       {monthData && <MonthBlock data={monthData} current={current} />}
       <div className="mt-2 flex gap-x-4 gap-y-1 flex-wrap text-[13px]">
         <Link to="/global/team/salaries" className={linkCls}>
-          Зарплаты
+          Mzdy
         </Link>
         {master && (
           <Link to="/global/team/load" className={linkCls}>
-            Загрузка
+            Vytížení
           </Link>
         )}
         {card.position !== 'master' && (
           <Link to="/upsell" className={linkCls}>
-            Дозаписи
+            Dozápisy
           </Link>
         )}
       </div>
 
-      {master && !key && <div className={`mt-4 ${hintCls}`}>У мастера нет колонки календаря — истории визитов нет.</div>}
+      {master && !key && <div className={`mt-4 ${hintCls}`}>Master nemá sloupec v kalendáři — historie návštěv není.</div>}
       {master && key && <HistoryBlock data={history} />}
     </div>
   )
@@ -137,21 +136,21 @@ function MonthBlock({ data, current }: { data: MonthMetrics; current: boolean })
     const { work, admin, combined, manager } = rows.data
     if (combined) {
       tiles.push(
-        <Tile key="c-clients" label="Клиентов" value={combined.countClient} />,
-        <Tile key="c-sum" label="Доля мастера" value={kc(combined.sum)} sub={combined.sumTip ? `+ чаевые ${kc(combined.sumTip)}` : undefined} />,
-        <Tile key="c-hours" label="Часов админом" value={dec(combined.hours)} sub={`за часы ${kc(combined.adminEarnings)}`} />,
+        <Tile key="c-clients" label="Klientů" value={combined.countClient} />,
+        <Tile key="c-sum" label="Podíl mastera" value={kc(combined.sum)} sub={combined.sumTip ? `+ spropitné ${kc(combined.sumTip)}` : undefined} />,
+        <Tile key="c-hours" label="Hodin jako administrátorka" value={dec(combined.hours)} sub={`za hodiny ${kc(combined.adminEarnings)}`} />,
       )
     } else if (manager) {
-      tiles.push(<Tile key="m-fixed" label="Оклад" value={kc(manager.fixed)} sub={manager.fixedMissing ? 'оклад не задан' : undefined} />)
-      if (manager.countClient) tiles.push(<Tile key="m-sum" label="Доля мастера" value={kc(manager.sum)} sub={`клиентов ${manager.countClient}`} />)
+      tiles.push(<Tile key="m-fixed" label="Měsíční plat" value={kc(manager.fixed)} sub={manager.fixedMissing ? 'měsíční plat není zadán' : undefined} />)
+      if (manager.countClient) tiles.push(<Tile key="m-sum" label="Podíl mastera" value={kc(manager.sum)} sub={`klientů ${manager.countClient}`} />)
     } else {
       if (work) {
         tiles.push(
-          <Tile key="w-clients" label="Клиентов" value={work.countClient} />,
-          <Tile key="w-sum" label="Доля мастера" value={kc(work.sum)} sub={work.sumTip ? `+ чаевые ${kc(work.sumTip)}` : undefined} />,
+          <Tile key="w-clients" label="Klientů" value={work.countClient} />,
+          <Tile key="w-sum" label="Podíl mastera" value={kc(work.sum)} sub={work.sumTip ? `+ spropitné ${kc(work.sumTip)}` : undefined} />,
         )
       }
-      if (admin) tiles.push(<Tile key="a-hours" label="Часов" value={dec(admin.sum)} sub={`за часы ${kc(admin.earned)}`} />)
+      if (admin) tiles.push(<Tile key="a-hours" label="Hodin" value={dec(admin.sum)} sub={`za hodiny ${kc(admin.earned)}`} />)
     }
   }
   if (data.load?.ok && data.load.data) {
@@ -159,9 +158,9 @@ function MonthBlock({ data, current }: { data: MonthMetrics; current: boolean })
     tiles.push(
       <Tile
         key="load"
-        label="Загрузка"
+        label="Vytížení"
         value={pct(current ? l.pastPct : l.pct)}
-        sub={`${current ? 'по прошедшим дням · ' : ''}рабочих дней ${l.workingDays}`}
+        sub={`${current ? 'podle uplynulých dnů · ' : ''}pracovních dnů ${l.workingDays}`}
       />,
     )
   }
@@ -170,17 +169,17 @@ function MonthBlock({ data, current }: { data: MonthMetrics; current: boolean })
     tiles.push(
       <Tile
         key="upsell"
-        label="Дозаписи"
+        label="Dozápisy"
         value={u ? u.booked : 0}
-        sub={u ? `отказ ${u.declined} · не предлагали ${u.notOffered}` : 'отметок нет'}
+        sub={u ? `odmítnuto ${u.declined} · nenabídnuto ${u.notOffered}` : 'bez označení'}
       />,
     )
   }
 
   const errors = [
-    !rows.ok && `зарплаты: ${rows.error}`,
-    data.load && !data.load.ok && `загрузка: ${data.load.error}`,
-    data.upsell && !data.upsell.ok && `дозаписи: ${data.upsell.error}`,
+    !rows.ok && `mzdy: ${rows.error}`,
+    data.load && !data.load.ok && `vytížení: ${data.load.error}`,
+    data.upsell && !data.upsell.ok && `dozápisy: ${data.upsell.error}`,
   ].filter(Boolean)
 
   return (
@@ -190,10 +189,10 @@ function MonthBlock({ data, current }: { data: MonthMetrics; current: boolean })
           {tiles}
         </div>
       )}
-      {noRow && <div className={`${tiles.length ? 'mt-2 ' : ''}${hintCls}`}>За этот месяц в зарплатах строки нет.</div>}
+      {noRow && <div className={`${tiles.length ? 'mt-2 ' : ''}${hintCls}`}>Za tento měsíc ve mzdách není řádek.</div>}
       {errors.length > 0 && (
         <div className="mt-2 text-[12.5px] font-semibold text-neg" role="alert">
-          Не удалось загрузить — {errors.join('; ')}
+          Nepodařilo se načíst — {errors.join('; ')}
         </div>
       )}
     </>
@@ -201,27 +200,27 @@ function MonthBlock({ data, current }: { data: MonthMetrics; current: boolean })
 }
 
 function HistoryBlock({ data }: { data: HistoryMetrics | null }) {
-  if (!data) return <div className={`mt-4 ${mutedCls}`}>История визитов: загрузка…</div>
+  if (!data) return <div className={`mt-4 ${mutedCls}`}>Historie návštěv: načítání…</div>
   const r = data.retention
   return (
     <div className="mt-5" data-testid="staff-metrics-history">
-      <div className="text-[13px] font-extrabold text-ink mb-2">Визиты по месяцам (по ценам броней)</div>
+      <div className="text-[13px] font-extrabold text-ink mb-2">Návštěvy po měsících (podle cen rezervací)</div>
       {data.months.ok ? (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px] border-collapse">
             <thead>
               <tr>
-                <th className={`${colHeadCls} text-left py-1.5 pr-3`}>Месяц</th>
-                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Визитов</th>
-                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Сумма броней</th>
-                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Средний чек</th>
-                <th className={`${colHeadCls} text-right py-1.5 pl-2`}>Отмены и неявки</th>
+                <th className={`${colHeadCls} text-left py-1.5 pr-3`}>Měsíc</th>
+                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Návštěv</th>
+                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Částka rezervací</th>
+                <th className={`${colHeadCls} text-right py-1.5 px-2`}>Průměrná útrata</th>
+                <th className={`${colHeadCls} text-right py-1.5 pl-2`}>Zrušené a no-show</th>
               </tr>
             </thead>
             <tbody>
               {data.months.data.map((m) => (
                 <tr key={m.month} className="border-t border-line-soft font-semibold text-ink-body">
-                  <td className="py-1.5 pr-3 whitespace-nowrap">{monthLabelRu(m.month)}</td>
+                  <td className="py-1.5 pr-3 whitespace-nowrap">{monthLabelCs(m.month)}</td>
                   <td className="py-1.5 px-2 text-right">{m.visits || '—'}</td>
                   <td className="py-1.5 px-2 text-right whitespace-nowrap">{m.visits ? kc(m.revenue) : '—'}</td>
                   <td className="py-1.5 px-2 text-right whitespace-nowrap">{m.avgCheck == null ? '—' : kc(m.avgCheck)}</td>
@@ -232,23 +231,23 @@ function HistoryBlock({ data }: { data: HistoryMetrics | null }) {
           </table>
         </div>
       ) : (
-        <div className="text-[12.5px] font-semibold text-neg">Не удалось загрузить историю: {data.months.error}</div>
+        <div className="text-[12.5px] font-semibold text-neg">Nepodařilo se načíst historii: {data.months.error}</div>
       )}
 
-      <div className="text-[13px] font-extrabold text-ink mt-5 mb-2">Возвращаемость новых клиентов</div>
+      <div className="text-[13px] font-extrabold text-ink mt-5 mb-2">Návratnost nových klientů</div>
       {!r.ok ? (
-        <div className="text-[12.5px] font-semibold text-neg">Не удалось загрузить: {r.error}</div>
+        <div className="text-[12.5px] font-semibold text-neg">Nepodařilo se načíst: {r.error}</div>
       ) : !r.data ? (
-        <div className={hintCls}>Новых клиентов с первым визитом у этого мастера нет.</div>
+        <div className={hintCls}>Žádní noví klienti s první návštěvou u tohoto mastera.</div>
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <Tile label="Вернулись за 30 дн." value={pct(r.data.r30.pct)} sub={`из ${r.data.r30.eligible}`} />
-            <Tile label="за 60 дн." value={pct(r.data.r60.pct)} sub={`из ${r.data.r60.eligible}`} />
-            <Tile label="за 90 дн." value={pct(r.data.r90.pct)} sub={`из ${r.data.r90.eligible}`} />
-            <Tile label="к тому же мастеру, 90 дн." value={pct(r.data.same90.pct)} sub={`из ${r.data.same90.eligible}`} />
+            <Tile label="Vrátili se do 30 dní" value={pct(r.data.r30.pct)} sub={`z ${r.data.r30.eligible}`} />
+            <Tile label="do 60 dní" value={pct(r.data.r60.pct)} sub={`z ${r.data.r60.eligible}`} />
+            <Tile label="do 90 dní" value={pct(r.data.r90.pct)} sub={`z ${r.data.r90.eligible}`} />
+            <Tile label="ke stejnému masterovi, 90 dní" value={pct(r.data.same90.pct)} sub={`z ${r.data.same90.eligible}`} />
           </div>
-          <div className={`mt-2 ${hintCls}`}>Клиент считается новым у мастера своего первого визита в салон; «вернулся» — любой следующий визит.</div>
+          <div className={`mt-2 ${hintCls}`}>Klient se počítá jako nový u mastera své první návštěvy salonu; „vrátil se“ — jakákoli další návštěva.</div>
         </>
       )}
     </div>

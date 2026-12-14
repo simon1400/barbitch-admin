@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { badgeMutedCls, badgeNegCls, badgeWarnCls, hintCls, kickerCls, pageShellCls } from '../../ui/kit'
-import { fmtCsDate } from '../../utils/date'
+import { fmtCsDate, daysText } from '../../utils/date'
 import { worksAsMaster } from '../../lib/worksAsMaster'
 import {
   DOC_KIND_LABEL,
@@ -45,13 +45,13 @@ export default function MyCardPage() {
     <div className={pageShellCls} data-testid="my-card">
       <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
         <div>
-          <div className={kickerCls}>Только просмотр</div>
-          <h1 className="text-[24px] leading-[1.2] font-extrabold text-ink">Мои данные</h1>
+          <div className={kickerCls}>Jen k nahlédnutí</div>
+          <h1 className="text-[24px] leading-[1.2] font-extrabold text-ink">Moje údaje</h1>
         </div>
         <RefreshButton onClick={() => void load()} loading={loading} />
       </div>
       <div className={`mb-3.5 ${hintCls}`} data-testid="my-card-note">
-        Если что-то неверно — скажите руководству салона, они исправят.
+        Pokud je něco špatně — řekněte to vedení salonu, opraví to.
       </div>
 
       {!card ? (
@@ -76,7 +76,7 @@ export default function MyCardPage() {
                   <span className="block mt-0.5 text-[13px] font-semibold text-ink-soft">
                     {positionLabel(card.position)}
                     {worksAsMaster(card) && card.tier === 'junior' ? ' · junior' : ''}
-                    {card.hiredAt ? ` · работаете с ${fmtCsDate(card.hiredAt)}` : ''}
+                    {card.hiredAt ? ` · pracujete od ${fmtCsDate(card.hiredAt)}` : ''}
                   </span>
                 </span>
               </span>
@@ -84,33 +84,33 @@ export default function MyCardPage() {
             testId="my-card-header"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <Field label="Договор">{contractText(card.contracts.current)}</Field>
+              <Field label="Smlouva">{contractText(card.contracts.current)}</Field>
               {card.contracts.current?.type === 'hpp' && card.contracts.current.probationUntil && (
-                <Field label="Испытательный срок">до {fmtCsDate(card.contracts.current.probationUntil)}</Field>
+                <Field label="Zkušební doba">do {fmtCsDate(card.contracts.current.probationUntil)}</Field>
               )}
               {card.contracts.current?.type === 'ico' && <Field label="IČO">{card.contracts.current.ico || '—'}</Field>}
               {worksAsMaster(card) && (
-                <Field label="Доля от услуг">{card.pay.ratePercent == null ? '—' : `${card.pay.ratePercent} %`}</Field>
+                <Field label="Podíl ze služeb">{card.pay.ratePercent == null ? '—' : `${card.pay.ratePercent} %`}</Field>
               )}
               {card.position !== 'master' && (
-                <Field label="Ставка">{card.pay.currentRate ? rateText({ ...card.pay.currentRate, to: null }) : '—'}</Field>
+                <Field label="Sazba">{card.pay.currentRate ? rateText({ ...card.pay.currentRate, to: null }) : '—'}</Field>
               )}
             </div>
           </SectionCard>
 
-          <SectionCard title="Личные данные" testId="my-card-private">
+          <SectionCard title="Osobní údaje" testId="my-card-private">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {PRIVATE_KEYS.map((k) => (
                 <Field key={k} label={PRIVATE_LABEL[k]}>
-                  {card.private[k] ? card.private[k] : <span className="text-ink-faint">не указано</span>}
+                  {card.private[k] ? card.private[k] : <span className="text-ink-faint">není uvedeno</span>}
                 </Field>
               ))}
             </div>
           </SectionCard>
 
-          <SectionCard title="Документы" testId="my-card-documents">
+          <SectionCard title="Dokumenty" testId="my-card-documents">
             {card.documents.length === 0 ? (
-              <div className="text-[13px] font-semibold text-ink-faint">Документов в карточке нет.</div>
+              <div className="text-[13px] font-semibold text-ink-faint">V kartě nejsou žádné dokumenty.</div>
             ) : (
               <ul className="m-0 p-0 list-none">
                 {card.documents.map((d, i) => (
@@ -123,19 +123,19 @@ export default function MyCardPage() {
                 ))}
               </ul>
             )}
-            <div className={`mt-2 ${hintCls}`}>Сканы хранятся у руководства; скачать их отсюда нельзя.</div>
+            <div className={`mt-2 ${hintCls}`}>Skeny jsou uložené u vedení; odsud je stáhnout nelze.</div>
           </SectionCard>
 
-          <SectionCard title="История договоров" testId="my-card-contracts">
+          <SectionCard title="Historie smluv" testId="my-card-contracts">
             {card.contracts.list.length === 0 ? (
-              <div className="text-[13px] font-semibold text-ink-faint">Договоров не внесено.</div>
+              <div className="text-[13px] font-semibold text-ink-faint">Žádné smlouvy nejsou zapsány.</div>
             ) : (
               <ul className="m-0 p-0 list-none">
                 {[...card.contracts.list].reverse().map((c, i) => (
                   <li key={`${c.type}-${c.from}`} className={`py-2 ${i ? 'border-t border-line-soft' : ''}`}>
                     <span className="text-[13.5px] font-bold text-ink">{contractText(c)}</span>
                     {c.type === 'hpp' && c.probationUntil && (
-                      <span className={`ml-2 ${hintCls}`}>испытательный до {fmtCsDate(c.probationUntil)}</span>
+                      <span className={`ml-2 ${hintCls}`}>zkušební doba do {fmtCsDate(c.probationUntil)}</span>
                     )}
                   </li>
                 ))}
@@ -149,8 +149,8 @@ export default function MyCardPage() {
 }
 
 function DocValidity({ doc }: { doc: MyDocument }) {
-  if (doc.state === 'none' || !doc.validUntil) return <span className={badgeMutedCls}>без срока</span>
-  if (doc.state === 'expired') return <span className={badgeNegCls}>истёк {fmtCsDate(doc.validUntil)}</span>
-  if (doc.state === 'soon') return <span className={badgeWarnCls}>до {fmtCsDate(doc.validUntil)} · осталось {doc.daysLeft} дн.</span>
-  return <span className={badgeMutedCls}>до {fmtCsDate(doc.validUntil)}</span>
+  if (doc.state === 'none' || !doc.validUntil) return <span className={badgeMutedCls}>bez termínu</span>
+  if (doc.state === 'expired') return <span className={badgeNegCls}>vypršel {fmtCsDate(doc.validUntil)}</span>
+  if (doc.state === 'soon') return <span className={badgeWarnCls}>do {fmtCsDate(doc.validUntil)} · zbývá {daysText(doc.daysLeft ?? 0)}</span>
+  return <span className={badgeMutedCls}>do {fmtCsDate(doc.validUntil)}</span>
 }

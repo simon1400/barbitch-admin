@@ -1,3 +1,4 @@
+import { fmtCsDate, fmtTimePrague, ymdPrague } from '../../utils/date'
 import { useState, useEffect, useCallback } from 'react'
 import { errMsg } from '../../lib/errMsg'
 import {
@@ -27,18 +28,14 @@ import { fetchReviewRequestLogs, statsFromLogs } from './fetch/reviewRequests'
 // Дата+время отправки письма как «23.08 14:05»
 const fmtSent = (iso: string): string => {
   if (!iso) return '—'
-  const d = new Date(iso)
-  return `${d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString(
-    'ru-RU',
-    { hour: '2-digit', minute: '2-digit' },
-  )}`
+  return `${fmtCsDate(ymdPrague(iso)).slice(0, 5)} ${fmtTimePrague(iso)}`
 }
 
 // строк журнала на страницу таблицы (плитки статистики считают по всем)
 const REQUESTS_PAGE_SIZE = 10
 
 const fmtDay = (ymd: string): string =>
-  ymd ? new Date(`${ymd}T12:00:00Z`).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '—'
+  fmtCsDate(ymd).slice(0, 5)
 
 // Секция журнала автописем «оставьте отзыв». Данные пишет крон Strapi
 // (api::review-request), админка их только показывает — кнопок отправки тут нет
@@ -52,56 +49,53 @@ function ReviewRequestsSection({ logs, failed }: { logs: ReviewRequestLog[]; fai
     <StatSection title={'Žádosti o recenzi (automatické e-maily)'} id={'review-requests'} count={stats.total}>
       {failed ? (
         <p className={hintCls}>
-          Журнал недоступен. Обычно это значит, что модуль ещё не задеплоен на Strapi
-          или у API-токена нет прав на коллекцию «Review request logs».
+          Deník není dostupný. Obvykle to znamená, že modul ještě není nasazen na Strapi nebo že API token nemá práva na kolekci „Review request logs“.
         </p>
       ) : logs.length === 0 ? (
         <p className={hintCls}>
-          Писем пока не отправлено. Рассылка включается переменной REVIEW_REQUEST_ENABLED=true
-          в .env Strapi — до этого крон молчит. Письмо уходит вечером после визита клиенткам
-          с 2+ посещениями, не чаще раза в год на человека.
+          Zatím nebyl odeslán žádný e-mail. Rozesílání se zapíná proměnnou REVIEW_REQUEST_ENABLED=true v .env Strapi — do té doby cron mlčí. E-mail odchází večer po návštěvě klientkám s 2 a více návštěvami, nejvýše jednou ročně na osobu.
         </p>
       ) : (
         <>
           <div className={'grid gap-2.5 mb-4 grid-cols-2 md:grid-cols-4'}>
             <div className={tileCls}>
-              <div className={tileLabelCls}>Всего</div>
+              <div className={tileLabelCls}>Celkem</div>
               <div className={tileValueCls}>{stats.total}</div>
-              <div className={tileSubCls}>писем отправлено</div>
+              <div className={tileSubCls}>odeslaných e-mailů</div>
             </div>
             <div className={tileCls}>
-              <div className={tileLabelCls}>За 30 дней</div>
+              <div className={tileLabelCls}>Za 30 dní</div>
               <div className={tileValueCls}>{stats.last30}</div>
-              <div className={tileSubCls}>≈ {(stats.last30 / 30).toFixed(1)} в день</div>
+              <div className={tileSubCls}>≈ {(stats.last30 / 30).toFixed(1)} denně</div>
             </div>
             <div className={tileCls}>
-              <div className={tileLabelCls}>За 7 дней</div>
+              <div className={tileLabelCls}>Za 7 dní</div>
               <div className={tileValueCls}>{stats.last7}</div>
-              <div className={tileSubCls}>последняя неделя</div>
+              <div className={tileSubCls}>poslední týden</div>
             </div>
             <div className={tileCls}>
-              <div className={tileLabelCls}>Визитов у адресатов</div>
+              <div className={tileLabelCls}>Návštěv u adresátek</div>
               <div className={tileValueCls}>
                 {stats.avgVisits == null ? '—' : stats.avgVisits.toFixed(1)}
               </div>
-              <div className={tileSubCls}>в среднем на клиента</div>
+              <div className={tileSubCls}>průměrně na klienta</div>
             </div>
           </div>
 
           <TableWrapper
             additionalInfo={
-              'Сколько из этих писем превратилось в отзывы, Google не сообщает — связь «отзыв → клиент» он не отдаёт. Ориентир — рост числа отзывов на профиле.'
+              'Kolik z těchto e-mailů vedlo k recenzi, Google nesděluje — vazbu „recenze → klient“ neposkytuje. Vodítkem je růst počtu recenzí na profilu.'
             }
           >
             <table className={'w-full border-collapse min-w-[560px]'}>
               <thead>
                 <tr>
-                  <Cell asHeader title={'Отправлено'} />
-                  <Cell asHeader title={'Клиент'} />
-                  <Cell asHeader title={'Визит'} />
-                  <Cell asHeader title={'Визитов'} className={'w-px'} />
-                  <Cell asHeader title={'Услуга'} />
-                  <Cell asHeader title={'Мастер'} />
+                  <Cell asHeader title={'Odesláno'} />
+                  <Cell asHeader title={'Klient'} />
+                  <Cell asHeader title={'Návštěva'} />
+                  <Cell asHeader title={'Návštěv'} className={'w-px'} />
+                  <Cell asHeader title={'Služba'} />
+                  <Cell asHeader title={'Master'} />
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +117,7 @@ function ReviewRequestsSection({ logs, failed }: { logs: ReviewRequestLog[]; fai
             total={logs.length}
             pageSize={REQUESTS_PAGE_SIZE}
             onPage={setPage}
-            unit={'писем'}
+            unit={'e-mailů'}
           />
         </>
       )}

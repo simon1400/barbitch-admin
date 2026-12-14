@@ -31,11 +31,11 @@ const START = '2026-09-19'
 const whiteTileCls = `${cardCls} px-4 py-[13px]`
 type Preset = '30' | 'month' | 'prev' | 'all' | 'custom'
 const PRESETS: [Preset, string][] = [
-  ['30', '30 дней'],
-  ['month', 'Этот месяц'],
-  ['prev', 'Прошлый месяц'],
-  ['all', 'Всё время'],
-  ['custom', 'Свой период'],
+  ['30', '30 dní'],
+  ['month', 'Tento měsíc'],
+  ['prev', 'Minulý měsíc'],
+  ['all', 'Za celou dobu'],
+  ['custom', 'Vlastní období'],
 ]
 
 const presetRange = (p: Exclude<Preset, 'custom'>): { from: string; to: string } => {
@@ -75,7 +75,7 @@ export default function AdEconomicsTab() {
       setData(res)
       setLoadedAt(Date.now())
     } catch (e) {
-      if (id === seq.current) setError(e instanceof Error ? e.message : 'Не удалось загрузить')
+      if (id === seq.current) setError(e instanceof Error ? e.message : 'Nepodařilo se načíst')
     } finally {
       if (id === seq.current) setLoading(false)
     }
@@ -110,9 +110,9 @@ export default function AdEconomicsTab() {
           ))}
           {preset === 'custom' && (
             <span className="flex items-center gap-1.5">
-              <input type="date" aria-label="С" className={`${inputCls} !py-1.5 !text-[13px]`} value={range.from} min={START} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} data-from />
+              <input type="date" aria-label="Od" className={`${inputCls} !py-1.5 !text-[13px]`} value={range.from} min={START} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} data-from />
               <span className={mutedCls}>—</span>
-              <input type="date" aria-label="По" className={`${inputCls} !py-1.5 !text-[13px]`} value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} data-to />
+              <input type="date" aria-label="Do" className={`${inputCls} !py-1.5 !text-[13px]`} value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} data-to />
             </span>
           )}
         </div>
@@ -120,7 +120,7 @@ export default function AdEconomicsTab() {
       </div>
 
       {error && <div className={`${hintCls} text-neg mb-3`}>{error}</div>}
-      {loading && !data && <div className="text-ink-soft py-8 text-center">Загрузка…</div>}
+      {loading && !data && <div className="text-ink-soft py-8 text-center">Načítání…</div>}
 
       {data && t && s && (
         <div className={loading ? 'opacity-60 transition-opacity' : ''}>
@@ -130,45 +130,45 @@ export default function AdEconomicsTab() {
                 const f = data.freshness[k]
                 return (
                   <div key={k}>
-                    {PLATFORM_LABEL[k]}: нет расхода за {f.missing} дн. ({fmtCsDate(f.missingFrom)}
+                    {PLATFORM_LABEL[k]}: chybí výdaje za {f.missing} dní ({fmtCsDate(f.missingFrom)}
                     {f.missingTo !== f.missingFrom && ` – ${fmtCsDate(f.missingTo)}`}).
                   </div>
                 )
               })}
-              Пока расход неполный, реклама выглядит выгоднее, чем есть. Ввести его можно ниже, в «Откуда расход».
+              Dokud nejsou výdaje úplné, vypadá reklama výhodněji, než je. Doplnit je můžete níže v části „Odkud jsou výdaje“.
             </div>
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-3.5">
             <div className={whiteTileCls} data-tile="result">
-              <div className={tileLabelCls}>Окупаемость</div>
+              <div className={tileLabelCls}>Návratnost</div>
               <div className={`${tileValueBaseCls} ${resultCls(t.result)}`}>{signedKc(t.result)}</div>
-              <div className={tileSubCls}>{p ? `было ${signedKc(p.result)}` : 'маржа минус реклама'}</div>
+              <div className={tileSubCls}>{p ? `bylo ${signedKc(p.result)}` : 'marže minus reklama'}</div>
             </div>
             <div className={whiteTileCls} data-tile="pno">
               <div className={tileLabelCls}>PNO</div>
               <div className={tileValueCls}>{pctText(t.pno)}</div>
               <div className={tileSubCls}>
-                {p ? `было ${pctText(p.pno)} · ` : ''}цель {s.targetFrom}–{s.targetTo} %
+                {p ? `bylo ${pctText(p.pno)} · ` : ''}cíl {s.targetFrom}–{s.targetTo} %
               </div>
             </div>
             <div className={whiteTileCls} data-tile="spend">
-              <div className={tileLabelCls}>Расход</div>
+              <div className={tileLabelCls}>Výdaje</div>
               <div className={tileValueCls}>{kc(t.spend)}</div>
-              <div className={tileSubCls}>{p ? `было ${kc(p.spend)}` : `Google ${kc(data.platforms.google.spend)} · Meta ${kc(data.platforms.meta.spend)}`}</div>
+              <div className={tileSubCls}>{p ? `bylo ${kc(p.spend)}` : `Google ${kc(data.platforms.google.spend)} · Meta ${kc(data.platforms.meta.spend)}`}</div>
             </div>
             <div className={whiteTileCls} data-tile="new">
-              <div className={tileLabelCls}>Новые клиентки</div>
+              <div className={tileLabelCls}>Nové klientky</div>
               <div className={tileValueCls}>{num(t.newClients)}</div>
               <div className={tileSubCls}>
-                {kcOrDash(t.cac)} за одну{p ? ` · было ${num(p.newClients)}` : ''}
+                {kcOrDash(t.cac)} za jednu{p ? ` · bylo ${num(p.newClients)}` : ''}
               </div>
             </div>
           </div>
 
           <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="summary">
             <div className="flex items-baseline justify-between gap-3 flex-wrap mb-2.5">
-              <h2 className={cardTitleCls}>Как получился итог</h2>
+              <h2 className={cardTitleCls}>Jak vznikl výsledek</h2>
               <span className={mutedCls}>
                 {fmtCsDate(data.from)} – {fmtCsDate(data.to)}
               </span>
@@ -176,14 +176,14 @@ export default function AdEconomicsTab() {
             <dl className="m-0 flex flex-col gap-1.5 text-[13.5px]">
               {(
                 [
-                  ['Выручка из рекламы', kc(t.revenue), ''],
-                  ['из неё повторные визиты новых клиенток', kc(t.repeatDone + t.repeatActive), 'sub'],
-                  ['из неё ещё в календаре', kc(t.revenueActive + t.repeatActive), 'sub'],
-                  [`Остаётся салону${t.marginPct != null ? `, ${pctText(t.marginPct)}` : ''}`, kc(t.margin), ''],
-                  ['Расход на рекламу', kc(-t.spend), ''],
-                  ['Итог без гонораров', signedKc(t.result), t.result < 0 ? 'neg' : 'pos'],
-                  ['Агентство и прочий маркетинг', kc(-data.fees.total), ''],
-                  ['Итог с гонорарами', signedKc(t.resultWithFees), t.resultWithFees < 0 ? 'neg' : 'pos'],
+                  ['Tržby z reklamy', kc(t.revenue), ''],
+                  ['z toho opakované návštěvy nových klientek', kc(t.repeatDone + t.repeatActive), 'sub'],
+                  ['z toho ještě v kalendáři', kc(t.revenueActive + t.repeatActive), 'sub'],
+                  [`Zůstává salonu${t.marginPct != null ? `, ${pctText(t.marginPct)}` : ''}`, kc(t.margin), ''],
+                  ['Výdaje na reklamu', kc(-t.spend), ''],
+                  ['Výsledek bez honorářů', signedKc(t.result), t.result < 0 ? 'neg' : 'pos'],
+                  ['Agentura a ostatní marketing', kc(-data.fees.total), ''],
+                  ['Výsledek s honoráři', signedKc(t.resultWithFees), t.resultWithFees < 0 ? 'neg' : 'pos'],
                 ] as [string, string, '' | 'sub' | 'neg' | 'pos'][]
               ).map(([label, value, kind]) => (
                 <div key={label} className={`flex justify-between gap-3 ${kind === 'sub' ? 'pl-3 text-[12.5px]' : ''} ${kind === 'neg' || kind === 'pos' ? 'border-t border-line-soft pt-1.5' : ''}`}>
@@ -194,7 +194,7 @@ export default function AdEconomicsTab() {
             </dl>
             {data.fees.items.length > 0 && (
               <details className="mt-3 text-[12.5px] text-ink-body" data-fees>
-                <summary className="cursor-pointer font-bold text-ink-muted">Что вошло в гонорары ({data.fees.items.length})</summary>
+                <summary className="cursor-pointer font-bold text-ink-muted">Co je zahrnuto v honorářích ({data.fees.items.length})</summary>
                 <ul className="m-0 mt-1.5 pl-4 list-disc">
                   {data.fees.items.map((f, i) => (
                     <li key={i}>
@@ -205,8 +205,8 @@ export default function AdEconomicsTab() {
               </details>
             )}
             <div className={`${hintCls} mt-3`}>
-              Граница прибыли — PNO {pctText(t.marginPct)}: если реклама забирает больше, она в минусе.
-              {t.ltv != null && ` Новая клиентка в среднем приносит ${kc(t.ltv)} выручки, вернулись ${t.returned} из ${t.newClients} (коррекции не в счёт).`}
+              Hranice zisku — PNO {pctText(t.marginPct)}: pokud reklama spotřebuje víc, je ve ztrátě.
+              {t.ltv != null && ` Nová klientka průměrně přinese tržby ${kc(t.ltv)}, vrátilo se ${t.returned} z ${t.newClients} (korekce se nepočítají).`}
             </div>
           </section>
 
@@ -216,7 +216,7 @@ export default function AdEconomicsTab() {
 
           {data.vouchers.length > 0 && (
             <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="vouchers">
-              <h2 className={`${cardTitleCls} mb-2.5`}>Ваучеры, купленные на сайте</h2>
+              <h2 className={`${cardTitleCls} mb-2.5`}>Vouchery koupené na webu</h2>
               {data.vouchers.map((v) => (
                 <div key={v.label} className="flex justify-between gap-3 text-[13.5px] font-semibold text-ink-body py-0.5">
                   <span>{v.label}</span>
@@ -225,7 +225,7 @@ export default function AdEconomicsTab() {
                   </span>
                 </div>
               ))}
-              <div className={`${hintCls} mt-2`}>В окупаемость не входят: выручка появится, когда по ваучеру придут.</div>
+              <div className={`${hintCls} mt-2`}>Do návratnosti se nepočítají: tržby vzniknou, až bude voucher uplatněn.</div>
             </section>
           )}
 
@@ -233,11 +233,7 @@ export default function AdEconomicsTab() {
           <SettingsCard settings={s} onSaved={load} />
 
           <div className={hintCls}>
-            <b>Как считается.</b> Берутся брони, созданные за период, у которых первый заход на сайт был из рекламы Google или Meta. К ним добавлены
-            все следующие визиты новых клиенток, даже если записал администратор. «Остаётся салону» — для закрытых визитов по факту: доля салона минус
-            DPH с оплаты картой и материалы ({Math.round(data.averages.materials * 1000) / 10} % оборота за последние 90 дней). Для будущих визитов — по
-            ставке мастера; таких {pctText(t.estimatedPct)} выручки. Аренда и зарплаты администраторов не вычитаются. Ссылка в профиле Instagram
-            рекламой не считается. В гонорары входят «Затраты» категории «Маркетинг», кроме Google ADS и Meta ADS.
+            <b>Jak se to počítá.</b> Berou se rezervace vytvořené v daném období, u nichž první vstup na web byl z reklamy Google nebo Meta. K nim se přičítají všechny další návštěvy nových klientek, i když je zapsala administrátorka. „Zůstává salonu“ — u uzavřených návštěv podle skutečnosti: podíl salonu minus DPH z plateb kartou a materiál ({Math.round(data.averages.materials * 1000) / 10} % obratu za posledních 90 dní). U budoucích návštěv podle sazby mastera; ty tvoří {pctText(t.estimatedPct)} tržeb. Nájem a mzdy administrátorek se neodečítají. Odkaz v profilu Instagramu se za reklamu nepovažuje. Do honorářů patří „Náklady“ z kategorie „Marketing“ kromě Google ADS a Meta ADS.
           </div>
         </div>
       )}

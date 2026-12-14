@@ -52,7 +52,7 @@ export default function SleepingTab() {
       setLastSent(buildLastSentMap(logs))
       setCampaigns(await getCampaignResults(logs).catch(() => []))
     } catch {
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -154,7 +154,7 @@ export default function SleepingTab() {
       <div className="mb-6 flex justify-between items-center gap-3 flex-wrap">
         <div className="flex items-center gap-3 flex-wrap">
           <label className="flex items-center gap-2 text-sm text-ink-body">
-            Не были более
+            Nebyli déle než
             <select
               value={minDays}
               onChange={(e) => setMinDays(Number(e.target.value))}
@@ -162,13 +162,13 @@ export default function SleepingTab() {
             >
               {DAY_OPTIONS.map((d) => (
                 <option key={d} value={d}>
-                  {d} дней
+                  {d} dní
                 </option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm text-ink-body">
-            но менее
+            ale méně než
             <select
               value={maxDays}
               onChange={(e) => setMaxDays(Number(e.target.value))}
@@ -176,13 +176,13 @@ export default function SleepingTab() {
             >
               {MAX_DAY_OPTIONS.map((d) => (
                 <option key={d} value={d}>
-                  {d === 0 ? 'без лимита' : `${d} дней`}
+                  {d === 0 ? 'bez limitu' : `${d} dní`}
                 </option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm text-ink-body">
-            Мин. визитов
+            Min. návštěv
             <select
               value={minVisits}
               onChange={(e) => setMinVisits(Number(e.target.value))}
@@ -197,26 +197,24 @@ export default function SleepingTab() {
           </label>
         </div>
         <span className="text-xs text-ink-faint">
-          Клиенты без будущей брони · деньги = сумма цен состоявшихся визитов
+          Klienti bez budoucí rezervace · peníze = součet cen uskutečněných návštěv
         </span>
       </div>
 
       {campaigns.length > 0 && (
-        <StatSection title="Результаты кампаний" id="campaign-results" defaultOpen>
+        <StatSection title="Výsledky kampaní" id="campaign-results" defaultOpen>
           <p className="text-xs text-ink-faint mb-4">
-            «Записались» = у получателя появилась активная бронь с датой ПОСЛЕ отправки письма
-            (на момент отправки будущих броней не было — значит запись пришла после кампании).
-            No-show не считается.
+            „Objednali se“ = příjemce má aktivní rezervaci s datem PO odeslání e-mailu (v okamžiku odeslání žádnou budoucí rezervaci neměl — rezervace tedy přišla po kampani). No-show se nepočítá.
           </p>
           <TableWrapper>
             <table className="w-full text-left min-w-[620px]">
               <thead>
                 <tr>
-                  <Cell title="Отправлено" asHeader />
-                  <Cell title="Шаблон" asHeader />
-                  <Cell title="Фильтр" asHeader />
-                  <Cell title="Получателей" asHeader />
-                  <Cell title="Записались" asHeader />
+                  <Cell title="Odesláno" asHeader />
+                  <Cell title="Šablona" asHeader />
+                  <Cell title="Filtr" asHeader />
+                  <Cell title="Příjemců" asHeader />
+                  <Cell title="Objednali se" asHeader />
                 </tr>
               </thead>
               <tbody>
@@ -238,7 +236,7 @@ export default function SleepingTab() {
         </StatSection>
       )}
 
-      <StatSection title="Спящие клиенты" id="sleeping-clients" defaultOpen>
+      <StatSection title="Spící klienti" id="sleeping-clients" defaultOpen>
         {loading ? (
           <div className="text-ink-soft py-8 text-center">Načítání…</div>
         ) : error ? (
@@ -247,17 +245,17 @@ export default function SleepingTab() {
           <>
             <div className="flex gap-4 flex-wrap mb-4">
               <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-                <div className="text-xs text-ink-faint">Спящих клиентов</div>
+                <div className="text-xs text-ink-faint">Spících klientů</div>
                 <div className="text-2xl font-bold text-brand">{rows.length}</div>
               </div>
               <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-                <div className="text-xs text-ink-faint">Принесли всего</div>
+                <div className="text-xs text-ink-faint">Přinesli celkem</div>
                 <div className="text-2xl font-bold text-ink">
                   {kcNum(totalSpent)} Kč
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm px-4 py-3">
-                <div className="text-xs text-ink-faint">С телефоном</div>
+                <div className="text-xs text-ink-faint">S telefonem</div>
                 <div className="text-2xl font-bold text-ink">{phones.length}</div>
               </div>
               <div className="flex items-center gap-2 ml-auto flex-wrap">
@@ -267,7 +265,7 @@ export default function SleepingTab() {
                   disabled={selectedRecipients.length === 0}
                   className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold shadow-sm hover:opacity-90 disabled:opacity-40"
                 >
-                  Отправить email ({selectedRecipients.length})
+                  Odeslat e-mail ({selectedRecipients.length})
                 </button>
                 <button
                   type="button"
@@ -275,7 +273,7 @@ export default function SleepingTab() {
                   disabled={!phones.length}
                   className="px-4 py-2 rounded-lg border border-line-btn bg-white text-sm font-semibold shadow-sm hover:bg-surface-hover disabled:opacity-40"
                 >
-                  {copied ? 'Скопировано ✓' : 'Копировать телефоны'}
+                  {copied ? 'Zkopírováno ✓' : 'Zkopírovat telefony'}
                 </button>
                 <button
                   type="button"
@@ -283,14 +281,14 @@ export default function SleepingTab() {
                   disabled={!rows.length}
                   className="px-4 py-2 rounded-lg border border-line-btn bg-white text-sm font-semibold shadow-sm hover:bg-surface-hover disabled:opacity-40"
                 >
-                  Экспорт CSV
+                  Export CSV
                 </button>
               </div>
             </div>
 
             {rows.length === 0 ? (
               <div className="text-ink-soft py-8 text-center">
-                По выбранным фильтрам спящих клиентов нет.
+                Vybraným filtrům neodpovídají žádní spící klienti.
               </div>
             ) : (
               <TableWrapper>
@@ -303,16 +301,16 @@ export default function SleepingTab() {
                           checked={allEmailableChecked}
                           onChange={toggleAll}
                           className="w-4 h-4 accent-pink-600 cursor-pointer"
-                          title="Выбрать всех с email"
+                          title="Vybrat všechny s e-mailem"
                         />
                       </th>
-                      <Cell title="Клиент" asHeader />
-                      <Cell title="Телефон" asHeader />
-                      <Cell title="Визитов" asHeader />
-                      <Cell title="Последний визит" asHeader />
-                      <Cell title="Мастер" asHeader />
-                      <Cell title="Принёс" asHeader />
-                      <Cell title="Писали" asHeader />
+                      <Cell title="Klient" asHeader />
+                      <Cell title="Telefon" asHeader />
+                      <Cell title="Návštěv" asHeader />
+                      <Cell title="Poslední návštěva" asHeader />
+                      <Cell title="Master" asHeader />
+                      <Cell title="Přinesl" asHeader />
+                      <Cell title="Psáno" asHeader />
                     </tr>
                   </thead>
                   <tbody>
@@ -332,7 +330,7 @@ export default function SleepingTab() {
                   total={rows.length}
                   pageSize={PAGE_SIZE}
                   onPage={setPage}
-                  unit={"клиентов"}
+                  unit={"klientů"}
                 />
               </TableWrapper>
             )}

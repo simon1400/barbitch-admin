@@ -20,8 +20,8 @@ export function ConflictList({ rows, title }: { rows: TimeOffConflict[]; title: 
               {c.time ? ` ${c.time}` : ''}
             </Link>
             {' · '}
-            {c.client || 'без имени'}
-            {c.internal ? ' (интерная)' : ''}
+            {c.client || 'bez jména'}
+            {c.internal ? ' (interní)' : ''}
           </li>
         ))}
       </ul>

@@ -1,5 +1,5 @@
 import { strapiQuery } from '../../../../lib/strapiQuery'
-import { monthLabelRu, todayDate, ym } from '../../../../utils/date'
+import { monthLabelCs, todayDate, ym } from '../../../../utils/date'
 import { fetchAllPagesAxios } from '../../../../lib/strapiPaginate'
 
 // Отчёт по ваучерам (Strapi коллекция vouchers).
@@ -120,7 +120,7 @@ export const getVouchersReport = async (): Promise<VouchersReport> => {
     if (!row) {
       row = {
         month: m,
-        label: monthLabelRu(m),
+        label: monthLabelCs(m),
         orderedCount: 0,
         paidCount: 0,
         paidSum: 0,

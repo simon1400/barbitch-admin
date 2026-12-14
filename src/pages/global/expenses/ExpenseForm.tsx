@@ -32,6 +32,7 @@ import {
   type CostRow,
   type CostSuggestion,
   type CostVat,
+  categoryLabel,
 } from '../fetch/expenses'
 import type { CashPrefill } from './CashCheck'
 import { ReceiptList, ReceiptPicker } from './Receipts'
@@ -148,7 +149,7 @@ export function ExpenseForm({
       setDupAck(true)
       return
     }
-    if (sumNum > CONFIRM_SUM_KC && !window.confirm(`Сумма ${kc(sumNum)} — больше обычного. Всё верно?`)) return
+    if (sumNum > CONFIRM_SUM_KC && !window.confirm(`Částka ${kc(sumNum)} — víc než obvykle. Je to správně?`)) return
     setSaving(true)
     setError(null)
     try {
@@ -159,7 +160,7 @@ export function ExpenseForm({
           try {
             await uploadCostFile(created, f)
           } catch (err) {
-            fileErrors.push(`«${f.name}»: ${(err as Error).message}`)
+            fileErrors.push(`„${f.name}“: ${(err as Error).message}`)
           }
         }
         onDone({ kind: 'created', row: created, fileErrors })
@@ -167,7 +168,7 @@ export function ExpenseForm({
       }
       const changes = diffInput(row, input())
       if (Object.keys(changes).length === 0) {
-        setError('Ничего не изменилось.')
+        setError('Nic se nezměnilo.')
         return
       }
       if (isOwner) {
@@ -185,10 +186,10 @@ export function ExpenseForm({
 
   const remove = async () => {
     if (!row) return
-    const what = `«${row.name}» ${kc(row.sum)} от ${fmtCsDate(row.date)}`
+    const what = `„${row.name}“ ${kc(row.sum)} z ${fmtCsDate(row.date)}`
     const q = isOwner
-      ? `Удалить затрату ${what}? Это навсегда.`
-      : `Отправить владельцу запрос на удаление ${what}?`
+      ? `Smazat náklad ${what}? Nelze vrátit zpět.`
+      : `Odeslat majiteli žádost o smazání ${what}?`
     if (!window.confirm(q)) return
     setSaving(true)
     setError(null)
@@ -207,37 +208,36 @@ export function ExpenseForm({
     }
   }
 
-  const saveLabel = saving ? (receipts.length && !editing ? 'Сохраняю и загружаю чек…' : 'Сохраняю…') : !editing ? 'Добавить' : isOwner ? 'Сохранить' : 'Отправить на одобрение'
+  const saveLabel = saving ? (receipts.length && !editing ? 'Ukládám a nahrávám účtenku…' : 'Ukládám…') : !editing ? 'Přidat' : isOwner ? 'Uložit' : 'Odeslat ke schválení'
 
   return (
     <form onSubmit={submit} className={`${formCardCls} mb-3.5`} data-testid="expense-form">
       <h2 className={`${cardTitleCls} mb-4`}>
-        {editing ? `Затрата «${row.name}»` : 'Новая затрата'}
+        {editing ? `Náklad „${row.name}“` : 'Nový náklad'}
       </h2>
 
       {editing && (
         <div className={`${hintCls} mb-3`}>
-          Внёс: {row.author ?? 'панель Strapi'}
-          {!isOwner && ' · изменения и удаление применятся после одобрения владельца'}
+          Zapsal(a): {row.author ?? 'panel Strapi'}
+          {!isOwner && ' · změny a smazání se projeví po schválení majitelem'}
         </div>
       )}
       {fromCash && (
         <div className={`${hintCls} mb-3`} data-testid="from-cash">
-          Из кассы {fmtCsDate(fromCash.date)}: −{kc(fromCash.sum)}
-          {fromCash.name ? ` · ${fromCash.name}` : ''} — проверьте название, категорию и DPH.
+          Z pokladny {fmtCsDate(fromCash.date)}: −{kc(fromCash.sum)}
+          {fromCash.name ? ` · ${fromCash.name}` : ''} — zkontrolujte název, kategorii a DPH.
         </div>
       )}
       {locked && (
         <div role="status" className="mb-3 text-[12.5px] font-semibold text-warn">
-          По этой затрате уже есть запрос ({row.pendingRequest ? REQUEST_LABELS[row.pendingRequest.action] : ''}) —
-          дождитесь решения владельца или отзовите его.
+          K tomuto nákladu už existuje žádost ({row.pendingRequest ? REQUEST_LABELS[row.pendingRequest.action] : ''}) — počkejte na rozhodnutí majitele, nebo ji stáhněte.
         </div>
       )}
 
       <fieldset disabled={locked || saving} className="m-0 p-0 border-0 min-w-0">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <label className="block">
-            <span className={labelCls}>Дата</span>
+            <span className={labelCls}>Datum</span>
             <input
               name="date"
               type="date"
@@ -250,7 +250,7 @@ export function ExpenseForm({
             />
           </label>
           <label className="block">
-            <span className={labelCls}>Название</span>
+            <span className={labelCls}>Název</span>
             <input
               name="name"
               className={`${inputCls} w-full`}
@@ -269,30 +269,30 @@ export function ExpenseForm({
             </datalist>
           </label>
           <label className="block">
-            <span className={labelCls}>Категория</span>
+            <span className={labelCls}>Kategorie</span>
             <select
               name="category"
               className={`${inputCls} w-full`}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="">— выберите —</option>
+              <option value="">— vyberte —</option>
               {categories.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {categoryLabel(c)}
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className={labelCls}>Способ оплаты</span>
+            <span className={labelCls}>Způsob platby</span>
             <select
               name="payment"
               className={`${inputCls} w-full`}
               value={payment}
               onChange={(e) => setPayment(e.target.value as CostPayment | '')}
             >
-              <option value="">— выберите —</option>
+              <option value="">— vyberte —</option>
               {payments.map((p) => (
                 <option key={p} value={p}>
                   {PAYMENT_LABELS[p] ?? p}
@@ -301,7 +301,7 @@ export function ExpenseForm({
             </select>
           </label>
           <label className="block">
-            <span className={labelCls}>Сумма с DPH, Kč</span>
+            <span className={labelCls}>Částka s DPH, Kč</span>
             <input
               name="sum"
               inputMode="numeric"
@@ -336,7 +336,7 @@ export function ExpenseForm({
             </div>
             {vat === 'manual' ? (
               <label className="block mt-2">
-                <span className={labelCls}>Сумма без DPH, Kč</span>
+                <span className={labelCls}>Částka bez DPH, Kč</span>
                 <input
                   name="noDph"
                   inputMode="numeric"
@@ -347,13 +347,13 @@ export function ExpenseForm({
               </label>
             ) : (
               <div className={`${hintCls} mt-2`} data-testid="no-dph">
-                Без DPH: {noDphOk ? kc(noDph) : '—'}
+                Bez DPH: {noDphOk ? kc(noDph) : '—'}
               </div>
             )}
           </div>
           {showComment ? (
             <label className="block sm:col-span-2">
-              <span className={labelCls}>Комментарий (необязательно)</span>
+              <span className={labelCls}>Komentář (nepovinné)</span>
               <input
                 name="comment"
                 className={`${inputCls} w-full`}
@@ -365,7 +365,7 @@ export function ExpenseForm({
           ) : (
             <div className="sm:col-span-2">
               <button type="button" className={btnNeutralCls} onClick={() => setShowComment(true)}>
-                + Комментарий
+                + Komentář
               </button>
             </div>
           )}
@@ -385,17 +385,16 @@ export function ExpenseForm({
       {sum !== '' && !sumOk && (
         <div className="mt-2 text-[12px] font-normal text-neg">
           {Number.isFinite(sumNum) && sumNum > MAX_SUM_KC
-            ? 'Больше 300 000 Kč — проверьте, нет ли лишнего нуля.'
-            : 'Сумма — целое положительное число крон.'}
+            ? 'Více než 300 000 Kč — zkontrolujte, zda tam není nula navíc.'
+            : 'Částka — celé kladné číslo v korunách.'}
         </div>
       )}
       {vat === 'manual' && manualNoDph !== '' && !noDphOk && sumOk && (
-        <div className="mt-2 text-[12px] font-normal text-neg">Сумма без DPH — целые кроны, не больше суммы.</div>
+        <div className="mt-2 text-[12px] font-normal text-neg">Částka bez DPH — celé koruny, ne více než částka.</div>
       )}
       {duplicates.length > 0 && (
         <div role="status" data-testid="dup-warning" className="mt-3 text-[12.5px] font-semibold text-warn">
-          Похоже на дубль: {duplicates.map((d) => `«${d.name}» ${kc(d.sum)}`).join(', ')} от {fmtCsDate(date)} уже
-          есть.{dupAck ? ' Нажмите ещё раз, чтобы сохранить всё равно.' : ''}
+          Vypadá jako duplicita: {duplicates.map((d) => `„${d.name}“ ${kc(d.sum)}`).join(', ')} ze dne {fmtCsDate(date)} už existuje.{dupAck ? ' Klikněte znovu, pokud chcete přesto uložit.' : ''}
         </div>
       )}
       {error && (
@@ -409,18 +408,18 @@ export function ExpenseForm({
           {saveLabel}
         </button>
         <button type="button" className={btnNeutralCls} onClick={onCancel} disabled={saving}>
-          {editing ? 'Закрыть' : 'Отмена'}
+          {editing ? 'Zavřít' : 'Zrušit'}
         </button>
         {editing && (
           <button type="button" className={`${btnDangerCls} ml-auto`} onClick={remove} disabled={saving || locked}>
-            {isOwner ? 'Удалить' : 'Запросить удаление'}
+            {isOwner ? 'Smazat' : 'Požádat o smazání'}
           </button>
         )}
       </div>
       {!editing && (
         <p className={`${hintCls} mt-3 mb-0`}>
-          Затрата сразу входит в «Результат за месяц» месяца её даты.
-          {!isOwner && ' Исправить или удалить её потом можно только через одобрение владельца — проверьте сумму.'}
+          Náklad se hned započítá do „Výsledku za měsíc“ podle svého data.
+          {!isOwner && ' Opravit nebo smazat ho pak lze jen se schválením majitele — zkontrolujte částku.'}
         </p>
       )}
     </form>

@@ -3,7 +3,7 @@ import { kc, kcNum } from '../../../utils/money'
 import { badgeMutedCls, badgeWarnCls, mutedCls } from '../../../ui/kit'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
-import { PAYMENT_LABELS, REQUEST_LABELS, type CostRow } from '../fetch/expenses'
+import { PAYMENT_LABELS, REQUEST_LABELS, type CostRow, categoryLabel } from '../fetch/expenses'
 
 // Таблица затрат месяца. Клик по строке открывает форму (правка у владельца,
 // запрос у управляющей). Строка с ожидающим запросом помечена — деньги в итогах
@@ -22,21 +22,21 @@ export function ExpensesTable({
 
   return (
     <TableWrapper
-      totalSum={`Всего: ${kc(totalSum)}`}
-      totalLabel={'Общая сумма'}
-      additionalInfo={`Без DPH: ${kcNum(totalNoDph)} Kč`}
+      totalSum={`Celkem: ${kc(totalSum)}`}
+      totalLabel={'Celková částka'}
+      additionalInfo={`Bez DPH: ${kcNum(totalNoDph)} Kč`}
     >
       <table className={'w-full text-left min-w-[920px]'}>
         <thead>
           <tr>
-            <Cell title={'Дата'} asHeader />
-            <Cell title={'Название'} asHeader />
-            <Cell title={'Категория'} asHeader />
-            <Cell title={'Оплата'} asHeader />
-            <Cell title={'Сумма'} asHeader className={'text-right'} />
-            <Cell title={'Без DPH'} asHeader className={'text-right'} />
-            <Cell title={'Внёс'} asHeader />
-            <Cell title={'Чек'} asHeader className={'text-center'} />
+            <Cell title={'Datum'} asHeader />
+            <Cell title={'Název'} asHeader />
+            <Cell title={'Kategorie'} asHeader />
+            <Cell title={'Platba'} asHeader />
+            <Cell title={'Částka'} asHeader className={'text-right'} />
+            <Cell title={'Bez DPH'} asHeader className={'text-right'} />
+            <Cell title={'Zapsal(a)'} asHeader />
+            <Cell title={'Účtenka'} asHeader className={'text-center'} />
           </tr>
         </thead>
         <tbody>
@@ -60,11 +60,11 @@ export function ExpensesTable({
                 {r.comment && <div className={`${mutedCls} mt-0.5`}>{r.comment}</div>}
                 {r.pendingRequest && (
                   <span className={`${badgeWarnCls} mt-1 inline-block`} data-pending={r.pendingRequest.action}>
-                    ждёт одобрения: {REQUEST_LABELS[r.pendingRequest.action]}
+                    čeká na schválení: {REQUEST_LABELS[r.pendingRequest.action]}
                   </span>
                 )}
               </td>
-              <Cell title={r.category} className={'text-[13px]'} />
+              <Cell title={categoryLabel(r.category)} className={'text-[13px]'} />
               <Cell title={r.payment ? PAYMENT_LABELS[r.payment] ?? r.payment : '—'} className={'text-[13px]'} />
               <Cell
                 title={kc(r.sum)}
@@ -76,8 +76,8 @@ export function ExpensesTable({
               />
               <td className={'px-3 py-[10px] border-b border-line-soft'}>
                 {r.viaPanel ? (
-                  <span className={badgeMutedCls} title={'Внесено в панели Strapi'}>
-                    панель
+                  <span className={badgeMutedCls} title={'Zapsáno v panelu Strapi'}>
+                    panel
                   </span>
                 ) : (
                   <span className={'text-[13px] font-semibold text-ink-body'}>{r.author}</span>

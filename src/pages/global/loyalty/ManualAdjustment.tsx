@@ -31,7 +31,7 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
   const submit = async () => {
     const value = Number(delta)
     if (!selected || !value || !comment.trim()) return
-    if (!window.confirm(`${selected.name}: ${value > 0 ? '+' : ''}${value} Kč — записать?`)) return
+    if (!window.confirm(`${selected.name}: ${value > 0 ? '+' : ''}${value} Kč — zapsat?`)) return
     setBusy(true)
     setMsg(null)
     try {
@@ -41,7 +41,7 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
         cardYear,
         comment: comment.trim(),
       })
-      setMsg(`✓ ${selected.name}: ${value > 0 ? '+' : ''}${value} Kč записано`)
+      setMsg(`✓ ${selected.name}: ${value > 0 ? '+' : ''}${value} Kč zapsáno`)
       setQuery('')
       setHits([])
       setSelected(null)
@@ -49,7 +49,7 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
       setComment('')
       onDone()
     } catch (e) {
-      setMsg(`Ошибка: ${(e as Error).message}`)
+      setMsg(`Chyba: ${(e as Error).message}`)
     } finally {
       setBusy(false)
     }
@@ -57,12 +57,12 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
 
   return (
     <div className={'bg-white shadow-md rounded-xl p-4 mb-6'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Ручная корректировка ± Kč</h3>
+      <h3 className={'text-2xl font-bold mb-3'}>Ruční úprava ± Kč</h3>
       <div className={'flex flex-col gap-2 md:flex-row md:items-start'}>
         <div className={'relative md:w-72'}>
           <input
             className={'w-full border border-line-btn rounded-lg px-3 py-2 text-sm'}
-            placeholder={'Клиент: имя / e-mail / телефон'}
+            placeholder={'Klient: jméno / e-mail / telefon'}
             value={selected ? selected.name : query}
             onChange={(e) => onQuery(e.target.value)}
           />
@@ -91,13 +91,13 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
         </div>
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm md:w-32'}
-          placeholder={'±Kč (напр. -500)'}
+          placeholder={'±Kč (např. -500)'}
           value={delta}
           onChange={(e) => setDelta(e.target.value.replace(/[^\d-]/g, ''))}
         />
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm flex-1'}
-          placeholder={'Комментарий (обязателен)'}
+          placeholder={'Komentář (povinný)'}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
@@ -109,12 +109,12 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
             'px-4 py-2 rounded-lg text-sm font-medium text-white bg-brand disabled:opacity-40'
           }
         >
-          {busy ? 'Записываю…' : 'Записать'}
+          {busy ? 'Zapisuji…' : 'Zapsat'}
         </button>
       </div>
       {msg && <p className={'mt-2 text-sm text-ink-body'}>{msg}</p>}
       <p className={'mt-2 text-xs text-ink-soft'}>
-        Создаёт транзакцию reason=manual за {cardYear} год; пересечение порога сразу создаёт награду.
+        Vytvoří transakci reason=manual za rok {cardYear} ; překročení prahu hned vytvoří odměnu.
       </p>
     </div>
   )

@@ -19,7 +19,7 @@ export function SmenaCard() {
     let alive = true
     fetchSmenaDay(todayYmd())
       .then((res) => alive && setData(res))
-      .catch((e) => alive && setError(errMsg(e, 'Не удалось загрузить смену')))
+      .catch((e) => alive && setError(errMsg(e, 'Nepodařilo se načíst směnu')))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
@@ -31,36 +31,36 @@ export function SmenaCard() {
   return (
     <TodayCard
       id="smena"
-      title="Смена сегодня"
+      title="Dnešní směna"
       count={missing}
       loading={loading}
       error={error}
-      okText={data ? `Касса ${fmtKc(data.cash?.balance ?? 0)} · часы ${data.workTime ? fmtHours(data.workTime.hours) : '—'}` : undefined}
+      okText={data ? `Pokladna ${fmtKc(data.cash?.balance ?? 0)} · hodiny ${data.workTime ? fmtHours(data.workTime.hours) : '—'}` : undefined}
       link={{ to: '/smena', label: 'Směna' }}
     >
       {data && (
         <>
           {unread.length > 0 && (
             <TodayRow to="/smena" aside={<span className={badgeWarnCls}>{unread.length}</span>}>
-              Сообщение с прошлой смены от {unread[0].fromName || 'коллеги'} — не прочитано
+              Zpráva z minulé směny od {unread[0].fromName || 'kolegyně'} — nepřečteno
             </TodayRow>
           )}
-          <TodayRow to="/smena" aside={<span className={data.cash ? badgePosCls : badgeNegCls}>{data.cash ? 'заполнена' : 'не заполнена'}</span>}>
-            Касса{data.cash ? ` · ${fmtKc(data.cash.balance)}` : ''}
+          <TodayRow to="/smena" aside={<span className={data.cash ? badgePosCls : badgeNegCls}>{data.cash ? 'vyplněna' : 'není vyplněna'}</span>}>
+            Pokladna{data.cash ? ` · ${fmtKc(data.cash.balance)}` : ''}
           </TodayRow>
           {data.canWriteHours && (
-            <TodayRow to="/smena" aside={<span className={data.workTime ? badgePosCls : badgeNegCls}>{data.workTime ? 'записаны' : 'не записаны'}</span>}>
-              Мои часы{data.workTime ? ` · ${data.workTime.startTime}–${data.workTime.endTime}` : ''}
+            <TodayRow to="/smena" aside={<span className={data.workTime ? badgePosCls : badgeNegCls}>{data.workTime ? 'zapsány' : 'nezapsány'}</span>}>
+              Moje hodiny{data.workTime ? ` · ${data.workTime.startTime}–${data.workTime.endTime}` : ''}
             </TodayRow>
           )}
           {(data.check.visitsOpen ?? 0) > 0 && (
             <TodayRow to={`/calendar?date=${data.date}`} aside={<span className={badgeWarnCls}>{data.check.visitsOpen}</span>}>
-              Незакрытые визиты
+              Neuzavřené návštěvy
             </TodayRow>
           )}
           {/* s278: администраторки заполняют недельный график смен сами — модуль «Rozpis směn» */}
           <TodayRow to="/rozpis" aside={<span className={badgeMutedCls}>Rozpis směn</span>}>
-            График смен администраторов на неделю
+            Rozpis směn administrátorek na týden
           </TodayRow>
         </>
       )}

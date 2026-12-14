@@ -78,12 +78,12 @@ export interface AttributionReport {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Отчёт доступен только владельцу — войдите заново.',
-  range_too_long: 'Слишком длинный период — не больше 400 дней.',
-  bad_range: 'Проверьте даты периода.',
+  owner_only: 'Přehled je dostupný jen majiteli — přihlaste se znovu.',
+  range_too_long: 'Příliš dlouhé období — nejvýše 400 dní.',
+  bad_range: 'Zkontrolujte data období.',
 }
 
-const attributionFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const attributionFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export const fetchAttributionReport = (p: { from: string; to: string; basis: AttributionBasis; touch: AttributionTouch }) =>
   attributionFetch<AttributionReport>(

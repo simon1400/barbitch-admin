@@ -87,11 +87,11 @@ export async function sendVoucherConfirmation(input: VoucherConfirmationInput): 
 export const skippedSummary = (s: CampaignSkipped | undefined): string => {
   if (!s) return ''
   const parts: string[] = []
-  if (s.optOut) parts.push(`отписались: ${s.optOut}`)
-  if (s.blacklisted) parts.push(`в чёрном списке: ${s.blacklisted}`)
-  if (s.noConsent) parts.push(`без согласия: ${s.noConsent}`)
-  if (s.invalid) parts.push(`битый адрес: ${s.invalid}`)
-  if (s.duplicate) parts.push(`дубли: ${s.duplicate}`)
+  if (s.optOut) parts.push(`odhlášeno: ${s.optOut}`)
+  if (s.blacklisted) parts.push(`na blacklistu: ${s.blacklisted}`)
+  if (s.noConsent) parts.push(`bez souhlasu: ${s.noConsent}`)
+  if (s.invalid) parts.push(`neplatná adresa: ${s.invalid}`)
+  if (s.duplicate) parts.push(`duplicity: ${s.duplicate}`)
   return parts.join(', ')
 }
 

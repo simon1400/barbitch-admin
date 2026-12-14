@@ -6,6 +6,7 @@
 // s252: + уже заказанное (бейдж «заказано», в счётчик не идёт), заказы не пришли в срок, инвентура
 // недели (администратору — всегда, руководству — со вторника), руководству — приходы без затраты.
 // Счётчик — `stockAttentionCount` (stockText.ts), тот же для «Сегодня».
+import { daysText } from '../../../utils/date'
 import { useEffect, useState } from 'react'
 
 import { errMsg } from '../../../lib/errMsg'
@@ -38,35 +39,35 @@ export function StockCardView({ data, loading, error, hideOk, forAdmin = false }
   return (
     <TodayCard
       id="stock"
-      title="Склад"
+      title="Sklad"
       count={data ? stockAttentionCount(data, { forAdmin }) : null}
       loading={loading}
       error={error}
       hideOk={hideOk}
-      okText={empty ? 'Позиции ещё не заведены' : waiting ? `Всё в наличии · ждём заказов: ${waiting}` : 'Всё в наличии'}
+      okText={empty ? 'Položky zatím nejsou založené' : waiting ? `Vše skladem · čekáme na objednávky: ${waiting}` : 'Vše skladem'}
       link={link}
     >
       {showInv && (
         <TodayRow to="/stock?tab=inventory" aside={<span className={`${badgeWarnCls} whitespace-nowrap`}>{inv!.remaining}</span>}>
           <b className="text-ink" data-inventory-remaining={inv!.remaining}>
-            {inv!.isMonday ? 'Сегодня инвентура' : 'Инвентура с понедельника не закончена'}
+            {inv!.isMonday ? 'Dnes je inventura' : 'Inventura od pondělí není dokončená'}
           </b>
-          <div className={smallCls}>осталось пересчитать позиций: {inv!.remaining}</div>
+          <div className={smallCls}>zbývá spočítat položek: {inv!.remaining}</div>
         </TodayRow>
       )}
       {overdue.map((o) => (
-        <TodayRow key={o.documentId} to="/stock?tab=orders" aside={<span className={`${badgeNegCls} whitespace-nowrap`}>{o.days} дн.</span>}>
+        <TodayRow key={o.documentId} to="/stock?tab=orders" aside={<span className={`${badgeNegCls} whitespace-nowrap`}>{daysText(o.days)}</span>}>
           <b className="text-ink" data-overdue-order={o.supplier || '-'}>
-            Заказ не пришёл: {o.supplier || 'без поставщика'}
+            Objednávka nedorazila: {o.supplier || 'bez dodavatele'}
           </b>
         </TodayRow>
       ))}
       {needsCost > 0 && (
         <TodayRow to="/stock?tab=orders" aside={<span className={`${badgeWarnCls} whitespace-nowrap`}>{needsCost}</span>}>
           <b className="text-ink" data-needs-cost={needsCost}>
-            Приход без затраты
+            Příjem bez nákladu
           </b>
-          <div className={smallCls}>впишите сумму в заказе — «Zapsat náklad»</div>
+          <div className={smallCls}>doplňte částku v objednávce — „Zapsat náklad“</div>
         </TodayRow>
       )}
       {rows.slice(0, MAX_ROWS).map((i) => (
@@ -75,27 +76,27 @@ export function StockCardView({ data, loading, error, hideOk, forAdmin = false }
           to={`/stock/i/${encodeURIComponent(i.documentId)}`}
           aside={
             i.onOrder ? (
-              <span className={`${badgeFaintCls} whitespace-nowrap`}>заказано</span>
+              <span className={`${badgeFaintCls} whitespace-nowrap`}>objednáno</span>
             ) : (
-              <span className={`${i.out ? badgeNegCls : badgeWarnCls} whitespace-nowrap`}>{i.out ? 'закончилось' : 'мало'}</span>
+              <span className={`${i.out ? badgeNegCls : badgeWarnCls} whitespace-nowrap`}>{i.out ? 'došlo' : 'málo'}</span>
             )
           }
         >
           <b className="text-ink">{i.name}</b>
           <div className={smallCls}>
-            {i.location} · {i.qtyText} (мин. {i.minText})
+            {i.location} · {i.qtyText} (min. {i.minText})
           </div>
         </TodayRow>
       ))}
-      {rows.length > MAX_ROWS && <div className={hintCls}>…и ещё {rows.length - MAX_ROWS}</div>}
+      {rows.length > MAX_ROWS && <div className={hintCls}>…a dalších {rows.length - MAX_ROWS}</div>}
       {forAdmin && waiting > 0 && (
         <div className={hintCls} data-waiting={waiting}>
-          Ждём заказов: {waiting} — когда придут, «Přijato» в Sklad → Objednávky
+          Čekáme na objednávky: {waiting} — až dorazí, „Přijato“ ve Sklad → Objednávky
         </div>
       )}
       {data && data.countDue > 0 && !showInv && (
         <div className={hintCls} data-count-due={data.countDue}>
-          Давно не пересчитывали: {data.countDue}
+          Dlouho nepřepočítáno: {data.countDue}
         </div>
       )}
     </TodayCard>
@@ -110,7 +111,7 @@ export function StockCard({ forAdmin = false }: { forAdmin?: boolean }) {
     let alive = true
     fetchStockAttention()
       .then((d) => alive && setData(d))
-      .catch((e) => alive && setError(errMsg(e, 'Не удалось загрузить')))
+      .catch((e) => alive && setError(errMsg(e, 'Nepodařilo se načíst')))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false

@@ -16,4 +16,4 @@ export const RefreshControl = ({
   cachedAt: number
   loading: boolean
   refresh: () => void
-}) => <RefreshButton onClick={refresh} loading={loading} updatedAt={cachedAt} title="Пересчитать месяц заново (минуя кэш)" />
+}) => <RefreshButton onClick={refresh} loading={loading} updatedAt={cachedAt} title="Přepočítat měsíc znovu (bez mezipaměti)" />

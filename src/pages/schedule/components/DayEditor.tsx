@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { btnDangerCls, btnNeutralCls, btnPinkCls, cardPadCls, cardTitleCls, hintCls, inputCls, labelCls, pillCls, selectCls } from '../../../ui/kit'
-import { DOW_RU_SHORT, dowOfYmd } from '../../../utils/date'
+import { WEEKDAYS_CS, dowOfYmd } from '../../../utils/date'
 import { ConflictList } from '../../global/team/tabs/timeoff/ConflictList'
 import {
   HOUR_OPTIONS,
@@ -32,13 +32,13 @@ interface Props {
 }
 
 const CHOICES: Array<[Choice, string]> = [
-  ['on', 'Весь день'],
-  ['hours', 'Часы'],
-  ['off', 'Выходной'],
-  ['template', 'Как в шаблоне'],
+  ['on', 'Celý den'],
+  ['hours', 'Hodiny'],
+  ['off', 'Volný den'],
+  ['template', 'Jako v šabloně'],
 ]
 
-const dm = (d: string) => `${DOW_RU_SHORT[dowOfYmd(d)]} ${d.slice(8, 10)}.${d.slice(5, 7)}`
+const dm = (d: string) => `${WEEKDAYS_CS[dowOfYmd(d)]} ${d.slice(8, 10)}.${d.slice(5, 7)}`
 
 export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, onClear }: Props) {
   // стартовое значение — день первой выбранной даты
@@ -86,28 +86,28 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
           </div>
         </div>
         <button type="button" className={btnNeutralCls} onClick={onClear}>
-          Снять выбор
+          Zrušit výběr
         </button>
       </div>
 
       {requests.length > 0 && (
         <div className="mt-3 rounded-lg border border-warn-line bg-warn-bg px-3 py-2.5" data-testid="editor-requests">
-          <div className="text-[12.5px] font-bold text-warn">Предложения администраторов</div>
+          <div className="text-[12.5px] font-bold text-warn">Návrhy administrátorek</div>
           <ul className="m-0 mt-1.5 list-none space-y-1.5 p-0">
             {requests.map(([d, r]) => (
               <li key={d} className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-body">
                 <span>
                   <b>{dm(d)}</b> — {dayWords(r!)}
                   {r!.by ? ` · ${r!.by}` : ''}
-                  {r!.note ? ` · «${r!.note}»` : ''}
+                  {r!.note ? ` · „${r!.note}“` : ''}
                 </span>
                 {canManage && (
                   <span className="flex gap-1.5">
                     <button type="button" className={btnPinkCls} disabled={busy} onClick={() => onDecide(d, 'approved')}>
-                      Согласовать
+                      Schválit
                     </button>
                     <button type="button" className={btnDangerCls} disabled={busy} onClick={() => onDecide(d, 'rejected')}>
-                      Отклонить
+                      Zamítnout
                     </button>
                   </span>
                 )}
@@ -117,7 +117,7 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="День">
+      <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Den">
         {CHOICES.map(([c, label]) => (
           <button key={c} type="button" role="radio" aria-checked={choice === c} className={pillCls(choice === c)} onClick={() => setChoice(c)}>
             {label}
@@ -128,7 +128,7 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
       {choice === 'hours' && (
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label>
-            <span className={labelCls}>С</span>
+            <span className={labelCls}>Od</span>
             <select className={selectCls} value={from} onChange={(e) => setFrom(Number(e.target.value))} data-testid="hours-from">
               {HOUR_OPTIONS.map((m) => (
                 <option key={m} value={m}>
@@ -138,7 +138,7 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
             </select>
           </label>
           <label>
-            <span className={labelCls}>До</span>
+            <span className={labelCls}>Do</span>
             <select className={selectCls} value={to} onChange={(e) => setTo(Number(e.target.value))} data-testid="hours-to">
               {HOUR_OPTIONS.map((m) => (
                 <option key={m} value={m}>
@@ -147,16 +147,16 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
               ))}
             </select>
           </label>
-          {!hoursValid && <span className="text-[12px] font-semibold text-neg">Конец раньше начала</span>}
+          {!hoursValid && <span className="text-[12px] font-semibold text-neg">Konec je dříve než začátek</span>}
         </div>
       )}
 
       <label className="mt-3 block">
-        <span className={labelCls}>Заметка</span>
-        <input className={inputCls + ' w-full'} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="замена, школа, врач…" />
+        <span className={labelCls}>Poznámka</span>
+        <input className={inputCls + ' w-full'} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="záskok, škola, lékař…" />
       </label>
 
-      <ConflictList rows={conflicts} title="Эти записи окажутся в нерабочем времени — блок их не отменит, перенесите в календаре:" />
+      <ConflictList rows={conflicts} title="Tyto rezervace budou mimo pracovní dobu — blok je nezruší, přesuňte je v kalendáři:" />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
@@ -166,10 +166,10 @@ export function DayEditor({ master, dates, canManage, busy, onSave, onDecide, on
           onClick={() => onSave(changes, note)}
           data-testid="editor-save"
         >
-          {canManage ? 'Сохранить' : 'Отправить на согласование'}
+          {canManage ? 'Uložit' : 'Odeslat ke schválení'}
         </button>
         {!canManage && (
-          <span className={hintCls}>Изменение вступит в силу после согласования управляющей или владельца.</span>
+          <span className={hintCls}>Změna začne platit po schválení manažerkou nebo majitelem.</span>
         )}
       </div>
     </div>

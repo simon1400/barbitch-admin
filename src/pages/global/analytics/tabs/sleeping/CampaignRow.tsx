@@ -1,4 +1,5 @@
 // Строка журнала рассылок. Перенесено из SleepingTab.tsx (этап 6) дословно.
+import { daysText } from '../../../../../utils/date'
 import { Cell } from '../../../../dashboard/components/Cell'
 import { kcNum } from '../../../../../utils/money'
 import {
@@ -28,7 +29,7 @@ export function CampaignRow({
           <span className="flex items-center gap-2 font-sans text-sm font-medium text-ink">
             <span className="text-brand">{expanded ? '−' : '+'}</span>
             {fmtDateTime(log.createdAt)}
-            <span className="text-xs text-ink-faint">({daysSinceIso(log.createdAt)} дн.)</span>
+            <span className="text-xs text-ink-faint">({daysText(daysSinceIso(log.createdAt))})</span>
           </span>
         </td>
         <td className="p-4 border-b border-line-soft">
@@ -63,19 +64,19 @@ export function CampaignRow({
           <td colSpan={5} className="p-0 border-b border-line-soft bg-surface-tile">
             <div className="p-4">
               {converted.length === 0 ? (
-                <div className="text-sm text-ink-soft">Пока никто не записался.</div>
+                <div className="text-sm text-ink-soft">Zatím se nikdo neobjednal.</div>
               ) : (
                 <div className="bg-white rounded-lg shadow-sm overflow-x-auto">
                   <table className="w-full text-left min-w-[620px]">
                     <thead>
                       <tr>
-                        <Cell title="Клиент" asHeader />
+                        <Cell title="Klient" asHeader />
                         <Cell title="Email" asHeader />
-                        <Cell title="Визитов" asHeader />
-                        <Cell title="Последний визит" asHeader />
-                        <Cell title="Принёс" asHeader />
-                        <Cell title="Записалась на" asHeader />
-                        <Cell title="Статус" asHeader />
+                        <Cell title="Návštěv" asHeader />
+                        <Cell title="Poslední návštěva" asHeader />
+                        <Cell title="Přinesl" asHeader />
+                        <Cell title="Objednala se na" asHeader />
+                        <Cell title="Stav" asHeader />
                       </tr>
                     </thead>
                     <tbody>
@@ -88,7 +89,7 @@ export function CampaignRow({
                             {c.lastVisit ? (
                               <span className="block font-sans text-sm font-medium text-ink">
                                 {fmtDate(c.lastVisit)}{' '}
-                                <span className="text-xs text-ink-faint">({c.daysSince} дн.)</span>
+                                <span className="text-xs text-ink-faint">({daysText(c.daysSince)})</span>
                               </span>
                             ) : (
                               <span className="text-xs text-gray-300">—</span>
@@ -104,7 +105,7 @@ export function CampaignRow({
                                   : 'bg-info-bg text-info'
                               }`}
                             >
-                              {c.attended ? 'уже была' : 'записана'}
+                              {c.attended ? 'už byla' : 'objednaná'}
                             </span>
                           </td>
                         </tr>

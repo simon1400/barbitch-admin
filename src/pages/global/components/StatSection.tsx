@@ -37,7 +37,7 @@ export const StatSection = ({
           className={
             'w-7 h-7 rounded-[7px] border-0 bg-transparent text-[15px] font-bold text-ink-faint transition-colors hover:bg-surface-input hover:text-ink'
           }
-          aria-label={isOpen ? 'Свернуть' : 'Развернуть'}
+          aria-label={isOpen ? 'Sbalit' : 'Rozbalit'}
         >
           {isOpen ? '−' : '+'}
         </button>

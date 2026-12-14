@@ -1,4 +1,5 @@
 // Строка таблицы спящих. Перенесено из SleepingTab.tsx (этап 6) дословно.
+import { daysText } from '../../../../../utils/date'
 import { memo } from 'react'
 import { Cell } from '../../../../dashboard/components/Cell'
 import { kcNum } from '../../../../../utils/money'
@@ -28,7 +29,7 @@ export const SleepingRow = memo(function SleepingRow({
           onChange={() => onToggle(r.customerId)}
           disabled={!r.email}
           className="w-4 h-4 accent-pink-600 cursor-pointer disabled:opacity-30"
-          title={r.email ? r.email : 'Нет email'}
+          title={r.email ? r.email : 'Bez e-mailu'}
         />
       </td>
       <td className="p-4 border-b border-line-soft">
@@ -39,7 +40,7 @@ export const SleepingRow = memo(function SleepingRow({
       <Cell title={String(r.visits)} />
       <td className="p-4 border-b border-line-soft">
         <span className="block font-sans text-sm font-medium text-ink">
-          {fmtDate(r.lastVisit)} <span className="text-xs text-ink-faint">({r.daysSince} дн.)</span>
+          {fmtDate(r.lastVisit)} <span className="text-xs text-ink-faint">({daysText(r.daysSince)})</span>
         </span>
       </td>
       <Cell title={r.lastMaster || '—'} />
@@ -48,9 +49,9 @@ export const SleepingRow = memo(function SleepingRow({
         {sent ? (
           <span
             className="px-2 py-0.5 rounded text-xs font-semibold bg-info-bg text-info whitespace-nowrap"
-            title={`Шаблон: ${sent.template}`}
+            title={`Šablona: ${sent.template}`}
           >
-            {fmtDateTime(sent.lastSentAt)} ({daysSinceIso(sent.lastSentAt)} дн.)
+            {fmtDateTime(sent.lastSentAt)} ({daysText(daysSinceIso(sent.lastSentAt))})
           </span>
         ) : (
           <span className="text-xs text-gray-300">—</span>

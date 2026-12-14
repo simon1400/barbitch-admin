@@ -106,18 +106,18 @@ export function PrivateSection({
     <section className={cardPadCls} data-testid="staff-private">
       <div className="flex items-center justify-between gap-3 cursor-pointer select-none" onClick={toggle}>
         <h2 className={`${cardTitleCls} flex items-center gap-2 flex-wrap`}>
-          Личные данные и документы
-          {missing > 0 && !card.erase?.erasedAt && <span className={badgeWarnCls}>данные не заполнены</span>}
-          {card.erase?.erasedAt && <span className={badgeMutedCls}>стёрты {fmtCsDate(card.erase.erasedAt.slice(0, 10))}</span>}
+          Osobní údaje a dokumenty
+          {missing > 0 && !card.erase?.erasedAt && <span className={badgeWarnCls}>údaje nejsou vyplněné</span>}
+          {card.erase?.erasedAt && <span className={badgeMutedCls}>vymazány {fmtCsDate(card.erase.erasedAt.slice(0, 10))}</span>}
           {card.documentsCount > 0 && <span className={countBadgeCls}>{card.documentsCount}</span>}
         </h2>
         <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} aria-expanded={open}>
-          {open ? 'Скрыть' : 'Показать'}
+          {open ? 'Skrýt' : 'Zobrazit'}
         </button>
       </div>
       {!open && (
         <div className={`mt-1.5 ${hintCls}`} data-testid="staff-private-hint">
-          Здесь личные данные и сканы: паспорт, вид на жительство, zdravotní průkaz, договор. Нажмите «Показать».
+          Zde jsou osobní údaje a skeny: pas, povolení k pobytu, zdravotní průkaz, smlouva. Klikněte na „Zobrazit“.
         </div>
       )}
       {open && (
@@ -128,7 +128,7 @@ export function PrivateSection({
             <div role="alert" className="py-4 text-[13px] font-semibold text-neg">
               {loadError}{' '}
               <button type="button" className="underline" onClick={load}>
-                Повторить
+                Zkusit znovu
               </button>
             </div>
           ) : data ? (
@@ -218,12 +218,12 @@ function PrivateFields({ card, data, onSaved }: { card: StaffCard; data: StaffPr
                     {saved[k]}
                     {k === 'bankAccount' && (
                       <button type="button" className={`${btnNeutralCls} !px-2 !py-0.5 ml-2 !text-[11.5px]`} onClick={copyBank}>
-                        {copied ? 'скопировано' : 'копировать'}
+                        {copied ? 'zkopírováno' : 'kopírovat'}
                       </button>
                     )}
                   </>
                 ) : data.missing.includes(k) ? (
-                  <span className={badgeNegCls}>не заполнено</span>
+                  <span className={badgeNegCls}>není vyplněno</span>
                 ) : (
                   <span className="text-ink-faint">—</span>
                 )}
@@ -244,7 +244,7 @@ function PrivateFields({ card, data, onSaved }: { card: StaffCard; data: StaffPr
               <span className={labelCls}>{PRIVATE_LABEL[k]}</span>
               <input name={k} type="date" className={`${inputCls} w-full`} value={birthYmd} onChange={(e) => setBirthYmd(e.target.value)} />
               {!data.private.dateBirthYmd && saved.dateBirth && (
-                <span className={hintCls}>В карточке сейчас: «{saved.dateBirth}» — не распознано как дата.</span>
+                <span className={hintCls}>V kartě je nyní: „{saved.dateBirth}“ — nerozpoznáno jako datum.</span>
               )}
             </label>
           ) : (
@@ -263,14 +263,14 @@ function PrivateFields({ card, data, onSaved }: { card: StaffCard; data: StaffPr
           ),
         )}
       </div>
-      <div className={`mt-2 ${hintCls}`}>Пустое поле стирает значение. В журнал пишется только, какие поля изменены.</div>
+      <div className={`mt-2 ${hintCls}`}>Prázdné pole hodnotu smaže. Do deníku se zapisuje jen to, která pole se změnila.</div>
       <ErrorLine text={error} />
       <div className="mt-4 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!dirty || saving}>
-          {saving ? 'Сохраняю…' : 'Сохранить'}
+          {saving ? 'Ukládám…' : 'Uložit'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={() => setEdit(false)} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>

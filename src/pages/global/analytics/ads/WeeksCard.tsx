@@ -20,10 +20,10 @@ const Tip = ({ active, payload }: { active?: boolean; payload?: { payload: AdWee
   const w = payload[0].payload
   return (
     <div className="bg-white border border-line rounded-[10px] px-3 py-2 shadow-pop text-[12px] font-semibold text-ink-body">
-      <div className="font-extrabold text-ink mb-1">Неделя с {fmtCsDate(w.week)}</div>
-      <div>Расход: {kc(w.spend)}</div>
-      <div>Маржа: {kc(w.margin)}</div>
-      <div>Итог: {signedKc(w.margin - w.spend)}</div>
+      <div className="font-extrabold text-ink mb-1">Týden od {fmtCsDate(w.week)}</div>
+      <div>Výdaje: {kc(w.spend)}</div>
+      <div>Marže: {kc(w.margin)}</div>
+      <div>Výsledek: {signedKc(w.margin - w.spend)}</div>
       <div>PNO: {pctText(w.pno)}</div>
     </div>
   )
@@ -44,10 +44,10 @@ export function WeeksCard({ data }: { data: AdEconomics }) {
   return (
     <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="weeks">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-        <h2 className={cardTitleCls}>По неделям</h2>
+        <h2 className={cardTitleCls}>Podle týdnů</h2>
         <span className="flex gap-4">
-          <Key color={SPEND} text="Расход" />
-          <Key color={MARGIN} text="Маржа салона" />
+          <Key color={SPEND} text="Výdaje" />
+          <Key color={MARGIN} text="Marže salonu" />
         </span>
       </div>
       <ResponsiveContainer width="100%" height={230}>
@@ -61,7 +61,7 @@ export function WeeksCard({ data }: { data: AdEconomics }) {
         </BarChart>
       </ResponsiveContainer>
 
-      <div className={`${mutedCls} mt-4 mb-1`}>PNO по неделям, %</div>
+      <div className={`${mutedCls} mt-4 mb-1`}>PNO podle týdnů, %</div>
       <ResponsiveContainer width="100%" height={130}>
         <LineChart data={pno} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
           <CartesianGrid stroke={CHART.grid} vertical={false} />
@@ -73,9 +73,8 @@ export function WeeksCard({ data }: { data: AdEconomics }) {
         </LineChart>
       </ResponsiveContainer>
       <div className={`${hintCls} mt-2`}>
-        {limit != null && limit > 0 && <>Пунктир — граница прибыли, {pctText(limit)}: выше неё реклама в минусе. </>}
-        Повторные визиты отнесены к неделе, когда клиентка пришла впервые, поэтому последние недели ещё подрастут. PNO выше 150 % показан как
-        150 %.
+        {limit != null && limit > 0 && <>Přerušovaná čára — hranice zisku, {pctText(limit)}: nad ní je reklama ve ztrátě. </>}
+        Opakované návštěvy se počítají k týdnu, kdy klientka přišla poprvé, proto poslední týdny ještě porostou. PNO nad 150 % je zobrazeno jako 150 %.
       </div>
     </section>
   )

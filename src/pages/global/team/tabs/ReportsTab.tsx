@@ -171,7 +171,7 @@ export default function ReportsTab() {
         <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">{loading ? 'Načítání…' : ''}</div>
       ) : !data.personal ? (
         <div className={`${cardPadCls} ${hintCls}`}>
-          Žádná karta s pozicí «manager» — výkazy se zatím nevedou.
+          Žádná karta s pozicí „manager“ — výkazy se zatím nevedou.
         </div>
       ) : (
         <>

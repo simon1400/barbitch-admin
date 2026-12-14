@@ -15,7 +15,7 @@ const pctBadge = (pct: number | null): string => {
 const PctChip = ({ w }: { w: { eligible: number; returned: number; pct: number | null } }) => (
   <span
     className={`inline-block ${badgeBaseCls} whitespace-nowrap ${pctBadge(w.pct)}`}
-    title={`вернулись ${w.returned} из ${w.eligible}`}
+    title={`vrátilo se ${w.returned} z ${w.eligible}`}
   >
     {w.pct === null ? '—' : `${w.pct} % · ${w.returned}`}
   </span>
@@ -32,7 +32,7 @@ export default function RetentionTab() {
     try {
       setData(await getRetention(force))
     } catch {
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -44,23 +44,17 @@ export default function RetentionTab() {
 
   return (
     <>
-      <StatSection title="Возвращаемость новых клиентов по мастерам" id="retention" defaultOpen>
+      <StatSection title="Návratnost nových klientů podle masterů" id="retention" defaultOpen>
         <div className={`w-full text-left mb-4 space-y-1 ${hintCls}`}>
           <p>
-            <b>Как читать:</b> «Новых клиентов» — сколько человек пришли в салон{' '}
-            <b>впервые в жизни</b> именно к этому мастеру. Дальше — какой % из них записался на
-            следующий визит (к любому мастеру) в течение 30 / 60 / 90 дней после первого. В чипе:
-            процент · число вернувшихся.
+            <b>Jak číst:</b> „Nových klientů“ — kolik lidí přišlo do salonu{' '}
+            <b>poprvé v životě</b> právě k tomuto masterovi. Dále — kolik % z nich se objednalo na další návštěvu (k libovolnému masterovi) během 30 / 60 / 90 dní po první. Ve štítku: procento · počet těch, kdo se vrátili.
           </p>
           <p>
-            <b>Пример:</b> у Veronika 84 новых клиента, «≤90 дн. — 45 % · 38» значит: 38 из 84
-            записались снова в течение трёх месяцев. «К тому же мастеру» — вернулись именно к ней,
-            а не к коллеге. Чем выше %, тем лучше мастер удерживает новичков.
+            <b>Příklad:</b> Veronika má 84 nových klientů, „≤90 dní — 45 % · 38“ znamená: 38 z 84 se během tří měsíců objednalo znovu. „Ke stejnému masterovi“ — vrátili se právě k ní, ne ke kolegyni. Čím vyšší %, tím lépe si master udrží nové klienty.
           </p>
           <p className="text-ink-faint">
-            Учитываются только клиенты, у которых окно уже закрыто (первый визит был достаточно
-            давно) — поэтому числа в колонках могут чуть отличаться. Показаны только активные
-            мастера; «Весь салон» — по всей истории, включая бывших.
+            Počítají se jen klienti, kterým lhůta už uplynula (první návštěva byla dostatečně dávno) — proto se čísla ve sloupcích mohou mírně lišit. Zobrazeni jsou jen aktivní masteři; „Celý salon“ — za celou historii včetně bývalých.
           </p>
         </div>
         {loading ? (
@@ -71,19 +65,19 @@ export default function RetentionTab() {
           <div className="py-12 text-center text-[13px] font-semibold text-brand-alert">{error}</div>
         ) : !data || data.rows.length === 0 ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-            Недостаточно данных.
+            Nedostatek dat.
           </div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left">
               <thead>
                 <tr>
-                  <Cell title="Мастер" asHeader />
-                  <Cell title="Новых клиентов" asHeader />
-                  <Cell title="Вернулись ≤30 дн." asHeader />
-                  <Cell title="≤60 дн." asHeader />
-                  <Cell title="≤90 дн." asHeader />
-                  <Cell title="К тому же мастеру ≤90 дн." asHeader />
+                  <Cell title="Master" asHeader />
+                  <Cell title="Nových klientů" asHeader />
+                  <Cell title="Vrátili se ≤30 dní" asHeader />
+                  <Cell title="≤60 dní" asHeader />
+                  <Cell title="≤90 dní" asHeader />
+                  <Cell title="Ke stejnému masterovi ≤90 dní" asHeader />
                 </tr>
               </thead>
               <tbody>

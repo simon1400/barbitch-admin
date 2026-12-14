@@ -16,60 +16,56 @@ export const MINE_SECTION_ID = 'upsell-month'
 export const MODE_LABEL: Record<UpsellMode, string> = { after: 'hned po', before: 'před' }
 
 export const STATE_LABEL: Record<UpsellState, string> = {
-  awaiting_visit: 'ждёт визита',
-  awaiting_confirmation: 'ждёт подтверждения',
-  confirmed: 'подтверждено',
-  cancelled: 'отменена',
-  no_commission: 'без комиссии',
+  awaiting_visit: 'čeká na návštěvu',
+  awaiting_confirmation: 'čeká na potvrzení',
+  confirmed: 'potvrzeno',
+  cancelled: 'zrušena',
+  no_commission: 'bez provize',
 }
 
 /** Результат предложения (s199). Ключи совпадают с серверными. */
 export const OUTCOME_LABEL: Record<UpsellReportOutcome, string> = {
-  booked: 'Дозаписан',
-  site: 'Дозапись с сайта',
-  declined: 'Отказ',
-  not_offered: 'Не предлагали',
-  missing: 'Не отмечено',
+  booked: 'Dozapsán',
+  site: 'Dozápis z webu',
+  declined: 'Odmítnuto',
+  not_offered: 'Nenabídnuto',
+  missing: 'Neoznačeno',
 }
 
 /** Порядок причин — как в кнопках. Ключи хранит сервер (UPSELL_RESULT_REASONS). */
 export const RESULT_REASONS: Record<UpsellManualOutcome, { key: string; label: string }[]> = {
   declined: [
-    { key: 'no_time', label: 'Нет времени' },
-    { key: 'price', label: 'Дорого' },
-    { key: 'not_interested', label: 'Не интересно' },
-    { key: 'own_master', label: 'Есть свой мастер' },
-    { key: 'later', label: 'Запишется позже сама' },
-    { key: 'other', label: 'Другое' },
+    { key: 'no_time', label: 'Nemá čas' },
+    { key: 'price', label: 'Drahé' },
+    { key: 'not_interested', label: 'Nemá zájem' },
+    { key: 'own_master', label: 'Má svého mastera' },
+    { key: 'later', label: 'Objedná se později sama' },
+    { key: 'other', label: 'Jiné' },
   ],
   not_offered: [
-    { key: 'no_slots', label: 'Не было окон' },
-    { key: 'client_busy', label: 'Неудобно подойти' },
-    { key: 'admin_busy', label: 'Не успела — много работы' },
-    { key: 'client_left', label: 'Клиент уже ушёл' },
-    { key: 'other', label: 'Другое' },
+    { key: 'no_slots', label: 'Nebyla volná okna' },
+    { key: 'client_busy', label: 'Nevhodná chvíle' },
+    { key: 'admin_busy', label: 'Nestihla jsem — hodně práce' },
+    { key: 'client_left', label: 'Klient už odešel' },
+    { key: 'other', label: 'Jiné' },
   ],
 }
 
 export const reasonLabel = (outcome: string, reason: string | null): string =>
   (reason && RESULT_REASONS[outcome as UpsellManualOutcome]?.find((r) => r.key === reason)?.label) || reason || ''
 
-/** Русское склонение по числу: plural(3, ['мастер', 'мастера', 'мастеров']). */
+/** Чешское склонение по числу (1 / 2–4 / остальные): plural(3, ['master', 'masteři', 'masterů']). */
 export const plural = (n: number, forms: [string, string, string]): string => {
-  const a = Math.abs(n) % 100
-  const b = a % 10
-  if (a > 10 && a < 20) return forms[2]
-  if (b > 1 && b < 5) return forms[1]
-  if (b === 1) return forms[0]
-  return forms[2]
+  const a = Math.abs(n)
+  return a === 1 ? forms[0] : a >= 2 && a <= 4 ? forms[1] : forms[2]
 }
 
-/** «2 мастера свободны» — подпись в заголовке группы режима. */
+/** «2 volní masteři» — подпись в заголовке группы режима. */
 export const freeMastersLabel = (n: number): string =>
-  `${n} ${plural(n, ['мастер свободен', 'мастера свободны', 'мастеров свободны'])}`
+  `${n} ${plural(n, ['volný master', 'volní masteři', 'volných masterů'])}`
 
-/** «3 дозаписи» — подпись в полосе месяца. */
-export const upsellCountLabel = (n: number): string => `${n} ${plural(n, ['дозапись', 'дозаписи', 'дозаписей'])}`
+/** «3 dozápisy» — подпись в полосе месяца. */
+export const upsellCountLabel = (n: number): string => `${n} ${plural(n, ['dozápis', 'dozápisy', 'dozápisů'])}`
 
 /** Инициалы клиента для аватара: «Tereza Nováková» → «TN». */
 export const initials = (name: string): string => {
@@ -85,10 +81,10 @@ export const initials = (name: string): string => {
 /** Текст подтверждения перед дозаписью — всё, что уйдёт в бронь, одним взглядом. */
 export const confirmText = (clientName: string, offer: UpsellOffer, svc: UpsellService): string =>
   [
-    `Дозаписать ${clientName}?`,
+    `Dopsat dozápis pro ${clientName}?`,
     '',
     `${svc.title} · ${offer.employeeName}`,
     `${svc.startTime}–${svc.endTime} (${MODE_LABEL[offer.mode]})`,
-    `Цена для клиента: ${kc(svc.discountedPrice)} (вместо ${kc(svc.price)})`,
-    `Вам: +${kc(svc.commissionKc)}`,
+    `Cena pro klienta: ${kc(svc.discountedPrice)} (místo ${kc(svc.price)})`,
+    `Pro vás: +${kc(svc.commissionKc)}`,
   ].join('\n')

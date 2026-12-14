@@ -86,7 +86,7 @@ export default function UpsellPage() {
       setDay(await fetchUpsellDay(d))
     } catch (e) {
       setDay(null)
-      setDayError(errMsg(e, 'Не удалось загрузить день'))
+      setDayError(errMsg(e, 'Nepodařilo se načíst den'))
     } finally {
       setDayLoading(false)
     }
@@ -99,7 +99,7 @@ export default function UpsellPage() {
       setMine(await fetchUpsellMine(m))
     } catch (e) {
       setMine(null)
-      setMineError(errMsg(e, 'Не удалось загрузить дозаписи'))
+      setMineError(errMsg(e, 'Nepodařilo se načíst dozápisy'))
     } finally {
       setMineLoading(false)
     }
@@ -112,7 +112,7 @@ export default function UpsellPage() {
       setReport(await fetchUpsellReport(m))
     } catch (e) {
       setReport(null)
-      setReportError(errMsg(e, 'Не удалось загрузить отчёт'))
+      setReportError(errMsg(e, 'Nepodařilo se načíst přehled'))
     } finally {
       setReportLoading(false)
     }
@@ -146,11 +146,11 @@ export default function UpsellPage() {
         res.commissionReason === 'no_personal' ? ' Bez karty administrátora — provize se nevytvořila.' : ''
       setNotice({
         ok: true,
-        text: `Дозапись создана: ${res.clientName} · ${res.serviceTitle} · ${res.employee.name} · ${res.time}–${res.endTime}.${extra}`,
+        text: `Dozápis vytvořen: ${res.clientName} · ${res.serviceTitle} · ${res.employee.name} · ${res.time}–${res.endTime}.${extra}`,
       })
       await Promise.all([loadDay(date), loadMine(month), isOwner ? loadReport(month) : null])
     } catch (e) {
-      setNotice({ ok: false, text: errMsg(e, 'Не удалось создать дозапись') })
+      setNotice({ ok: false, text: errMsg(e, 'Nepodařilo se vytvořit dozápis') })
       await loadDay(date)
     } finally {
       setBusyKey(null)
@@ -170,7 +170,7 @@ export default function UpsellPage() {
       if (isOwner) loadReport(month)
       return true
     } catch (e) {
-      setNotice({ ok: false, text: errMsg(e, 'Не удалось сохранить результат') })
+      setNotice({ ok: false, text: errMsg(e, 'Nepodařilo se uložit výsledek') })
       await loadDay(date)
       return false
     } finally {
@@ -189,9 +189,9 @@ export default function UpsellPage() {
   // Вкладки показываются все три (место каждой предсказуемо), пустая — выключена. Активной остаётся
   // выбранная, пока в ней кто-то есть; опустела (клиент ушёл после «Обновить») — берём первую непустую.
   const groups: { key: DayTab; title: string; list: UpsellClient[]; dot: string }[] = [
-    { key: 'in-salon', title: 'Сейчас в салоне', list: inSalon, dot: 'bg-pos' },
-    { key: 'later', title: 'Позже сегодня', list: later, dot: 'bg-warn' },
-    { key: 'left', title: 'Уже ушли', list: leftClients, dot: 'bg-ink-muted' },
+    { key: 'in-salon', title: 'Nyní v salonu', list: inSalon, dot: 'bg-pos' },
+    { key: 'later', title: 'Dnes později', list: later, dot: 'bg-warn' },
+    { key: 'left', title: 'Už odešli', list: leftClients, dot: 'bg-ink-muted' },
   ]
   const activeTab = (groups.find((g) => g.key === tab && g.list.length > 0) || groups.find((g) => g.list.length > 0))?.key ?? null
 
@@ -208,7 +208,7 @@ export default function UpsellPage() {
     ))
 
   const renderTabs = () => (
-    <div role="tablist" aria-label="Клиенты дня" className="flex items-center gap-2 flex-wrap mb-4" data-tabs>
+    <div role="tablist" aria-label="Klienti dne" className="flex items-center gap-2 flex-wrap mb-4" data-tabs>
       {groups.map((g) => {
         const on = g.key === activeTab
         const pending = g.list.filter((c) => c.needsResult).length
@@ -224,12 +224,12 @@ export default function UpsellPage() {
             data-pending={pending > 0 ? pending : undefined}
             className={`${tabPillCls(on)} inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed`}
             onClick={() => setTab(g.key)}
-            title={pending > 0 ? `Не отмечен результат: ${pending}` : undefined}
+            title={pending > 0 ? `Neoznačený výsledek: ${pending}` : undefined}
           >
             <span className={`w-2 h-2 rounded-full ${g.dot}`} />
             {g.title}
             <span className={`${tabCountCls} ${on ? 'bg-white/25 text-white' : 'bg-surface-input text-ink'}`}>{g.list.length}</span>
-            {pending > 0 && <span className={`${tabCountCls} bg-warn-bg text-warn !px-2`}>не отмечено: {pending}</span>}
+            {pending > 0 && <span className={`${tabCountCls} bg-warn-bg text-warn !px-2`}>neoznačeno: {pending}</span>}
           </button>
         )
       })}
@@ -248,7 +248,7 @@ export default function UpsellPage() {
       <section data-group="day" data-count={clients.length} className="mb-4">
         <div className="flex items-center gap-2 mb-2.5">
           <span className="w-2 h-2 rounded-full bg-ink-muted" />
-          <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-ink-muted">Клиенты дня</span>
+          <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-ink-muted">Klienti dne</span>
           <span className={countBadgeCls}>{clients.length}</span>
         </div>
         {renderCards(clients)}
@@ -260,43 +260,43 @@ export default function UpsellPage() {
       {/* Голова: заголовок + правило одной строкой слева, навигация по дню справа */}
       <div className="flex items-end justify-between gap-6 flex-wrap mb-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className={`${h1Cls} !mb-0`}>Дозаписи</h1>
+          <h1 className={`${h1Cls} !mb-0`}>Dozápisy</h1>
           <div className="text-[12.5px] font-semibold text-ink-muted flex items-center gap-2 flex-wrap">
             <span>
-              Клиенту <b className="text-ink">−{day?.discountPercent ?? 10} %</b>
+              Klientovi <b className="text-ink">−{day?.discountPercent ?? 10} %</b>
             </span>
             <span className={sepCls}>·</span>
             <span>
-              вам <b className="text-pos">+{day?.commissionPercent ?? 5} %</b> от полной цены
+              vám <b className="text-pos">+{day?.commissionPercent ?? 5} %</b> z plné ceny
             </span>
             <span className={sepCls}>·</span>
-            <span>подтверждается при закрытии смены</span>
+            <span>potvrdí se při uzavření směny</span>
             <span className={sepCls}>·</span>
-            <span>отмена или неявка снимает комиссию</span>
+            <span>zrušení nebo no-show provizi ruší</span>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" className={iconBtnCls} onClick={() => setDate(addDaysYmd(date, -1))} aria-label="Предыдущий день">
+          <button type="button" className={iconBtnCls} onClick={() => setDate(addDaysYmd(date, -1))} aria-label="Předchozí den">
             <ChevronLeft />
           </button>
           <div className="h-[34px] px-3.5 rounded-lg border border-line-btn bg-white inline-flex items-center gap-2" data-date={date}>
             <span className={`${headMicroCls} text-ink-muted`}>{WEEKDAYS_CS[dowOfYmd(date)]}</span>
             <span className="text-[14px] font-extrabold text-ink">{fmtCsDate(date)}</span>
             {isToday ? (
-              <span className={countBadgeCls}>сегодня</span>
+              <span className={countBadgeCls}>dnes</span>
             ) : (
               <button type="button" className={`${countBadgeCls} border-0 cursor-pointer hover:bg-brand-wash`} onClick={() => setDate(today)}>
-                Сегодня
+                Dnes
               </button>
             )}
           </div>
-          <button type="button" className={iconBtnCls} onClick={() => setDate(addDaysYmd(date, 1))} aria-label="Следующий день">
+          <button type="button" className={iconBtnCls} onClick={() => setDate(addDaysYmd(date, 1))} aria-label="Následující den">
             <ChevronRight />
           </button>
           <span className="w-px h-[22px] bg-line-btn mx-1" />
           {day?.now && (
             <span className={mutedCls}>
-              сейчас <b className="text-ink">{day.now}</b>
+              nyní <b className="text-ink">{day.now}</b>
             </span>
           )}
           <RefreshButton onClick={() => loadDay(date)} loading={dayLoading} />
@@ -305,19 +305,19 @@ export default function UpsellPage() {
 
       {/* Полоса месяца: мои дозаписи одним взглядом, подробности — внизу */}
       <div className={`${cardCls} px-5 py-3 mb-6 flex items-center justify-between gap-4 flex-wrap`} data-strip>
-        <span className={stripLabelCls}>{isOwner ? 'Дозаписи администраторов' : 'Мои дозаписи'}</span>
+        <span className={stripLabelCls}>{isOwner ? 'Dozápisy administrátorek' : 'Moje dozápisy'}</span>
         <div className="flex items-center gap-7 flex-wrap">
           <span className="flex items-baseline gap-2">
-            <span className={stripLabelCls}>Ожидается</span>
+            <span className={stripLabelCls}>Očekává se</span>
             <span className="text-[18px] font-extrabold text-ink">{mine ? kc(mine.expectedKc) : '—'}</span>
             {mine && mine.rows.length > 0 && <span className="text-[12px] font-semibold text-ink-muted">· {upsellCountLabel(mine.rows.length)}</span>}
           </span>
           <span className="flex items-baseline gap-2">
-            <span className={`${headMicroCls} text-brand-dark`}>Подтверждено</span>
+            <span className={`${headMicroCls} text-brand-dark`}>Potvrzeno</span>
             <span className="text-[18px] font-extrabold text-brand-dark">{mine ? kc(mine.confirmedKc) : '—'}</span>
           </span>
           <a href={`#${MINE_SECTION_ID}`} className="text-[12.5px] font-bold text-brand-dark inline-flex items-center gap-1">
-            Список
+            Seznam
             <ChevronDown />
           </a>
         </div>
@@ -337,16 +337,15 @@ export default function UpsellPage() {
 
       {isToday && pendingCount > 0 && (
         <div className={`${cardCls} px-5 py-3 mb-4 !bg-warn-bg !border-warn-line text-[13px] font-bold text-warn`} data-pending-total={pendingCount}>
-          Не отмечен результат у {pendingCount} {plural(pendingCount, ['клиента', 'клиентов', 'клиентов'])} — подойдите, предложите дозапись и
-          отметьте, чем закончилось.
+          Neoznačený výsledek u {pendingCount} {plural(pendingCount, ['klienta', 'klientů', 'klientů'])} — přijďte, nabídněte dozápis a označte, jak to dopadlo.
         </div>
       )}
 
       {dayError && <div className={`${hintCls} text-neg mb-3`}>{dayError}</div>}
-      {dayLoading && !day && <div className={mutedCls}>Загрузка…</div>}
-      {day?.past && <div className={`${hintCls} mb-3`}>День прошёл — дозаписывать некуда.</div>}
+      {dayLoading && !day && <div className={mutedCls}>Načítání…</div>}
+      {day?.past && <div className={`${hintCls} mb-3`}>Den už skončil — není kam dopisovat.</div>}
       {day && !day.past && clients.length === 0 && leftClients.length === 0 && (
-        <div className={`${hintCls} mb-3`}>{isToday ? 'Сегодня больше клиентов не ждём.' : 'В этот день клиентов нет.'}</div>
+        <div className={`${hintCls} mb-3`}>{isToday ? 'Dnes už žádné klienty nečekáme.' : 'V tento den nejsou žádní klienti.'}</div>
       )}
 
       {isToday ? (

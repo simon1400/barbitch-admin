@@ -20,7 +20,7 @@ export function TasksCard() {
     let alive = true
     fetchTasksAttention()
       .then((res) => alive && setData(res))
-      .catch((e) => alive && setError(errMsg(e, 'Не удалось загрузить задачи')))
+      .catch((e) => alive && setError(errMsg(e, 'Nepodařilo se načíst úkoly')))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
@@ -31,11 +31,11 @@ export function TasksCard() {
   return (
     <TodayCard
       id="admin-my-tasks"
-      title="Задачи"
+      title="Úkoly"
       count={data ? data.overdue.length + data.urgent.length : null}
       loading={loading}
       error={error}
-      okText={data && data.open > 0 ? `Просроченных нет · в работе ${data.open}` : 'Задач в работе нет'}
+      okText={data && data.open > 0 ? `Nic po termínu · v práci ${data.open}` : 'Žádné úkoly v práci'}
       link={{ to: '/smena?tab=ukoly', label: 'Úkoly' }}
     >
       {rows.map((t) => (
@@ -44,14 +44,14 @@ export function TasksCard() {
           to={`/smena?tab=ukoly&task=${encodeURIComponent(t.documentId)}`}
           aside={
             <span className={`${t.overdue || t.priority === 'urgent' ? badgeNegCls : badgeMutedCls} whitespace-nowrap`}>
-              {t.overdue ? 'просрочено' : t.priority === 'urgent' ? 'срочно' : 'в работе'}
+              {t.overdue ? 'po termínu' : t.priority === 'urgent' ? 'urgentní' : 'v práci'}
             </span>
           }
         >
           <b className="text-ink">{t.title}</b>
           <div className={smallCls}>
-            {t.dueDate ? `срок ${dm(t.dueDate)}` : 'без срока'}
-            {t.allAdmins ? ' · всем администраторам' : ''}
+            {t.dueDate ? `termín ${dm(t.dueDate)}` : 'bez termínu'}
+            {t.allAdmins ? ' · všem administrátorkám' : ''}
           </div>
         </TodayRow>
       ))}

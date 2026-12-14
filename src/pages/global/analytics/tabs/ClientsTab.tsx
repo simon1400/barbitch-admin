@@ -27,7 +27,7 @@ export default function ClientsTab() {
     try {
       setData(await getClientStats(force))
     } catch {
-      setError('Не удалось загрузить данные. Попробуйте обновить.')
+      setError('Nepodařilo se načíst data. Zkuste to znovu.')
     } finally {
       setLoading(false)
     }
@@ -44,7 +44,7 @@ export default function ClientsTab() {
   if (error || !data) {
     return (
       <div className={'py-12 text-center'}>
-        <p className={'text-sm text-neg mb-4'}>{error ?? 'Нет данных'}</p>
+        <p className={'text-sm text-neg mb-4'}>{error ?? 'Žádná data'}</p>
         <RefreshButton onClick={() => load(true)} loading={loading} />
       </div>
     )
@@ -62,22 +62,20 @@ export default function ClientsTab() {
         <RefreshButton onClick={() => load(true)} loading={loading} />
       </div>
 
-      <StatSection title={'Новые и повторные клиенты по месяцам'} id={'clients-monthly'} defaultOpen>
+      <StatSection title={'Noví a opakovaní klienti podle měsíců'} id={'clients-monthly'} defaultOpen>
         <p className={'text-[12.5px] leading-[1.55] font-medium text-ink-hint mb-3.5'}>
-          По дате визита, уникальные клиенты, отменённые брони исключены. «Новый» — первый
-          визит за всю историю пришёлся на этот месяц; «Повторный» — приходил и раньше (2-й и более
-          раз).
+          Podle data návštěvy, unikátní klienti, bez zrušených rezervací. „Nový“ — první návštěva v celé historii připadla na tento měsíc; „Opakovaný“ — byl zde už dříve (podruhé a vícekrát).
         </p>
 
         <div className={'flex flex-wrap gap-3 mb-6'}>
           <SummaryCard
-            label={'Всего клиентов (6 мес)'}
+            label={'Klientů celkem (6 měs.)'}
             value={String(monthlyTotals.total)}
           />
-          <SummaryCard label={'Новые (6 мес)'} value={String(monthlyTotals.newClients)} accent />
-          <SummaryCard label={'Повторные (6 мес)'} value={String(monthlyTotals.returning)} />
-          <SummaryCard label={'Новых в среднем / мес'} value={String(monthlyTotals.avgNewPerMonth)} />
-          <SummaryCard label={'Доля новых'} value={`${monthlyTotals.newPct}%`} />
+          <SummaryCard label={'Noví (6 měs.)'} value={String(monthlyTotals.newClients)} accent />
+          <SummaryCard label={'Opakovaní (6 měs.)'} value={String(monthlyTotals.returning)} />
+          <SummaryCard label={'Nových průměrně / měs.'} value={String(monthlyTotals.avgNewPerMonth)} />
+          <SummaryCard label={'Podíl nových'} value={`${monthlyTotals.newPct}%`} />
         </div>
 
         <div className={'mb-6'}>
@@ -88,11 +86,11 @@ export default function ClientsTab() {
           <table className={'w-full text-left min-w-[620px]'}>
             <thead>
               <tr>
-                <Cell title={'Месяц'} asHeader />
-                <Cell title={'Всего'} asHeader />
-                <Cell title={'Новые'} asHeader />
-                <Cell title={'Повторные'} asHeader />
-                <Cell title={'% новых'} asHeader />
+                <Cell title={'Měsíc'} asHeader />
+                <Cell title={'Celkem'} asHeader />
+                <Cell title={'Noví'} asHeader />
+                <Cell title={'Opakovaní'} asHeader />
+                <Cell title={'% nových'} asHeader />
               </tr>
             </thead>
             <tbody>
@@ -115,14 +113,14 @@ export default function ClientsTab() {
                 </tr>
               ))}
               <tr className={'hover:bg-surface-hover transition-colors'}>
-                <Cell title={`${currentRow.label} (идёт)`} className={'text-ink-faint italic'} />
+                <Cell title={`${currentRow.label} (probíhá)`} className={'text-ink-faint italic'} />
                 <Cell title={String(currentRow.total)} className={'text-ink-faint italic'} />
                 <Cell title={String(currentRow.newClients)} className={'text-ink-faint italic'} />
                 <Cell title={String(currentRow.returning)} className={'text-ink-faint italic'} />
                 <Cell title={`${currentRow.newPct}%`} className={'text-ink-faint italic'} />
               </tr>
               <tr className={'bg-surface-tile font-bold'}>
-                <Cell title={'Итого (6 мес)'} className={'font-bold'} />
+                <Cell title={'Celkem (6 měs.)'} className={'font-bold'} />
                 <Cell title={String(monthlyTotals.total)} className={'font-bold'} />
                 <Cell title={String(monthlyTotals.newClients)} className={'font-bold'} />
                 <Cell title={String(monthlyTotals.returning)} className={'font-bold'} />
@@ -133,10 +131,9 @@ export default function ClientsTab() {
         </TableWrapper>
       </StatSection>
 
-      <StatSection title={'Загрузка по дням недели'} id={'clients-weekday'} defaultOpen>
+      <StatSection title={'Vytížení podle dnů v týdnu'} id={'clients-weekday'} defaultOpen>
         <p className={'text-[12.5px] leading-[1.55] font-medium text-ink-hint mb-3.5'}>
-          За период {weekdayWindowLabel}. «Визиты» — клиент засчитывается один раз в день; «раб. дней»
-          — сколько таких дней недели было в периоде.
+          Za období {weekdayWindowLabel}. „Návštěvy“ — klient se počítá jednou za den; „prac. dnů“ — kolik takových dnů v týdnu bylo v období.
         </p>
 
         <div className={'mb-6'}>
@@ -147,12 +144,12 @@ export default function ClientsTab() {
           <table className={'w-full text-left min-w-[620px]'}>
             <thead>
               <tr>
-                <Cell title={'День недели'} asHeader />
-                <Cell title={'Резерваций'} asHeader />
-                <Cell title={'Визитов клиентов'} asHeader />
-                <Cell title={'Раб. дней'} asHeader />
-                <Cell title={'Резерв./день'} asHeader />
-                <Cell title={'Визитов/день'} asHeader />
+                <Cell title={'Den v týdnu'} asHeader />
+                <Cell title={'Rezervací'} asHeader />
+                <Cell title={'Návštěv klientů'} asHeader />
+                <Cell title={'Prac. dnů'} asHeader />
+                <Cell title={'Rezerv./den'} asHeader />
+                <Cell title={'Návštěv/den'} asHeader />
               </tr>
             </thead>
             <tbody>

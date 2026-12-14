@@ -29,7 +29,7 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
       await fn()
       onChanged()
     } catch (e) {
-      window.alert(`Ошибка: ${(e as Error).message}`)
+      window.alert(`Chyba: ${(e as Error).message}`)
     } finally {
       setBusy(false)
     }
@@ -37,15 +37,15 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
 
   return (
     <div className={'mb-6'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Награды (трек bitchcard)</h3>
+      <h3 className={'text-2xl font-bold mb-3'}>Odměny (stupně bitchcard)</h3>
       <TableWrapper>
         <table className={'w-full text-left min-w-[620px]'}>
           <thead>
             <tr>
-              <Cell title={'Название'} asHeader />
-              <Cell title={'Порог Kč'} asHeader />
-              <Cell title={'Скидка'} asHeader />
-              <Cell title={'Активна'} asHeader />
+              <Cell title={'Název'} asHeader />
+              <Cell title={'Práh Kč'} asHeader />
+              <Cell title={'Sleva'} asHeader />
+              <Cell title={'Aktivní'} asHeader />
               <Cell title={''} asHeader />
             </tr>
           </thead>
@@ -71,11 +71,11 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
                     disabled={busy}
                     className={'text-sm text-neg hover:underline'}
                     onClick={() => {
-                      if (window.confirm(`Удалить награду «${r.title}»?`))
+                      if (window.confirm(`Smazat odměnu „${r.title}“?`))
                         void save(() => deleteReward(r.documentId))
                     }}
                   >
-                    Удалить
+                    Smazat
                   </button>
                 </td>
               </tr>
@@ -86,13 +86,13 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
       <div className={'mt-3 flex flex-wrap gap-2 items-center'}>
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-44'}
-          placeholder={'Название'}
+          placeholder={'Název'}
           value={draft.title}
           onChange={(e) => setDraft({ ...draft, title: e.target.value })}
         />
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-28'}
-          placeholder={'Порог Kč'}
+          placeholder={'Práh Kč'}
           value={draft.thresholdKc || ''}
           onChange={(e) => setDraft({ ...draft, thresholdKc: Number(e.target.value.replace(/\D/g, '')) })}
         />
@@ -101,8 +101,8 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
           value={draft.discountType}
           onChange={(e) => setDraft({ ...draft, discountType: e.target.value as Reward['discountType'] })}
         >
-          <option value={'percent'}>% скидка</option>
-          <option value={'fixed'}>Kč скидка</option>
+          <option value={'percent'}>% sleva</option>
+          <option value={'fixed'}>Kč sleva</option>
         </select>
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-28'}
@@ -121,7 +121,7 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
             })
           }
         >
-          + Награда
+          + Odměna
         </button>
       </div>
     </div>

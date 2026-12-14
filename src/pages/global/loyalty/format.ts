@@ -1,10 +1,10 @@
 // Форматтеры и константы «Лояльности». Перенесено из LoyaltyPage.tsx (этап 6) дословно.
 
 export const REASON_LABELS: Record<string, string> = {
-  visit: 'визит',
-  manual: 'корректировка',
-  signup: 'регистрация',
-  referral: 'рефералка',
+  visit: 'návštěva',
+  manual: 'úprava',
+  signup: 'registrace',
+  referral: 'doporučení',
 }
 
 export const fmtDate = (s: string | null) =>

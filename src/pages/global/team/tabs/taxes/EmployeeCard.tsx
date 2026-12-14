@@ -46,7 +46,7 @@ export function EmployeeCard({
       {/* Шапка: имя + тип смлувы + удалить */}
       <div className="grid grid-cols-[minmax(200px,1fr)_130px_34px] gap-2.5 items-end mb-3">
         <label className="block min-w-0">
-          <span className={labelCls}>Сотрудник</span>
+          <span className={labelCls}>Zaměstnanec</span>
           <input
             list="tax-personals"
             value={row.name}

@@ -112,7 +112,7 @@ export function UkolyList({
             </button>
           ))}
         </div>
-        <RefreshButton onClick={() => void load(scope)} loading={loading} updatedAt={updatedAt} lang="cs" />
+        <RefreshButton onClick={() => void load(scope)} loading={loading} updatedAt={updatedAt} />
       </div>
 
       <Notice error={error} ok={null} />

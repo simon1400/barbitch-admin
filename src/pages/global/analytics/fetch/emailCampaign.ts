@@ -35,11 +35,11 @@ const plusDays = (days: number): string => {
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
   {
     key: 'win-back',
-    name: 'Win-back — «Chybíte nám»',
+    name: 'Win-back — „Chybíte nám“',
     subject: 'Chybíte nám! Máme pro vás slevu 💕',
     extras: [
-      { key: 'discount', label: 'Скидка (текст в письме)', defaultValue: '20 %' },
-      { key: 'validUntil', label: 'Действует до', defaultValue: plusDays(30) },
+      { key: 'discount', label: 'Sleva (text v e-mailu)', defaultValue: '20 %' },
+      { key: 'validUntil', label: 'Platí do', defaultValue: plusDays(30) },
     ],
   },
   {
@@ -47,8 +47,8 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     name: 'Narozeninová sleva',
     subject: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
     extras: [
-      { key: 'discount', label: 'Скидка', defaultValue: '30%' },
-      { key: 'validUntil', label: 'Действует до', defaultValue: plusDays(30) },
+      { key: 'discount', label: 'Sleva', defaultValue: '30%' },
+      { key: 'validUntil', label: 'Platí do', defaultValue: plusDays(30) },
     ],
   },
 ]
@@ -81,8 +81,8 @@ export interface CampaignFilters {
 
 // Две строки для компактного чипа: «60–120 дн.» / «2+ визитов»
 export const formatFilterParts = (f: CampaignFilters): [string, string] => [
-  f.maxDays > 0 ? `${f.minDays}–${f.maxDays} дн.` : `${f.minDays}+ дн.`,
-  `${f.minVisits}+ визитов`,
+  f.maxDays > 0 ? `${f.minDays}–${f.maxDays} dní` : `${f.minDays}+ dní`,
+  `${f.minVisits}+ návštěv`,
 ]
 
 export interface CampaignLog {

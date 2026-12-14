@@ -12,9 +12,9 @@ import {
 } from '../../fetch/corrections'
 
 const POSITION_LABEL: Record<string, string> = {
-  master: 'мастер',
-  administrator: 'администратор',
-  manager: 'управляющая',
+  master: 'master',
+  administrator: 'administrátorka',
+  manager: 'manažerka',
 }
 
 const YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -95,10 +95,10 @@ export function CorrectionForm({
 
   return (
     <form onSubmit={submit} className={`${formCardCls} mb-3.5`} data-testid="correction-form">
-      <h2 className={`${cardTitleCls} mb-4`}>Новая корректировка</h2>
+      <h2 className={`${cardTitleCls} mb-4`}>Nová úprava</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <label className="block">
-          <span className={labelCls}>Тип</span>
+          <span className={labelCls}>Typ</span>
           <select
             name="kind"
             className={`${inputCls} w-full`}
@@ -113,14 +113,14 @@ export function CorrectionForm({
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>Сотрудник</span>
+          <span className={labelCls}>Zaměstnanec</span>
           <select
             name="personal"
             className={`${inputCls} w-full`}
             value={personal}
             onChange={(e) => setPersonal(e.target.value)}
           >
-            <option value="">— выберите —</option>
+            <option value="">— vyberte —</option>
             {staff.map((p) => (
               <option key={p.docId} value={p.docId}>
                 {p.name}
@@ -130,7 +130,7 @@ export function CorrectionForm({
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>{meta.hasPeriod ? 'Дата выплаты' : 'Дата'}</span>
+          <span className={labelCls}>{meta.hasPeriod ? 'Datum vyplacení' : 'Datum'}</span>
           <input
             name="date"
             type="date"
@@ -141,7 +141,7 @@ export function CorrectionForm({
         </label>
         {meta.hasPeriod && (
           <label className="block">
-            <span className={labelCls}>За какой месяц</span>
+            <span className={labelCls}>Za který měsíc</span>
             <input
               name="period"
               type="month"
@@ -152,7 +152,7 @@ export function CorrectionForm({
           </label>
         )}
         <label className="block">
-          <span className={labelCls}>Сумма, Kč</span>
+          <span className={labelCls}>Částka, Kč</span>
           <input
             name="sum"
             inputMode="numeric"
@@ -164,7 +164,7 @@ export function CorrectionForm({
         </label>
         {kind === 'tax' && (
           <label className="block sm:col-span-2">
-            <span className={labelCls}>Вид налога</span>
+            <span className={labelCls}>Druh daně</span>
             <select
               name="taxType"
               className={`${inputCls} w-full`}
@@ -182,7 +182,7 @@ export function CorrectionForm({
         <label className="block sm:col-span-2">
           <span className={labelCls}>
             {meta.textLabel}
-            {meta.textRequired ? '' : ' (необязательно)'}
+            {meta.textRequired ? '' : ' (nepovinné)'}
           </span>
           <input
             name="text"
@@ -195,11 +195,11 @@ export function CorrectionForm({
       </div>
 
       {sum !== '' && !sumOk && (
-        <div className="mt-2 text-[12px] font-normal text-neg">Сумма — целое положительное число крон.</div>
+        <div className="mt-2 text-[12px] font-normal text-neg">Částka — celé kladné číslo v korunách.</div>
       )}
       {meta.hasPeriod && (
         <div className="mt-2 text-[12px] font-normal text-ink-soft" data-testid="correction-period-hint">
-          Дата — когда реально выплачено. В «Зарплаты» запись попадёт за выбранный месяц, а не за месяц даты.
+          Datum — kdy bylo skutečně vyplaceno. Do „Mezd“ se záznam započítá za vybraný měsíc, ne za měsíc data.
         </div>
       )}
       {error && (
@@ -210,12 +210,10 @@ export function CorrectionForm({
 
       <div className="mt-4 flex items-center gap-3 flex-wrap">
         <button type="submit" className={btnPinkCls} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Добавить'}
+          {saving ? 'Ukládám…' : 'Přidat'}
         </button>
         <span className={hintCls}>
-          Запись сразу попадает в «Зарплаты» своего месяца (у аванса, выплаты и налога — месяца «за
-          какой», у остальных — месяца даты). Мастеру без услуг в этом месяце (администратору без
-          смен) строка в «Зарплатах» не появится — запись будет видна здесь.
+          Záznam se hned započítá do „Mezd“ svého měsíce (u zálohy, výplaty a daně — měsíce, „za který“ jsou, u ostatních — měsíce data). Masterovi bez služeb v tomto měsíci (administrátorce bez směn) se řádek ve „Mzdách“ neobjeví — záznam bude vidět zde.
         </span>
       </div>
     </form>

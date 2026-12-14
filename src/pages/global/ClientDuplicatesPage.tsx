@@ -46,14 +46,14 @@ import { RefreshButton } from '../../components/RefreshButton'
 
 type Tab = 'strong' | 'weak' | 'conflicts' | 'ignored'
 
-const REASON_LABEL: Record<string, string> = { name: 'имя', email: 'e-mail', phone: 'телефон' }
+const REASON_LABEL: Record<string, string> = { name: 'jméno', email: 'e-mail', phone: 'telefon' }
 
 const PAGE_SIZE = 10
 
 const fmtDay = (s: string | null) =>
   s ? new Date(s).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
-const errMsg = (e: unknown) => sharedErrMsg(e, 'Неизвестная ошибка')
+const errMsg = (e: unknown) => sharedErrMsg(e, 'Neznámá chyba')
 
 // чипы-бейджи (11px/700)
 const chipInfoCls = badgeMutedCls
@@ -97,7 +97,7 @@ function ClientRow({
     }
     const renameBookings =
       name !== c.name && c.bookings > 0
-        ? window.confirm(`Обновить имя «${name}» и во всех ${c.bookings} бронях календаря?`)
+        ? window.confirm(`Změnit jméno na „${name}“ i ve všech ${c.bookings} rezervacích v kalendáři?`)
         : true
     setSaving(true)
     setErr(null)
@@ -127,11 +127,11 @@ function ClientRow({
       <div className={'flex flex-wrap items-start gap-3'}>
         {/* выбор главной / чекбокс слияния */}
         <div className={'flex flex-col items-center gap-2 pt-1'}>
-          <label className={'flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-ink-soft'} title={'Главная карточка — в неё сольются остальные'}>
+          <label className={'flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-ink-soft'} title={'Hlavní karta — sloučí se do ní ostatní'}>
             <input type={'radio'} checked={isPrimary} onChange={onPrimary} className={'accent-brand'} />
-            главная
+            hlavní
           </label>
-          <label className={'flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-ink-soft'} title={'Слить эту карточку в главную'}>
+          <label className={'flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-ink-soft'} title={'Sloučit tuto kartu do hlavní'}>
             <input
               type={'checkbox'}
               checked={checked}
@@ -139,7 +139,7 @@ function ClientRow({
               onChange={(e) => onCheck(e.target.checked)}
               className={'accent-brand disabled:opacity-30'}
             />
-            слить
+            sloučit
           </label>
         </div>
 
@@ -155,26 +155,26 @@ function ClientRow({
               <div className={'flex flex-wrap items-center gap-2'}>
                 <span className={'text-[14px] font-bold text-ink'}>{c.name}</span>
                 {c.blacklisted && (
-                  <span className={chipDangerCls} title={describeBlacklistReason(c.blacklistReason) || 'причина не указана'}>⛔ blacklist</span>
+                  <span className={chipDangerCls} title={describeBlacklistReason(c.blacklistReason) || 'důvod není uveden'}>⛔ blacklist</span>
                 )}
                 {c.emailVerifiedAt && (
-                  <span className={chipPosCls} title={'Зарегистрирована в кабинете'}>кабинет</span>
+                  <span className={chipPosCls} title={'Registrovaná v klientském účtu'}>klientský účet</span>
                 )}
                 <span className={'text-[11px] font-medium text-ink-label'}>id={c.id} · {c.source || '—'}</span>
               </div>
               <div className={'mt-0.5 text-[13px] font-semibold text-ink-muted'}>
-                {c.phone || '— телефон —'} · {c.email || '— e-mail —'}
+                {c.phone || '— telefon —'} · {c.email || '— e-mail —'}
               </div>
             </>
           )}
           <div className={'mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] font-medium text-ink-soft'}>
-            <span>броней: <b className={'font-bold text-ink-body'}>{c.bookings}</b></span>
-            <span>посл. визит: {fmtDay(c.lastVisit)}</span>
+            <span>rezervací: <b className={'font-bold text-ink-body'}>{c.bookings}</b></span>
+            <span>posl. návštěva: {fmtDay(c.lastVisit)}</span>
             {c.futureActive > 0 && (
-              <span className={'font-bold text-warn'}>будущих активных: {c.futureActive}</span>
+              <span className={'font-bold text-warn'}>budoucích aktivních: {c.futureActive}</span>
             )}
-            {c.loyaltyTx > 0 && <span>лояльность: {c.loyaltyTx} tx</span>}
-            {c.redemptions > 0 && <span>награды: {c.redemptions}</span>}
+            {c.loyaltyTx > 0 && <span>věrnost: {c.loyaltyTx} tx</span>}
+            {c.redemptions > 0 && <span>odměny: {c.redemptions}</span>}
           </div>
           {err && <div className={'mt-1 text-[12px] font-semibold text-neg'}>{err}</div>}
         </div>
@@ -202,7 +202,7 @@ function ClientRow({
             <button
               onClick={() => setEditing(true)}
               className={btnNeutralCls}
-              title={'Изменить имя/телефон/e-mail. Имя обновится и в бронях календаря.'}
+              title={'Změnit jméno/telefon/e-mail. Jméno se aktualizuje i v rezervacích v kalendáři.'}
             >
               Upravit
             </button>
@@ -256,15 +256,15 @@ function GroupCard({
     if (!primary || mergeList.length === 0) return
     const names = group.clients
       .filter((c) => mergeList.includes(c.documentId))
-      .map((c) => `«${c.name}» (${c.bookings} broней)`)
+      .map((c) => `„${c.name}“ (rezervací: ${c.bookings})`)
       .join(', ')
     if (
       !window.confirm(
-        `Слить ${names} в карточку «${primary.name}»?\n\nВсе брони, лояльность и награды переедут на главную, дубли будут УДАЛЕНЫ. Отменить нельзя.`
+        `Sloučit ${names} do karty „${primary.name}“?\n\nVšechny rezervace, věrnostní body a odměny přejdou na hlavní kartu, duplicity budou SMAZÁNY. Nelze vrátit zpět.`
       )
     )
       return
-    void run('merge', () => mergeClients(primaryDoc, mergeList), 'Слито ✓')
+    void run('merge', () => mergeClients(primaryDoc, mergeList), 'Sloučeno ✓')
   }
 
   // Причина обязательна (s208): берём у первой карточки группы, где она есть,
@@ -276,14 +276,14 @@ function GroupCard({
       return
     }
     const q = v
-      ? `Добавить все ${group.clients.length} карточки группы в blacklist? Причина: «${known}»`
-      : `Убрать все ${group.clients.length} карточки группы из blacklistu?`
+      ? `Přidat všechny karty skupiny (${group.clients.length}) na blacklist? Důvod: „${known}“`
+      : `Odebrat všechny karty skupiny (${group.clients.length}) z blacklistu?`
     if (!window.confirm(q)) return
     void run('bl', () => setGroupBlacklist(docIds, v, v ? (known ?? undefined) : undefined))
   }
 
   const doIgnore = () => {
-    if (!window.confirm('Пометить группу как «не дубли»? Она скроется из списка (вернуть можно в табе «Скрытые»).')) return
+    if (!window.confirm('Označit skupinu jako „nejsou duplicity“? Zmizí ze seznamu (vrátit ji lze v záložce „Skryté“).')) return
     void run('ignore', () => ignoreGroup(docIds))
   }
 
@@ -296,21 +296,21 @@ function GroupCard({
       <div className={'mb-3 flex flex-wrap items-center gap-2'}>
         <span className={'text-[15px] font-extrabold text-ink'}>{group.clients[0]?.name}</span>
         <span className={chipInfoCls}>
-          {group.clients.length} записи · совпало: {group.matchedOn.map((m) => REASON_LABEL[m]).join(' + ') || '—'}
+          {group.clients.length} záznamy · shoda: {group.matchedOn.map((m) => REASON_LABEL[m]).join(' + ') || '—'}
         </span>
         {group.tier === 'weak' && (
-          <span className={chipWarnCls} title={'Совпадает только имя — контакты разные. Может быть два разных человека!'}>
-            проверить вручную
+          <span className={chipWarnCls} title={'Shoduje se jen jméno — kontakty jsou různé. Mohou to být dva různí lidé!'}>
+            ověřit ručně
           </span>
         )}
         {group.blacklistConflict && (
-          <span className={chipDangerCls} title={'Часть карточек в блэклисте, часть нет — клиент может бронировать через незаблокированную'}>
-            ⚠ дыра в blacklistu
+          <span className={chipDangerCls} title={'Část karet je na blacklistu, část ne — klient si může rezervovat přes nezablokovanou'}>
+            ⚠ mezera v blacklistu
           </span>
         )}
         {group.futureActive > 0 && (
           <span className={chipWarnCls}>
-            будущие брони: {group.futureActive}
+            budoucí rezervace: {group.futureActive}
           </span>
         )}
       </div>
@@ -350,7 +350,7 @@ function GroupCard({
       <div className={'mt-4 flex flex-wrap items-center gap-2'}>
         {isIgnoredTab ? (
           <button onClick={doUnignore} disabled={busy !== null} className={btnNeutralCls}>
-            {busy === 'unignore' ? '…' : '↩ Вернуть в список'}
+            {busy === 'unignore' ? '…' : '↩ Vrátit do seznamu'}
           </button>
         ) : (
           <>
@@ -358,24 +358,24 @@ function GroupCard({
               onClick={doMerge}
               disabled={busy !== null || mergeList.length === 0}
               className={btnPinkCls}
-              title={'Брони/лояльность/награды выбранных переедут на главную, дубли удалятся, имя обновится в календаре'}
+              title={'Rezervace, věrnostní body a odměny vybraných karet přejdou na hlavní, duplicity se smažou a jméno se aktualizuje v kalendáři'}
             >
-              {busy === 'merge' ? 'Sloučuji…' : `Слить выбранные (${mergeList.length}) → главная`}
+              {busy === 'merge' ? 'Sloučuji…' : `Sloučit vybrané (${mergeList.length}) → hlavní`}
             </button>
             <button
               onClick={() => doBlacklist(!anyBl)}
               disabled={busy !== null}
               className={anyBl ? btnNeutralCls : btnDangerCls}
             >
-              {busy === 'bl' ? '…' : anyBl ? '⛔ Снять blacklist со всех' : '⛔ Blacklist всем'}
+              {busy === 'bl' ? '…' : anyBl ? '⛔ Zrušit blacklist u všech' : '⛔ Blacklist pro všechny'}
             </button>
             <button
               onClick={doIgnore}
               disabled={busy !== null}
               className={btnNeutralCls + ' ml-auto'}
-              title={'Это разные люди (семья/общий телефон) — скрыть группу из списка'}
+              title={'Jsou to různí lidé (rodina / společný telefon) — skrýt skupinu ze seznamu'}
             >
-              {busy === 'ignore' ? '…' : 'Не дубли — скрыть'}
+              {busy === 'ignore' ? '…' : 'Nejsou duplicity — skrýt'}
             </button>
           </>
         )}
@@ -416,12 +416,12 @@ function HistorySection() {
         onClick={() => setOpen((v) => !v)}
         className={'text-[13px] font-bold text-ink-soft transition-colors hover:text-brand'}
       >
-        {open ? '▾' : '▸'} История операций
+        {open ? '▾' : '▸'} Historie operací
       </button>
       {open && (
         <div className={cardPadCls + ' mt-2.5'}>
-          {logs === null && <p className={`m-0 ${mutedCls}`}>Загрузка…</p>}
-          {logs?.length === 0 && <p className={`m-0 ${mutedCls}`}>Пока пусто</p>}
+          {logs === null && <p className={`m-0 ${mutedCls}`}>Načítání…</p>}
+          {logs?.length === 0 && <p className={`m-0 ${mutedCls}`}>Zatím prázdné</p>}
           {logs?.map((l, i) => (
             <div
               key={l.documentId}
@@ -431,11 +431,11 @@ function HistorySection() {
               }
             >
               <span className={'font-bold text-ink-body'}>
-                {l.action === 'merge' ? 'Слияние' : 'Правка/blacklist'}
+                {l.action === 'merge' ? 'Sloučení' : 'Úprava/blacklist'}
               </span>
               {l.primaryName && <span> · {l.primaryName}</span>}
               {l.action === 'merge' && Array.isArray(l.mergedDocIds) && (
-                <span className={'text-ink-hint'}> · слито карточек: {l.mergedDocIds.length}</span>
+                <span className={'text-ink-hint'}> · sloučeno karet: {l.mergedDocIds.length}</span>
               )}
               <span className={'float-right text-[11px] font-semibold text-ink-label'}>
                 {new Date(l.createdAt).toLocaleString('cs-CZ')} · {l.actorName || '—'}
@@ -529,21 +529,20 @@ const ClientDuplicatesPage = () => {
       <div className={pageShellCls}>
         <div className={kickerCls}>Barbitch Admin</div>
         <div className={'mb-2 flex flex-wrap items-center justify-between gap-3'}>
-          <h1 className={'m-0 text-[24px] leading-[1.2] font-extrabold text-ink'}>Дубли клиентов</h1>
+          <h1 className={'m-0 text-[24px] leading-[1.2] font-extrabold text-ink'}>Duplicity klientů</h1>
           <RefreshButton onClick={() => void load()} loading={loading} />
         </div>
         <p className={'mb-4 ' + hintCls}>
-          Слияние переносит брони, лояльность и награды на главную карточку и удаляет дубли; имя
-          клиента обновляется во всех бронях календаря. Действие необратимо.
+          Sloučení převede rezervace, věrnostní body a odměny na hlavní kartu a smaže duplicity; jméno klienta se aktualizuje ve všech rezervacích v kalendáři. Akci nelze vrátit zpět.
         </p>
 
         {s && (
           <div className={'mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4'}>
             {[
-              { label: 'Групп дублей', value: s.strongGroups + s.weakGroups },
-              { label: 'Лишних карточек', value: s.extraRecords },
-              { label: 'Дыры в blacklistu', value: s.blacklistConflicts, warn: s.blacklistConflicts > 0 },
-              { label: 'С будущими бронями', value: s.withFutureBookings },
+              { label: 'Skupin duplicit', value: s.strongGroups + s.weakGroups },
+              { label: 'Přebytečných karet', value: s.extraRecords },
+              { label: 'Mezery v blacklistu', value: s.blacklistConflicts, warn: s.blacklistConflicts > 0 },
+              { label: 'S budoucími rezervacemi', value: s.withFutureBookings },
             ].map((card) => (
               <div key={card.label} className={tileCls}>
                 <div className={tileLabelCls}>{card.label}</div>
@@ -554,24 +553,24 @@ const ClientDuplicatesPage = () => {
         )}
 
         <div className={'mb-4 flex flex-wrap items-center gap-2'}>
-          {tabBtn('strong', 'Надёжные', data?.stats.strongGroups)}
-          {tabBtn('weak', 'Вероятные', data?.stats.weakGroups)}
+          {tabBtn('strong', 'Jisté', data?.stats.strongGroups)}
+          {tabBtn('weak', 'Pravděpodobné', data?.stats.weakGroups)}
           {tabBtn('conflicts', '⚠ Blacklist', data?.stats.blacklistConflicts)}
-          {tabBtn('ignored', 'Скрытые', data?.stats.ignoredGroups)}
+          {tabBtn('ignored', 'Skryté', data?.stats.ignoredGroups)}
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={'Поиск: имя / e-mail / телефон'}
+            placeholder={'Hledat: jméno / e-mail / telefon'}
             className={inputCls + ' ml-auto w-64'}
           />
         </div>
 
         {tab === 'strong' && (
-          <p className={'mb-3 ' + hintCls}>Записи связаны общим e-mail или телефоном — почти наверняка один человек.</p>
+          <p className={'mb-3 ' + hintCls}>Záznamy spojuje společný e-mail nebo telefon — téměř jistě jde o jednoho člověka.</p>
         )}
         {tab === 'weak' && (
           <p className={'mb-3 text-[12.5px] leading-[1.55] font-semibold text-warn'}>
-            Совпадает только полное имя, контакты разные. Может быть два РАЗНЫХ человека — сливайте только если уверены; иначе «Не дубли — скрыть».
+            Shoduje se jen celé jméno, kontakty jsou různé. Mohou to být dva RŮZNÍ lidé — slučujte jen s jistotou; jinak „Nejsou duplicity — skrýt“.
           </p>
         )}
 
@@ -588,7 +587,7 @@ const ClientDuplicatesPage = () => {
 
         {!loading && data && groups.length === 0 && (
           <p className={'py-12 text-center text-[13px] font-semibold text-ink-faint'}>
-            {search ? 'Ничего не найдено' : tab === 'ignored' ? 'Скрытых групп нет' : '🎉 Дублей нет'}
+            {search ? 'Nic nenalezeno' : tab === 'ignored' ? 'Žádné skryté skupiny' : '🎉 Žádné duplicity'}
           </p>
         )}
 
@@ -598,7 +597,7 @@ const ClientDuplicatesPage = () => {
           ))}
         </div>
 
-        <Pagination page={safePage} total={groups.length} pageSize={PAGE_SIZE} onPage={gotoPage} unit={'групп'} />
+        <Pagination page={safePage} total={groups.length} pageSize={PAGE_SIZE} onPage={gotoPage} unit={'skupin'} />
 
         <HistorySection />
       </div>

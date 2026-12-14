@@ -5,6 +5,7 @@
 // `personal.oficial` рядом с номером документа и адресами; сессии сотрудника сервер
 // этот компонент не отдаёт вовсе (403 на запрос, вырезается из ответа). Сюда
 // приходят день и месяц — года рождения и возраста в ответе нет.
+import { daysText } from '../utils/date'
 import { makeApiFetch } from './apiFetch'
 
 export interface Birthday {
@@ -34,32 +35,30 @@ export interface Birthdays {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Сессия истекла — войдите снова.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
 }
 
-const birthdaysFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const birthdaysFetch = makeApiFetch('/api', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export const fetchBirthdays = () => birthdaysFetch<Birthdays>('GET', '/engine/admin/birthdays')
 
-const POSITION_RU: Record<string, string> = {
-  master: 'мастер',
-  administrator: 'администратор',
-  manager: 'управляющая',
-  owner: 'владелец',
+const POSITION_LABEL: Record<string, string> = {
+  master: 'master',
+  administrator: 'administrátorka',
+  manager: 'manažerka',
+  owner: 'majitel',
 }
 
-const yearsRu = (n: number): string => {
-  const d10 = n % 10
-  const d100 = n % 100
-  if (d10 === 1 && d100 !== 11) return `${n} год`
-  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return `${n} года`
-  return `${n} лет`
+const yearsCs = (n: number): string => {
+  if (n === 1) return `${n} rok`
+  if (n >= 2 && n <= 4) return `${n} roky`
+  return `${n} let`
 }
 
-/** Подпись под именем: должность; у салона — «салону N лет». */
+/** Подпись под именем: должность; у салона — «salon slaví N let». */
 export const birthdayLabel = (b: Pick<Birthday, 'position' | 'years'>): string =>
-  b.position === 'salon' ? (b.years ? `салону ${yearsRu(b.years)}` : 'день рождения салона') : (b.position && POSITION_RU[b.position]) || ''
+  b.position === 'salon' ? (b.years ? `salon slaví ${yearsCs(b.years)}` : 'narozeniny salonu') : (b.position && POSITION_LABEL[b.position]) || ''
 
-/** «сегодня» / «завтра» / «через N дн.» */
+/** «dnes» / «zítra» / «za N dní» */
 export const daysLeftLabel = (daysLeft: number): string =>
-  daysLeft === 0 ? 'сегодня' : daysLeft === 1 ? 'завтра' : `через ${daysLeft} дн.`
+  daysLeft === 0 ? 'dnes' : daysLeft === 1 ? 'zítra' : `za ${daysText(daysLeft)}`

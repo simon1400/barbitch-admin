@@ -6,12 +6,12 @@ import { saveAdSettings, type AdSettings } from '../fetch/adEconomics'
 
 type NumKey = 'growPno' | 'holdPno' | 'cutPno' | 'targetFrom' | 'targetTo' | 'minSpend'
 const FIELDS: [NumKey, string][] = [
-  ['growPno', 'Наращивать до, %'],
-  ['holdPno', 'Держать до, %'],
-  ['cutPno', 'Резать выше, %'],
-  ['targetFrom', 'Цель PNO от, %'],
-  ['targetTo', 'Цель PNO до, %'],
-  ['minSpend', 'Совет от расхода, Kč'],
+  ['growPno', 'Navyšovat do, %'],
+  ['holdPno', 'Držet do, %'],
+  ['cutPno', 'Omezit nad, %'],
+  ['targetFrom', 'Cíl PNO od, %'],
+  ['targetTo', 'Cíl PNO do, %'],
+  ['minSpend', 'Doporučení od výdajů, Kč'],
 ]
 const numOf = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(/\s/g, '').replace(',', '.')))
 
@@ -41,7 +41,7 @@ export function SettingsCard({ settings, onSaved }: { settings: AdSettings; onSa
       await onSaved()
       setOpen(false)
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Не получилось сохранить')
+      setErr(e instanceof Error ? e.message : 'Nepodařilo se uložit')
     } finally {
       setBusy(false)
     }
@@ -50,10 +50,10 @@ export function SettingsCard({ settings, onSaved }: { settings: AdSettings; onSa
   return (
     <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="settings">
       <div className="flex items-center justify-between gap-3">
-        <h2 className={cardTitleCls}>Настройки расчёта</h2>
+        <h2 className={cardTitleCls}>Nastavení výpočtu</h2>
         {!open && (
           <button type="button" className={btnNeutralCls} onClick={start} data-open-settings>
-            Изменить
+            Změnit
           </button>
         )}
       </div>
@@ -68,38 +68,37 @@ export function SettingsCard({ settings, onSaved }: { settings: AdSettings; onSa
             ))}
           </div>
           <div>
-            <div className={labelCls}>DPH по датам</div>
+            <div className={labelCls}>DPH podle data</div>
             <div className="flex flex-col gap-2.5">
               {vat.map((v, i) => (
                 <div key={i} className="grid grid-cols-[1fr_90px] sm:grid-cols-[170px_90px_auto_auto] gap-2 items-center" data-vat-row>
-                  <input type="date" aria-label="Действует с" className={`${inputCls} w-full`} value={v.from} onChange={(e) => setRow(i, { from: e.target.value })} />
-                  <input aria-label="Коэффициент рекламы" className={`${inputCls} w-full`} inputMode="decimal" value={v.adCoef} onChange={(e) => setRow(i, { adCoef: e.target.value })} />
+                  <input type="date" aria-label="Platí od" className={`${inputCls} w-full`} value={v.from} onChange={(e) => setRow(i, { from: e.target.value })} />
+                  <input aria-label="Koeficient reklamy" className={`${inputCls} w-full`} inputMode="decimal" value={v.adCoef} onChange={(e) => setRow(i, { adCoef: e.target.value })} />
                   <button type="button" className={`${chipCls(v.vatPayer)} justify-self-start`} onClick={() => setRow(i, { vatPayer: !v.vatPayer })}>
-                    {v.vatPayer ? '✓ салон платит DPH' : 'салон без DPH'}
+                    {v.vatPayer ? '✓ salon je plátce DPH' : 'salon bez DPH'}
                   </button>
                   {vat.length > 1 && (
                     <button type="button" className={`${btnNeutralCls} !px-2.5 !py-1 justify-self-start`} onClick={() => setVat((x) => x.filter((_, k) => k !== i))}>
-                      Убрать
+                      Odebrat
                     </button>
                   )}
                 </div>
               ))}
             </div>
             <button type="button" className={`${btnNeutralCls} mt-2.5`} onClick={() => setVat((v) => [...v, { from: '', adCoef: '1', vatPayer: false }])}>
-              + Ещё дата
+              + Další datum
             </button>
             <div className={`${hintCls} mt-2`}>
-              Число — во сколько раз реклама обходится дороже суммы из кабинета: 1 — DPH возвращается, 1,21 — вы платите 21 % сверху без возврата
-              (identifikovaná osoba, с 1.1.2027).
+              Číslo udává, kolikrát je reklama dražší než částka v reklamním účtu: 1 — DPH se vrací, 1,21 — platíte 21 % navíc bez vrácení (identifikovaná osoba, od 1.1.2027).
             </div>
           </div>
           {err && <div className={`${hintCls} text-neg`}>{err}</div>}
           <div className="flex gap-2">
             <button type="button" className={btnPinkCls} disabled={busy} onClick={() => void save()} data-save-settings>
-              {busy ? 'Сохраняю…' : 'Сохранить'}
+              {busy ? 'Ukládám…' : 'Uložit'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setOpen(false)}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </div>

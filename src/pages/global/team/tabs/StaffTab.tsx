@@ -27,9 +27,9 @@ import { StaffAvatar } from './staff/ui'
 import { RefreshButton } from '../../../../components/RefreshButton'
 
 const STATUS_PILLS: { key: ListFilter; label: string }[] = [
-  { key: 'active', label: 'Работают' },
-  { key: 'left', label: 'Ушли' },
-  { key: 'all', label: 'Все' },
+  { key: 'active', label: 'Pracují' },
+  { key: 'left', label: 'Odešli' },
+  { key: 'all', label: 'Všichni' },
 ]
 
 // «Команда → Сотрудники» (s226): список карточек, бейджи «чего не хватает», процент
@@ -81,15 +81,15 @@ export default function StaffTab() {
             </button>
           ))}
           <button type="button" className={pillCls(incomplete)} onClick={() => setIncomplete((v) => !v)} aria-pressed={incomplete}>
-            Не заполнены{incompleteCount ? ` · ${incompleteCount}` : ''}
+            Nevyplněné{incompleteCount ? ` · ${incompleteCount}` : ''}
           </button>
           <select
-            aria-label="Должность"
+            aria-label="Pozice"
             className={selectCls}
             value={position}
             onChange={(e) => setPosition(e.target.value as Position | 'all')}
           >
-            <option value="all">Все должности</option>
+            <option value="all">Všechny pozice</option>
             {(Object.keys(POSITION_LABEL) as Position[]).map((p) => (
               <option key={p} value={p}>
                 {POSITION_LABEL[p]}
@@ -100,7 +100,7 @@ export default function StaffTab() {
         <div className="flex items-center gap-2">
           <RefreshButton onClick={() => void load()} loading={loading} />
           <Link to="/global/team/staff/new" className={btnPinkCls}>
-            + Добавить сотрудника
+            + Přidat zaměstnance
           </Link>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function StaffTab() {
             {error}
           </div>
         ) : shown.length === 0 ? (
-          <div className="py-10 text-center text-[13px] font-semibold text-ink-faint">Никого не найдено.</div>
+          <div className="py-10 text-center text-[13px] font-semibold text-ink-faint">Nikdo nenalezen.</div>
         ) : (
           shown.map((r, idx) => <StaffListRow key={r.documentId} row={r} first={idx === 0} />)
         )}
@@ -136,9 +136,9 @@ function StaffListRow({ row, first }: { row: StaffRow; first: boolean }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[14px] font-bold text-ink">{row.name}</span>
           <span className="text-[12px] font-semibold text-ink-soft">{positionLabel(row.position)}</span>
-          {row.position !== 'master' && worksAsMaster(row) && <span className={badgeMutedCls}>+ мастер</span>}
+          {row.position !== 'master' && worksAsMaster(row) && <span className={badgeMutedCls}>+ master</span>}
           {worksAsMaster(row) && row.tier === 'junior' && <span className={badgeMutedCls}>junior</span>}
-          {!row.published && <span className={badgeWarnCls}>не опубликована</span>}
+          {!row.published && <span className={badgeWarnCls}>nepublikovaná</span>}
         </div>
         {row.flags.length > 0 && (
           <div className="mt-1 flex gap-1.5 flex-wrap">
@@ -155,15 +155,15 @@ function StaffListRow({ row, first }: { row: StaffRow; first: boolean }) {
           <div
             className={`text-[13px] font-extrabold ${row.checklist.open ? 'text-warn' : 'text-pos'}`}
             data-testid="staff-row-percent"
-            title={row.checklist.open ? `Не готово пунктов: ${row.checklist.open}` : 'Всё заполнено'}
+            title={row.checklist.open ? `Nehotových položek: ${row.checklist.open}` : 'Vše vyplněno'}
           >
             {row.checklist.percent} %
           </div>
         )}
         {row.left ? (
-          <span className={badgeFaintCls}>ушёл(ла){row.leftAt ? ` ${fmtCsDate(row.leftAt)}` : ''}</span>
+          <span className={badgeFaintCls}>odešel/odešla{row.leftAt ? ` ${fmtCsDate(row.leftAt)}` : ''}</span>
         ) : (
-          row.hiredAt && <span className={mutedCls}>с {fmtCsDate(row.hiredAt)}</span>
+          row.hiredAt && <span className={mutedCls}>od {fmtCsDate(row.hiredAt)}</span>
         )}
       </div>
     </Link>

@@ -39,12 +39,12 @@ export function NotesSection({ card, onNotes }: { card: StaffCard; onNotes: (n: 
   }
 
   const remove = async (n: StaffNote) => {
-    if (!window.confirm('Удалить заметку?')) return
+    if (!window.confirm('Smazat poznámku?')) return
     await run(() => deleteStaffNote(card.documentId, n.documentId))
   }
 
   return (
-    <SectionCard title="Заметки руководства" testId="staff-notes">
+    <SectionCard title="Poznámky vedení" testId="staff-notes">
       {!card.erase?.erasedAt && (
         <div className="mb-3">
           <textarea
@@ -52,27 +52,27 @@ export function NotesSection({ card, onNotes }: { card: StaffCard; onNotes: (n: 
             className={textareaCls}
             value={text}
             maxLength={MAX_NOTE}
-            placeholder="Договорённости, замечания…"
+            placeholder="Dohody, připomínky…"
             onChange={(e) => setText(e.target.value)}
           />
           <div className="mt-2 flex items-center gap-3">
             <button type="button" className={btnPinkCls} onClick={add} disabled={!text.trim() || saving}>
-              {saving && !editing ? 'Сохраняю…' : 'Добавить заметку'}
+              {saving && !editing ? 'Ukládám…' : 'Přidat poznámku'}
             </button>
-            <span className={mutedCls}>Видит только руководство.</span>
+            <span className={mutedCls}>Vidí jen vedení.</span>
           </div>
         </div>
       )}
       <ErrorLine text={error} />
       {card.notes.length === 0 ? (
-        <div className="text-[13px] font-semibold text-ink-faint">Заметок нет.</div>
+        <div className="text-[13px] font-semibold text-ink-faint">Žádné poznámky.</div>
       ) : (
         <ul className="m-0 p-0 list-none">
           {card.notes.map((n, i) => (
             <li key={n.documentId} className={`py-2.5 ${i ? 'border-t border-line-soft' : ''}`}>
               <div className={mutedCls}>
                 {n.authorName || '—'} · {fmtWhen(n.createdAt)}
-                {n.updatedAt && n.createdAt && n.updatedAt !== n.createdAt ? ' · изменено' : ''}
+                {n.updatedAt && n.createdAt && n.updatedAt !== n.createdAt ? ' · změněno' : ''}
               </div>
               {editing?.id === n.documentId ? (
                 <div className="mt-1.5">
@@ -84,10 +84,10 @@ export function NotesSection({ card, onNotes }: { card: StaffCard; onNotes: (n: 
                   />
                   <div className="mt-2 flex gap-2">
                     <button type="button" className={btnPinkCls} onClick={saveEdit} disabled={!editing.text.trim() || saving}>
-                      {saving ? 'Сохраняю…' : 'Сохранить'}
+                      {saving ? 'Ukládám…' : 'Uložit'}
                     </button>
                     <button type="button" className={btnNeutralCls} onClick={() => setEditing(null)} disabled={saving}>
-                      Отмена
+                      Zrušit
                     </button>
                   </div>
                 </div>
@@ -102,10 +102,10 @@ export function NotesSection({ card, onNotes }: { card: StaffCard; onNotes: (n: 
                         onClick={() => setEditing({ id: n.documentId, text: n.text })}
                         disabled={saving}
                       >
-                        Изменить
+                        Změnit
                       </button>
                       <button type="button" className={`${btnDangerCls} !px-2.5 !py-1`} onClick={() => remove(n)} disabled={saving}>
-                        Удалить
+                        Smazat
                       </button>
                     </div>
                   )}

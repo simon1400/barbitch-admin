@@ -99,7 +99,7 @@ export default function StaffCardPage() {
 
   const back = (
     <Link to="/global/team/staff" className={`${mutedCls} hover:text-ink`}>
-      ← Все сотрудники
+      ← Všichni zaměstnanci
     </Link>
   )
 
@@ -167,7 +167,7 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
   const upload = async (file: File | undefined) => {
     if (!file) return
     if (file.size > MAX_FILE_BYTES) {
-      setError('Файл больше 10 МБ.')
+      setError('Soubor je větší než 10 MB.')
       return
     }
     setUploading(true)
@@ -194,12 +194,12 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
             </span>
             <span className="block mt-0.5 text-[13px] font-semibold text-ink-soft">
               {positionLabel(card.position)}
-              {card.position !== 'master' && worksAsMaster(card) ? ' · принимает клиенток' : ''}
+              {card.position !== 'master' && worksAsMaster(card) ? ' · přijímá klientky' : ''}
               {worksAsMaster(card) && card.tier === 'junior' ? ' · junior' : ''}
               {card.left
-                ? ` · завершил(а) работу${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}`
+                ? ` · ukončil(a) práci${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}`
                 : card.hiredAt
-                  ? ` · работает с ${fmtCsDate(card.hiredAt)}`
+                  ? ` · pracuje od ${fmtCsDate(card.hiredAt)}`
                   : ''}
             </span>
           </span>
@@ -217,7 +217,7 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
               onChange={(e) => upload(e.target.files?.[0])}
             />
             <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} disabled={uploading} onClick={() => input.current?.click()}>
-              {uploading ? 'Загружаю…' : card.photo ? 'Заменить фото' : 'Загрузить фото'}
+              {uploading ? 'Načítám…' : card.photo ? 'Vyměnit foto' : 'Nahrát foto'}
             </button>
           </>
         )
@@ -225,9 +225,9 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
       testId="staff-header"
     >
       <div className="flex gap-1.5 flex-wrap">
-        {card.left && <span className={badgeFaintCls}>ушёл(ла)</span>}
-        {!card.published && <span className={badgeWarnCls}>не опубликована</span>}
-        {card.self && <span className={badgeMutedCls}>это вы</span>}
+        {card.left && <span className={badgeFaintCls}>odešel/odešla</span>}
+        {!card.published && <span className={badgeWarnCls}>nepublikovaná</span>}
+        {card.self && <span className={badgeMutedCls}>to jste vy</span>}
         {card.flags.map((f) => (
           <span key={f} className={badgeWarnCls}>
             {FLAG_LABEL[f] ?? f}
@@ -235,13 +235,13 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
         ))}
         {card.checklist ? (
           <span className={card.checklist.open ? badgeWarnCls : badgeMutedCls} data-testid="staff-percent">
-            заполнено {card.checklist.percent} %
+            vyplněno {card.checklist.percent} %
           </span>
         ) : (
-          !card.left && !card.flags.length && <span className={badgeMutedCls}>всё заполнено</span>
+          !card.left && !card.flags.length && <span className={badgeMutedCls}>vše vyplněno</span>
         )}
       </div>
-      {!card.left && <div className={`mt-2 ${hintCls}`}>Фото публичное — его видят клиенты на сайте при выборе мастера.</div>}
+      {!card.left && <div className={`mt-2 ${hintCls}`}>Foto je veřejné — klienti ho vidí na webu při výběru mastera.</div>}
       <ErrorLine text={error} />
     </SectionCard>
   )
@@ -250,30 +250,30 @@ function HeaderCard({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
 function SummarySection({ card }: { card: StaffCard }) {
   const t = card.nextTimeOff
   return (
-    <SectionCard title="Сводка" testId="staff-summary">
+    <SectionCard title="Přehled" testId="staff-summary">
       <div className="text-[13.5px] font-semibold text-ink-body">
         {t ? (
           <>
-            Ближайшее отсутствие: {TIME_OFF_LABEL[t.type] ?? t.type} {fmtCsDate(t.startDate)}
+            Nejbližší nepřítomnost: {TIME_OFF_LABEL[t.type] ?? t.type} {fmtCsDate(t.startDate)}
             {t.endDate !== t.startDate ? ` — ${fmtCsDate(t.endDate)}` : ''}
           </>
         ) : (
-          'Отсутствий впереди нет.'
+          'Žádná plánovaná nepřítomnost.'
         )}
       </div>
       <div className="mt-2 flex gap-x-4 gap-y-1 flex-wrap text-[13px]">
         <Link to="/global/team/salaries" className={linkCls}>
-          Зарплаты
+          Mzdy
         </Link>
         <Link to="/global/team/corrections" className={linkCls}>
-          Корректировки
+          Úpravy mezd
         </Link>
         <Link to="/global/team/time-off" className={linkCls}>
-          Отпуска
+          Dovolené
         </Link>
         {worksAsMaster(card) && (
           <Link to={`/schedule?master=${encodeURIComponent(card.documentId)}`} className={linkCls}>
-            График
+            Plán směn
           </Link>
         )}
       </div>
@@ -296,9 +296,9 @@ function HistorySection({ items }: { items: StaffHistoryItem[] }) {
   const [all, setAll] = useState(false)
   const shown = all ? items : items.slice(0, 8)
   return (
-    <SectionCard title="История правок" testId="staff-history">
+    <SectionCard title="Historie úprav" testId="staff-history">
       {items.length === 0 ? (
-        <div className="text-[13px] font-semibold text-ink-faint">Записей нет — правки из панели Strapi сюда не попадают.</div>
+        <div className="text-[13px] font-semibold text-ink-faint">Žádné záznamy — úpravy z panelu Strapi se sem nezapisují.</div>
       ) : (
         <>
           <ul className="m-0 p-0 list-none">
@@ -318,7 +318,7 @@ function HistorySection({ items }: { items: StaffHistoryItem[] }) {
           </ul>
           {items.length > shown.length && (
             <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5 mt-2`} onClick={() => setAll(true)}>
-              Показать все ({items.length})
+              Zobrazit vše ({items.length})
             </button>
           )}
         </>

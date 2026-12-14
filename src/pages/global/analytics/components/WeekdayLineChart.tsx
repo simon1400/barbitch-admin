@@ -83,7 +83,7 @@ export const WeekdayLineChart = ({ data, title }: Props) => {
             <Line
               type={'monotone'}
               dataKey={'clientsPerDay'}
-              name={'Визитов/день'}
+              name={'Návštěv/den'}
               stroke={BASE_COLOR}
               strokeWidth={2}
               dot={renderDot}

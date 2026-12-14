@@ -15,10 +15,10 @@ import { ConflictList } from '../timeoff/ConflictList'
 import { ErrorLine, OkLine, SectionCard } from './ui'
 
 const BLOCKER_TEXT: Record<string, string> = {
-  staff_left: 'Сотрудник уже завершил работу.',
-  self_leave: 'Себе завершить работу нельзя.',
-  owner_account: 'Учётка владельца из карточки не меняется.',
-  future_bookings: 'Есть будущие брони — сначала перенесите их на других мастеров.',
+  staff_left: 'Zaměstnanec už ukončil práci.',
+  self_leave: 'Sám sobě ukončit práci nelze.',
+  owner_account: 'Účet majitele se z karty nemění.',
+  future_bookings: 'Existují budoucí rezervace — nejdřív je přesuňte k jiným masterům.',
 }
 
 // «Завершить работу» (работающим) и «Стереть личные данные» (ушедшим через 3 года).
@@ -55,7 +55,7 @@ function LeaveBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
 
   const submit = async () => {
     if (!preview || !canLeave) return
-    if (!window.confirm(`Завершить работу «${card.name}» с ${fmtCsDate(leftAt)}? Вход в админку отключится, ставки закроются.`)) return
+    if (!window.confirm(`Ukončit práci „${card.name}“ k ${fmtCsDate(leftAt)}? Přihlášení do administrace se vypne a sazby se uzavřou.`)) return
     setSaving(true)
     setError(null)
     try {
@@ -71,41 +71,41 @@ function LeaveBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
   }
 
   return (
-    <SectionCard title="Завершить работу" testId="staff-leave">
+    <SectionCard title="Ukončit práci" testId="staff-leave">
       {!preview ? (
         <div className="flex items-center gap-3 flex-wrap">
           <button type="button" className={btnDangerCls} onClick={openPreview} disabled={loading || card.self}>
-            {loading ? 'Проверяю…' : 'Завершить работу…'}
+            {loading ? 'Kontroluji…' : 'Ukončit práci…'}
           </button>
           <span className={hintCls}>
             {card.self
-              ? 'Себе завершить работу нельзя.'
-              : 'Сначала покажем, что изменится. Карточка и вся зарплатная история остаются.'}
+              ? 'Sám sobě ukončit práci nelze.'
+              : 'Nejdřív ukážeme, co se změní. Karta a celá mzdová historie zůstanou.'}
           </span>
         </div>
       ) : (
         <div data-testid="staff-leave-preview">
           <ul className="m-0 pl-[18px] grid gap-1 text-[13px] font-medium text-ink-body">
-            <li>Карточка станет неактивной; мастер пропадёт из календаря и с сайта.</li>
+            <li>Karta bude neaktivní; master zmizí z kalendáře i z webu.</li>
             <li>
               {preview.account
                 ? preview.account.isActive
-                  ? 'Вход в админку отключится — текущая сессия погаснет сразу.'
-                  : 'Вход в админку уже отключён.'
-                : 'Учётки нет.'}
+                  ? 'Přihlášení do administrace se vypne — aktuální relace ihned skončí.'
+                  : 'Přihlášení do administrace už je vypnuté.'
+                : 'Účet neexistuje.'}
             </li>
             <li>
               {preview.openRates.length
-                ? `Закроются датой ухода: ${preview.openRates.map(rateText).join(', ')}.`
-                : 'Открытых ставок нет.'}
+                ? `Datem odchodu se uzavřou: ${preview.openRates.map(rateText).join(', ')}.`
+                : 'Žádné otevřené sazby.'}
             </li>
             <li>
               {preview.planBlocks
-                ? `Снимутся будущие блоки плана графика: ${preview.planBlocks}.`
-                : 'Будущих блоков плана графика нет.'}
+                ? `Zruší se budoucí bloky plánu směn: ${preview.planBlocks}.`
+                : 'Žádné budoucí bloky plánu směn.'}
             </li>
           </ul>
-          <ConflictList rows={bookings} title={`Будущие брони (${bookings.length}) — перенесите их на других мастеров:`} />
+          <ConflictList rows={bookings} title={`Budoucí rezervace (${bookings.length}) — přesuňte je k jiným masterům:`} />
           {blockers
             .filter((b) => b !== 'future_bookings')
             .map((b) => (
@@ -114,7 +114,7 @@ function LeaveBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
               </div>
             ))}
           <label className="block mt-3 max-w-[220px]">
-            <span className={labelCls}>Последний рабочий день</span>
+            <span className={labelCls}>Poslední pracovní den</span>
             <input
               name="leftAt"
               type="date"
@@ -125,17 +125,17 @@ function LeaveBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
               onChange={(e) => setLeftAt(e.target.value)}
             />
           </label>
-          <div className={`mt-1 ${hintCls}`}>Не позже сегодняшнего дня — завершайте в последний день или позже.</div>
+          <div className={`mt-1 ${hintCls}`}>Nejpozději dnešní den — ukončujte v poslední den nebo později.</div>
           <ErrorLine text={error} />
           <div className="mt-4 flex gap-2">
             <button type="button" className={btnDangerCls} onClick={submit} disabled={!canLeave}>
-              {saving ? 'Сохраняю…' : 'Завершить работу'}
+              {saving ? 'Ukládám…' : 'Ukončit práci'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setPreview(null)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
             <button type="button" className={btnNeutralCls} onClick={openPreview} disabled={saving || loading}>
-              Проверить снова
+              Zkontrolovat znovu
             </button>
           </div>
         </div>
@@ -162,7 +162,7 @@ function EraseBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
       onCard(res)
       setOpen(false)
       setOk(
-        `Стёрто: личные данные, документов ${res.erased.documents}, заметок ${res.erased.notes}.`,
+        `Vymazáno: osobní údaje, dokumentů ${res.erased.documents}, poznámek ${res.erased.notes}.`,
       )
     } catch (err) {
       setError((err as Error).message)
@@ -172,38 +172,38 @@ function EraseBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) 
   }
 
   return (
-    <SectionCard title="Личные данные после ухода" testId="staff-erase">
+    <SectionCard title="Osobní údaje po odchodu" testId="staff-erase">
       {e?.erasedAt ? (
-        <div className="text-[13px] font-semibold text-ink-soft">Личные данные стёрты {fmtCsDate(e.erasedAt.slice(0, 10))}.</div>
+        <div className="text-[13px] font-semibold text-ink-soft">Osobní údaje vymazány {fmtCsDate(e.erasedAt.slice(0, 10))}.</div>
       ) : !card.leftAt ? (
-        <div className={hintCls}>Дата ухода не указана — срок стирания не считается. Укажите её в секции «Основное».</div>
+        <div className={hintCls}>Datum odchodu není uvedeno — lhůta pro výmaz se nepočítá. Doplňte ho v sekci „Základní údaje“.</div>
       ) : !e?.due ? (
         <div className={hintCls}>
-          Личные данные, сканы и заметки можно будет стереть с {fmtCsDate(e?.dueAt)} (через 3 года после ухода).
+          Osobní údaje, skeny a poznámky bude možné vymazat od {fmtCsDate(e?.dueAt)} (3 roky po odchodu).
         </div>
       ) : !open ? (
         <div className="flex items-center gap-3 flex-wrap">
           <button type="button" className={btnDangerCls} onClick={() => setOpen(true)}>
-            Стереть личные данные…
+            Vymazat osobní údaje…
           </button>
-          <span className={hintCls}>Прошло 3 года после ухода. Имя, должность, даты и зарплатная история останутся.</span>
+          <span className={hintCls}>Od odchodu uplynuly 3 roky. Jméno, pozice, data a mzdová historie zůstanou.</span>
         </div>
       ) : (
         <div>
           <div className="text-[13px] font-semibold text-ink-body">
-            Будут стёрты без возможности восстановления: личные данные, банк и экстренный контакт, все сканы, заметки.
+            Bez možnosti obnovení se vymažou: osobní údaje, bankovní účet a nouzový kontakt, všechny skeny, poznámky.
           </div>
           <label className="block mt-3 max-w-[360px]">
-            <span className={labelCls}>Для подтверждения введите имя: {card.name}</span>
+            <span className={labelCls}>Pro potvrzení zadejte jméno: {card.name}</span>
             <input name="confirmName" className={`${inputCls} w-full`} value={confirmName} onChange={(ev) => setConfirmName(ev.target.value)} />
           </label>
           <ErrorLine text={error} />
           <div className="mt-3 flex gap-2">
             <button type="button" className={btnDangerCls} onClick={submit} disabled={saving || !confirmName.trim()}>
-              {saving ? 'Стираю…' : 'Стереть'}
+              {saving ? 'Mažu…' : 'Vymazat'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setOpen(false)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </div>

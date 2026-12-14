@@ -131,7 +131,7 @@ const OptimizedWorks = () => {
   return (
     <div className={pageShellCls}>
         <div className={kickerCls}>Barbitch Admin</div>
-        <h1 className={h1Cls}>{'Главная'}</h1>
+        <h1 className={h1Cls}>{'Domů'}</h1>
 
         {/* Stats Grid */}
         <div className={cardPadCls}>

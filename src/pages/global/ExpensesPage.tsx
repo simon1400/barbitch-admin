@@ -23,6 +23,7 @@ import {
   type CostRow,
   type CostsMonth,
   type CostSuggestion,
+  categoryLabel,
 } from './fetch/expenses'
 
 const EMPTY: CostsMonth = { month: '', rows: [], categories: [], payments: PAYMENT_ORDER, pending: [] }
@@ -146,7 +147,7 @@ const ExpensesPage = () => {
     try {
       await downloadReceiptsZip(month, year)
     } catch (e) {
-      setNotice(`Не удалось скачать чеки: ${(e as Error).message}`)
+      setNotice(`Nepodařilo se stáhnout účtenky: ${(e as Error).message}`)
     } finally {
       setZipping(false)
     }
@@ -159,25 +160,25 @@ const ExpensesPage = () => {
     const other = (ymd: string) => !ymd.startsWith(key)
     if (r.kind === 'created') {
       const base = other(r.row.date)
-        ? `Затрата добавлена в ${fmtCsDate(r.row.date)} — это другой месяц, здесь она не видна.`
-        : `Добавлено: «${r.row.name}».`
+        ? `Náklad byl přidán k ${fmtCsDate(r.row.date)} — je to jiný měsíc, zde není vidět.`
+        : `Přidáno: „${r.row.name}“.`
       setNotice(
         r.fileErrors.length
-          ? `${base} Чек не загрузился (${r.fileErrors.join('; ')}) — откройте затрату и приложите его снова.`
+          ? `${base} Účtenka se nenahrála (${r.fileErrors.join('; ')}) — otevřete náklad a přiložte ji znovu.`
           : base,
       )
       loadSuggestions()
     } else if (r.kind === 'updated') {
-      setNotice(other(r.row.date) ? `Сохранено. Затрата перенесена в ${fmtCsDate(r.row.date)}.` : 'Сохранено.')
+      setNotice(other(r.row.date) ? `Uloženo. Náklad přesunut na ${fmtCsDate(r.row.date)}.` : 'Uloženo.')
     } else if (r.kind === 'deleted') {
-      setNotice(`Затрата «${r.row.name}» удалена.`)
+      setNotice(`Náklad „${r.row.name}“ smazán.`)
     } else {
       setNotice(
         r.action === 'delete'
-          ? 'Запрос на удаление отправлен владельцу.'
+          ? 'Žádost o smazání odeslána majiteli.'
           : r.action === 'file_delete'
-            ? 'Запрос на удаление чека отправлен владельцу.'
-            : 'Запрос на изменение отправлен владельцу — до одобрения затрата остаётся прежней.',
+            ? 'Žádost o smazání účtenky odeslána majiteli.'
+            : 'Žádost o změnu odeslána majiteli — do schválení zůstává náklad beze změny.',
       )
     }
     load()
@@ -189,29 +190,29 @@ const ExpensesPage = () => {
     <OwnerProtection>
       <div className={pageShellCls}>
         <div className={kickerCls}>Barbitch Admin</div>
-        <h1 className={h1Cls}>Затраты</h1>
+        <h1 className={h1Cls}>Náklady</h1>
 
         <div className={toolbarCardCls}>
           <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
           <select
             name="category"
-            aria-label="Категория"
+            aria-label="Kategorie"
             className={selectCls}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
-            <option value="">Все категории</option>
+            <option value="">Všechny kategorie</option>
             {data.categories.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {categoryLabel(c)}
               </option>
             ))}
           </select>
           <input
             name="search"
             type="search"
-            aria-label="Поиск по названию"
-            placeholder="Поиск по названию"
+            aria-label="Hledat podle názvu"
+            placeholder="Hledat podle názvu"
             className={`${inputCls} min-w-0 flex-1 sm:flex-none sm:w-[220px]`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -223,17 +224,17 @@ const ExpensesPage = () => {
             data-filter="no-receipt"
             onClick={() => setNoReceipt((v) => !v)}
           >
-            Без чека{data.rows.length ? ` (${withoutReceipt})` : ''}
+            Bez účtenky{data.rows.length ? ` (${withoutReceipt})` : ''}
           </button>
           <button
             type="button"
             className={`${btnNeutralCls} ml-auto`}
             data-action="receipts-zip"
             disabled={zipping || receiptCount === 0}
-            title={receiptCount === 0 ? 'В этом месяце чеков нет' : 'Все чеки месяца одним архивом — для účetní'}
+            title={receiptCount === 0 ? 'V tomto měsíci nejsou žádné účtenky' : 'Všechny účtenky měsíce v jednom archivu — pro účetní'}
             onClick={downloadZip}
           >
-            {zipping ? 'Собираю архив…' : `Чеки ZIP${receiptCount ? ` (${receiptCount})` : ''}`}
+            {zipping ? 'Připravuji archiv…' : `Účtenky ZIP${receiptCount ? ` (${receiptCount})` : ''}`}
           </button>
           <button
             type="button"
@@ -245,10 +246,10 @@ const ExpensesPage = () => {
               formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
             }}
           >
-            Повторить прошлый месяц
+            Zopakovat minulý měsíc
           </button>
           <button type="button" className={btnPinkCls} onClick={() => openForm('new')}>
-            + Затрата
+            + Náklad
           </button>
         </div>
 
@@ -273,7 +274,7 @@ const ExpensesPage = () => {
               onCancel={() => setRepeating(false)}
               onDone={(rows) => {
                 setRepeating(false)
-                setNotice(rows.length === 1 ? 'Добавлена 1 затрата.' : `Добавлено затрат: ${rows.length}.`)
+                setNotice(rows.length === 1 ? 'Přidán 1 náklad.' : `Přidáno nákladů: ${rows.length}.`)
                 loadSuggestions()
                 load()
               }}
@@ -310,7 +311,7 @@ const ExpensesPage = () => {
           <div className={'mb-3.5'}>
             <ExpensesBarChart
               data={chartData}
-              title={'Затраты по категориям'}
+              title={'Náklady podle kategorií'}
               onSelect={(c) => setCategory((cur) => (cur === c ? '' : c))}
             />
           </div>
@@ -333,21 +334,21 @@ const ExpensesPage = () => {
           onSelect={(c) => setCategory((cur) => (cur === c ? '' : c))}
         />
 
-        <StatSection title={'Таблица затрат'} id={'expenses'} count={visible.length} defaultOpen>
+        <StatSection title={'Tabulka nákladů'} id={'expenses'} count={visible.length} defaultOpen>
           {error && (
             <div role="alert" className="mb-3 text-[12.5px] font-semibold text-neg">
-              Не удалось загрузить затраты: {error}
+              Nepodařilo se načíst náklady: {error}
             </div>
           )}
           {isLoading ? (
-            <div className={'py-12 text-center text-[13px] font-semibold text-ink-faint'}>Загрузка…</div>
+            <div className={'py-12 text-center text-[13px] font-semibold text-ink-faint'}>Načítání…</div>
           ) : error ? null : visible.length === 0 ? (
             <div className={'py-12 text-center text-[13px] font-semibold text-ink-faint'}>
               {data.rows.length === 0
-                ? 'За выбранный месяц затрат нет'
+                ? 'Za vybraný měsíc nejsou žádné náklady'
                 : noReceipt && !category && !search
-                  ? 'У всех затрат месяца чек приложен'
-                  : 'Ничего не найдено — сбросьте фильтр'}
+                  ? 'Všechny náklady měsíce mají přiloženou účtenku'
+                  : 'Nic nenalezeno — zrušte filtr'}
             </div>
           ) : (
             <ExpensesTable rows={visible} selectedId={editing?.documentId ?? null} onOpen={openForm} />

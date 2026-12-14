@@ -233,7 +233,7 @@ function AllOptOuts({
       <div className={`${formCardCls} mb-3.5`}>
         <h3 className={`${cardTitleCls} mb-1`}>Odhlásit ručně</h3>
         <p className={`m-0 mb-3 ${hintCls}`}>
-          Když klientka napíše «NEZASÍLAT» nebo o to požádá v salonu — najděte ji podle e-mailu nebo jména.
+          Když klientka napíše „NEZASÍLAT“ nebo o to požádá v salonu — najděte ji podle e-mailu nebo jména.
         </p>
         <div className="flex gap-2 flex-wrap">
           <input
@@ -419,7 +419,7 @@ export function Unsubscribes() {
   return (
     <div data-testid="unsubscribes">
       <div className="flex items-center justify-end gap-3 mb-3">
-        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} lang="cs" />
+        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} />
       </div>
       {error && <div className="text-neg text-[13px] mb-3">{error}</div>}
       {flash && (

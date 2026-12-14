@@ -243,27 +243,27 @@ export interface LeavePreview {
 // ── подписи ────────────────────────────────────────────────────────────────
 
 export const POSITION_LABEL: Record<Position, string> = {
-  master: 'Мастер',
-  administrator: 'Администратор',
-  manager: 'Управляющая',
+  master: 'Master',
+  administrator: 'Administrátorka',
+  manager: 'Manažerka',
 }
 
-export const positionLabel = (p: Position | null | undefined): string => (p ? POSITION_LABEL[p] : 'должность не указана')
+export const positionLabel = (p: Position | null | undefined): string => (p ? POSITION_LABEL[p] : 'pozice není uvedena')
 
 export const ROLE_LABEL: Record<string, string> = {
-  owner: 'владелец',
-  manager: 'управляющая',
-  administrator: 'администратор',
-  master: 'мастер',
+  owner: 'majitel',
+  manager: 'manažerka',
+  administrator: 'administrátorka',
+  master: 'master',
 }
 
 export const FLAG_LABEL: Record<StaffFlag, string> = {
-  no_account: 'нет учётки',
-  account_disabled: 'вход отключён',
-  not_in_calendar: 'не в календаре',
-  no_services: 'нет услуг',
-  no_schedule: 'нет графика',
-  no_rate: 'ставка не задана',
+  no_account: 'bez účtu',
+  account_disabled: 'přihlášení vypnuto',
+  not_in_calendar: 'není v kalendáři',
+  no_services: 'bez služeb',
+  no_schedule: 'bez plánu směn',
+  no_rate: 'sazba není zadána',
 }
 
 export const CONTRACT_LABEL: Record<ContractType, string> = { hpp: 'HPP', dpp: 'DPP', ico: 'IČO' }
@@ -275,122 +275,122 @@ export const CONTRACT_HINT: Record<ContractType, string> = {
 }
 
 export const DOC_KIND_LABEL: Record<DocKind, string> = {
-  passport: 'Паспорт',
-  residence: 'Вид на жительство',
+  passport: 'Pas',
+  residence: 'Povolení k pobytu',
   health: 'Zdravotní průkaz',
-  contract: 'Договор',
+  contract: 'Smlouva',
   license: 'Živnostenský list',
-  other: 'Другое',
+  other: 'Jiné',
 }
 export const DOC_KINDS = Object.keys(DOC_KIND_LABEL) as DocKind[]
 
 export const PRIVATE_LABEL: Record<PrivateKey, string> = {
-  name: 'Официальное имя',
-  dateBirth: 'Дата рождения',
-  addressInCz: 'Адрес в Чехии',
-  addressInHome: 'Адрес на родине',
-  documentNumber: 'Номер документа',
-  phone: 'Телефон',
+  name: 'Oficiální jméno',
+  dateBirth: 'Datum narození',
+  addressInCz: 'Adresa v ČR',
+  addressInHome: 'Adresa v zemi původu',
+  documentNumber: 'Číslo dokladu',
+  phone: 'Telefon',
   email: 'E-mail',
-  bankAccount: 'Номер счёта',
-  emergencyName: 'Экстренный контакт — имя',
-  emergencyPhone: 'Экстренный контакт — телефон',
+  bankAccount: 'Číslo účtu',
+  emergencyName: 'Nouzový kontakt — jméno',
+  emergencyPhone: 'Nouzový kontakt — telefon',
 }
 
 export const TIME_OFF_LABEL: Record<string, string> = {
-  sick: 'больничный',
-  vacation: 'отпуск',
-  personal: 'личный',
+  sick: 'nemoc',
+  vacation: 'dovolená',
+  personal: 'volno',
 }
 
 /** Действия журнала по карточке → подпись. */
 export const HISTORY_LABEL: Record<string, string> = {
-  staff_create: 'Создан',
-  staff_update: 'Изменено',
-  staff_rate: 'Ставка',
-  staff_file_add: 'Файл добавлен',
-  staff_file_update: 'Документ изменён',
-  staff_file_delete: 'Документ удалён',
-  staff_note: 'Заметка',
-  staff_account: 'Учётка',
-  staff_rename: 'Переименование',
-  staff_leave: 'Завершил(а) работу',
-  staff_erase: 'Личные данные стёрты',
-  staff_contract: 'Договор',
-  staff_onboarding: 'Онбординг',
+  staff_create: 'Vytvořen',
+  staff_update: 'Změněno',
+  staff_rate: 'Sazba',
+  staff_file_add: 'Soubor přidán',
+  staff_file_update: 'Dokument změněn',
+  staff_file_delete: 'Dokument smazán',
+  staff_note: 'Poznámka',
+  staff_account: 'Účet',
+  staff_rename: 'Přejmenování',
+  staff_leave: 'Ukončil(a) práci',
+  staff_erase: 'Osobní údaje vymazány',
+  staff_contract: 'Smlouva',
+  staff_onboarding: 'Onboarding',
 }
 
 // ── запросы ────────────────────────────────────────────────────────────────
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Карточки сотрудников — только для руководства салона.',
-  unauthorized: 'Сессия истекла — войдите снова.',
-  staff_not_found: 'Сотрудник не найден.',
-  staff_changed: 'Карточку только что изменили в другом окне — нажмите «Обновить».',
-  base_required: 'Обновите карточку и повторите.',
-  nothing_to_save: 'Нечего сохранять.',
-  bad_position: 'Выберите должность.',
-  bad_tier: 'Уровень junior — только у мастера.',
-  bad_percent: 'Доля мастера — целое число от 0 до 100.',
-  bad_threshold: 'Порог — целое число от 0.',
-  bad_priority: 'Приоритет — целое число.',
-  bad_email: 'Неверный e-mail.',
-  bad_bank: 'Номер счёта — цифры, «-», «/» или IBAN.',
-  bad_birth: 'Проверьте дату рождения.',
-  not_master: 'Приоритет записи — только у мастеров.',
-  self_position: 'Свою должность менять нельзя — вместе с ней сменится ваша роль входа.',
-  owner_account: 'Учётка владельца из карточки не меняется.',
+  owner_only: 'Karty zaměstnanců jsou jen pro vedení salonu.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  staff_not_found: 'Zaměstnanec nenalezen.',
+  staff_changed: 'Karta byla právě změněna v jiném okně — klikněte na „Obnovit“.',
+  base_required: 'Obnovte kartu a zkuste to znovu.',
+  nothing_to_save: 'Není co ukládat.',
+  bad_position: 'Vyberte pozici.',
+  bad_tier: 'Úroveň junior — jen u mastera.',
+  bad_percent: 'Podíl mastera — celé číslo od 0 do 100.',
+  bad_threshold: 'Práh — celé číslo od 0.',
+  bad_priority: 'Priorita — celé číslo.',
+  bad_email: 'Neplatný e-mail.',
+  bad_bank: 'Číslo účtu — číslice, „-“, „/“ nebo IBAN.',
+  bad_birth: 'Zkontrolujte datum narození.',
+  not_master: 'Priorita rezervací — jen u masterů.',
+  self_position: 'Vlastní pozici změnit nelze — změnila by se s ní i vaše přihlašovací role.',
+  owner_account: 'Účet majitele se z karty nemění.',
   // future_bookings — без подмены: сервер называет число броней, список — в details
-  bad_type_work: 'Тип договора — HPP или DPP.',
-  hourly_only_hpp: 'Отдельная почасовая ставка — только у HPP.',
-  rate_in_past: 'Ставка вводится не раньше первого числа текущего месяца — прошлые месяцы уже посчитаны.',
+  bad_type_work: 'Typ smlouvy — HPP nebo DPP.',
+  hourly_only_hpp: 'Samostatná hodinová sazba — jen u HPP.',
+  rate_in_past: 'Sazbu lze zadat nejdříve od prvního dne aktuálního měsíce — minulé měsíce už jsou spočítané.',
   // rate_overlap / rate_after_leave / erase_too_early — без подмены: сервер называет дату
-  date_too_far: 'Дата слишком далеко в будущем.',
-  file_required: 'Выберите один файл.',
-  file_empty: 'Файл пустой.',
-  file_too_big: 'Файл больше 10 МБ.',
-  bad_file_type: 'Поддерживаются JPG, PNG, WEBP и PDF.',
-  photo_not_image: 'Фото — JPG, PNG или WEBP.',
-  bad_kind: 'Неизвестный тип документа.',
-  title_required: 'Укажите название документа.',
-  storage_not_configured: 'Хранилище документов на сервере не настроено — обратитесь к разработчику.',
-  file_not_found: 'Документ не найден.',
-  file_missing: 'Файл документа на сервере не найден.',
-  note_required: 'Текст заметки пустой.',
-  note_not_found: 'Заметка уже удалена.',
-  note_not_yours: 'Менять заметку может только её автор или владелец.',
-  name_required: 'Укажите имя.',
-  name_taken: 'Сотрудник или логин с таким именем уже есть.',
-  self_rename: 'Себя переименовать нельзя — сменится ваш логин.',
-  account_exists: 'У сотрудника уже есть учётка.',
-  account_not_found: 'У сотрудника нет учётки.',
-  self_account: 'Свою учётку отключить нельзя.',
-  staff_left: 'Сотрудник уже завершил работу.',
-  self_leave: 'Себе завершить работу нельзя.',
-  leave_in_future: 'Дата ухода — не позже сегодняшней: завершите работу в последний день.',
-  staff_not_left: 'Сотрудник ещё работает: уход ставится действием «Завершить работу», стирание — только у ушедших.',
-  left_at_missing: 'Не указана дата ухода.',
-  confirm_mismatch: 'Для подтверждения введите имя сотрудника точно.',
-  bad_dual_role: 'Совместитель — да или нет.',
-  not_manager: 'Оклад управляющей — только у должности «управляющая».',
-  also_master_manager_only: 'Принимать клиенток как мастер может только управляющая или администратор.',
-  bad_contract_type: 'Тип договора — HPP, DPP или IČO.',
-  probation_only_hpp: 'Испытательный срок — только у HPP.',
-  ico_required: 'Укажите IČO.',
-  bad_ico: 'IČO — 8 цифр с верной контрольной цифрой.',
-  ico_only_ico: 'IČO — только у договора IČO (OSVČ).',
-  contract_started: 'Начавшийся договор не удаляется — закройте его датой.',
-  contract_not_found: 'Договор не найден — обновите карточку.',
-  item_not_found: 'Пункт не найден — обновите карточку.',
-  item_exists: 'Такой пункт уже есть.',
-  item_inactive: 'Пункт выключен — включите его в «Настроить пункты».',
-  bad_positions: 'Выберите, кому пункт: мастер, администратор, управляющая.',
+  date_too_far: 'Datum je příliš daleko v budoucnosti.',
+  file_required: 'Vyberte jeden soubor.',
+  file_empty: 'Soubor je prázdný.',
+  file_too_big: 'Soubor je větší než 10 MB.',
+  bad_file_type: 'Podporované formáty: JPG, PNG, WEBP a PDF.',
+  photo_not_image: 'Foto — JPG, PNG nebo WEBP.',
+  bad_kind: 'Neznámý typ dokumentu.',
+  title_required: 'Uveďte název dokumentu.',
+  storage_not_configured: 'Úložiště dokumentů na serveru není nastaveno — obraťte se na vývojáře.',
+  file_not_found: 'Dokument nenalezen.',
+  file_missing: 'Soubor dokumentu na serveru nenalezen.',
+  note_required: 'Text poznámky je prázdný.',
+  note_not_found: 'Poznámka už je smazaná.',
+  note_not_yours: 'Poznámku může měnit jen její autor nebo majitel.',
+  name_required: 'Uveďte jméno.',
+  name_taken: 'Zaměstnanec nebo přihlašovací jméno s tímto jménem už existuje.',
+  self_rename: 'Sebe přejmenovat nelze — změnilo by se vaše přihlašovací jméno.',
+  account_exists: 'Zaměstnanec už má účet.',
+  account_not_found: 'Zaměstnanec nemá účet.',
+  self_account: 'Vlastní účet vypnout nelze.',
+  staff_left: 'Zaměstnanec už ukončil práci.',
+  self_leave: 'Sám sobě ukončit práci nelze.',
+  leave_in_future: 'Datum odchodu — nejpozději dnešní: ukončete práci v poslední den.',
+  staff_not_left: 'Zaměstnanec ještě pracuje: odchod se zadává akcí „Ukončit práci“, výmaz je možný jen u bývalých.',
+  left_at_missing: 'Není uvedeno datum odchodu.',
+  confirm_mismatch: 'Pro potvrzení zadejte přesné jméno zaměstnance.',
+  bad_dual_role: 'Kombinovaná role — ano nebo ne.',
+  not_manager: 'Měsíční plat manažerky — jen u pozice „manažerka“.',
+  also_master_manager_only: 'Přijímat klientky jako master může jen manažerka nebo administrátorka.',
+  bad_contract_type: 'Typ smlouvy — HPP, DPP nebo IČO.',
+  probation_only_hpp: 'Zkušební doba — jen u HPP.',
+  ico_required: 'Uveďte IČO.',
+  bad_ico: 'IČO — 8 číslic se správnou kontrolní číslicí.',
+  ico_only_ico: 'IČO — jen u smlouvy IČO (OSVČ).',
+  contract_started: 'Smlouva, která už začala, se nemaže — ukončete ji datem.',
+  contract_not_found: 'Smlouva nenalezena — obnovte kartu.',
+  item_not_found: 'Položka nenalezena — obnovte kartu.',
+  item_exists: 'Taková položka už existuje.',
+  item_inactive: 'Položka je vypnutá — zapněte ji v „Nastavit položky“.',
+  bad_positions: 'Vyberte, pro koho položka je: master, administrátorka, manažerka.',
   // contract_overlap — без подмены: сервер называет договор, с которым пересечение
   // bad_name / bad_date / bad_phone / too_long / bad_field / bad_rate / bad_hourly — без подмены:
   // сервер называет поле и границы
 }
 
-const staffFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const staffFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 const enc = encodeURIComponent
 
@@ -576,7 +576,7 @@ export const updateChecklistItem = (
 /** «HPP 01.10.2026 – 30.09.2027», «DPP с 01.10.2026». */
 export const contractText = (c: Pick<StaffContract, 'type' | 'from' | 'to'> | null | undefined): string => {
   if (!c) return '—'
-  return `${CONTRACT_LABEL[c.type] ?? c.type} ${c.to ? `${fmtCsDate(c.from)} – ${fmtCsDate(c.to)}` : `с ${fmtCsDate(c.from)}`}`
+  return `${CONTRACT_LABEL[c.type] ?? c.type} ${c.to ? `${fmtCsDate(c.from)} – ${fmtCsDate(c.to)}` : `od ${fmtCsDate(c.from)}`}`
 }
 
 /**
@@ -598,7 +598,7 @@ export const bookingsOf = (e: unknown): BookingRef[] => {
 const failFrom = async (res: Response): Promise<never> => {
   const json = await res.json().catch(() => null)
   const code = json?.error?.code || 'internal'
-  throw new ApiError(res.status, code, CODE_MESSAGES[code] || json?.error?.message || `Ошибка ${res.status}`)
+  throw new ApiError(res.status, code, CODE_MESSAGES[code] || json?.error?.message || `Chyba ${res.status}`)
 }
 
 export interface UploadInput {

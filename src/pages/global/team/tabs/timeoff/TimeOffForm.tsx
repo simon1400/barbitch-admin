@@ -15,12 +15,12 @@ import {
   type TimeOffType,
 } from '../../fetch/timeOff'
 import { ConflictList } from './ConflictList'
-import { todayYmd } from '../../../../../utils/date'
+import { todayYmd, daysText } from '../../../../../utils/date'
 
 const POSITION_LABEL: Record<string, string> = {
-  master: 'мастер',
-  administrator: 'администратор',
-  manager: 'управляющая',
+  master: 'master',
+  administrator: 'administrátorka',
+  manager: 'manažerka',
 }
 
 const TYPE_ORDER: TimeOffType[] = ['vacation', 'sick', 'personal']
@@ -62,12 +62,12 @@ export function TimeOffForm({
   // блоки ставятся только с сегодняшнего дня (решение владельца s216) — прошлое не трогаем
   const today = todayYmd()
   const blocksHint = !isMaster
-    ? ` · ${personName || 'сотрудник'} не мастер — в календаре ничего не меняется.`
+    ? ` · ${personName || 'zaměstnanec'} není master — v kalendáři se nic nemění.`
     : endDate < today
-      ? ` · период уже прошёл — блоки в календаре не ставятся.`
+      ? ` · období už uplynulo — bloky se do kalendáře nevloží.`
       : startDate < today
-        ? ` · ${personName}: в календаре встанет блок на каждый день с сегодняшнего (на часы работы салона), онлайн-запись на эти дни закроется.`
-        : ` · ${personName}: в календаре встанет блок на каждый день (на часы работы салона), онлайн-запись на эти дни закроется.`
+        ? ` · ${personName}: do kalendáře se vloží blok na každý den ode dneška (v otevírací době salonu), online rezervace na tyto dny se uzavře.`
+        : ` · ${personName}: do kalendáře se vloží blok na každý den (v otevírací době salonu), online rezervace na tyto dny se uzavře.`
   const canSave = !saving && !!personal && datesOk && !tooLong
 
   // брони мастера на эти дни — блок их не отменит
@@ -108,18 +108,18 @@ export function TimeOffForm({
   return (
     <form onSubmit={submit} className={`${formCardCls} mb-3.5`} data-testid="timeoff-form">
       <h2 className={`${cardTitleCls} mb-4`}>
-        {editing ? `Изменить запись — ${editing.personal?.name ?? ''}` : 'Новый отпуск / больничный'}
+        {editing ? `Změnit záznam — ${editing.personal?.name ?? ''}` : 'Nová dovolená / nemoc'}
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <label className="block">
-          <span className={labelCls}>Сотрудник</span>
+          <span className={labelCls}>Zaměstnanec</span>
           <select
             name="personal"
             className={`${inputCls} w-full`}
             value={personal}
             onChange={(e) => setPersonal(e.target.value)}
           >
-            <option value="">— выберите —</option>
+            <option value="">— vyberte —</option>
             {editing?.personal && !person && (
               <option value={editing.personal.documentId}>{editing.personal.name}</option>
             )}
@@ -132,7 +132,7 @@ export function TimeOffForm({
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>Тип</span>
+          <span className={labelCls}>Typ</span>
           <select
             name="type"
             className={`${inputCls} w-full`}
@@ -147,7 +147,7 @@ export function TimeOffForm({
           </select>
         </label>
         <label className="block">
-          <span className={labelCls}>С</span>
+          <span className={labelCls}>Od</span>
           <input
             name="startDate"
             type="date"
@@ -162,7 +162,7 @@ export function TimeOffForm({
           />
         </label>
         <label className="block">
-          <span className={labelCls}>По (включительно)</span>
+          <span className={labelCls}>Do (včetně)</span>
           <input
             name="endDate"
             type="date"
@@ -174,10 +174,10 @@ export function TimeOffForm({
         </label>
         <label className="flex items-center gap-2 sm:col-span-2 cursor-pointer">
           <input name="paid" type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />
-          <span className="text-[13px] font-semibold text-ink-body">Оплачивается</span>
+          <span className="text-[13px] font-semibold text-ink-body">Placené</span>
         </label>
         <label className="block sm:col-span-2">
-          <span className={labelCls}>Комментарий (необязательно)</span>
+          <span className={labelCls}>Komentář (nepovinné)</span>
           <input
             name="comment"
             className={`${inputCls} w-full`}
@@ -190,20 +190,20 @@ export function TimeOffForm({
 
       {datesOk && !tooLong && (
         <div className="mt-2 text-[12px] font-normal text-ink-soft" data-testid="timeoff-days">
-          {days} дн.
+          {daysText(days)}
           {personal && blocksHint}
         </div>
       )}
       {datesOk && tooLong && (
-        <div className="mt-2 text-[12px] font-normal text-neg">Одна запись — не больше {MAX_SPAN_DAYS} дней.</div>
+        <div className="mt-2 text-[12px] font-normal text-neg">Jeden záznam — nejvýše {MAX_SPAN_DAYS} dní.</div>
       )}
       {!datesOk && startDate && endDate && (
-        <div className="mt-2 text-[12px] font-normal text-neg">Конец раньше начала.</div>
+        <div className="mt-2 text-[12px] font-normal text-neg">Konec je dříve než začátek.</div>
       )}
 
       <ConflictList
         rows={shownConflicts}
-        title={`Брони на эти дни (${shownConflicts.length}) — блок их не отменит, перенесите или отмените в календаре:`}
+        title={`Rezervace na tyto dny (${shownConflicts.length}) — blok je nezruší, přesuňte nebo zrušte je v kalendáři:`}
       />
 
       {error && (
@@ -214,15 +214,15 @@ export function TimeOffForm({
 
       <div className="mt-4 flex items-center gap-3 flex-wrap">
         <button type="submit" className={btnPinkCls} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : editing ? 'Сохранить' : 'Добавить'}
+          {saving ? 'Ukládám…' : editing ? 'Uložit' : 'Přidat'}
         </button>
         {onCancel && (
           <button type="button" className={btnNeutralCls} onClick={onCancel} disabled={saving}>
-            Отмена
+            Zrušit
           </button>
         )}
         <span className={hintCls}>
-          Дни считаются календарные, включая выходные. Удаление записи убирает и её блоки.
+          Počítají se kalendářní dny včetně víkendů. Smazáním záznamu se odstraní i jeho bloky.
         </span>
       </div>
     </form>

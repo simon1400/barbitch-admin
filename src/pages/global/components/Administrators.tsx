@@ -34,24 +34,24 @@ export const Administrators = ({
   return (
     <TableWrapper
       totalSum={`${kcNum(sumAdmins)} Kč`}
-      totalLabel={'Общая сумма'}
-      additionalInfo={totalExcess > 0 ? `Общее превышение: ${kcNum(totalExcess)} Kč` : undefined}
+      totalLabel={'Celková částka'}
+      additionalInfo={totalExcess > 0 ? `Celkové překročení: ${kcNum(totalExcess)} Kč` : undefined}
     >
       <table className={'w-full text-left min-w-[720px]'}>
         <thead>
           <tr>
-            <Cell title={'Имя'} asHeader />
-            <Cell title={'Часов'} asHeader className={NUM_CELL} />
-            <Cell title={'Зароботок'} asHeader className={NUM_CELL} />
-            {!emptyKeys.has('penalty') && <Cell title={'Штр.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('extraProfit') && <Cell title={'Доп.'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('payrolls') && <Cell title={'Спис.'} asHeader className={NUM_CELL} />}
-            <Cell title={'Результат'} asHeader className={NUM_CELL} />
-            {!emptyKeys.has('advance') && <Cell title={'Аванс'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('salaries') && <Cell title={'ЗП.'} asHeader className={NUM_CELL} />}
-            {totalExcess > 0 && <Cell title={'Превышение'} asHeader className={NUM_CELL} />}
-            {(!emptyKeys.has('advance') || !emptyKeys.has('salaries')) && <Cell title={'Осталось'} asHeader className={NUM_CELL} />}
-            {!emptyKeys.has('taxes') && <Cell title={'Налоги'} asHeader className={NUM_CELL} />}
+            <Cell title={'Jméno'} asHeader />
+            <Cell title={'Hodin'} asHeader className={NUM_CELL} />
+            <Cell title={'Výdělek'} asHeader className={NUM_CELL} />
+            {!emptyKeys.has('penalty') && <Cell title={'Pok.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('extraProfit') && <Cell title={'Přípl.'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('payrolls') && <Cell title={'Odp.'} asHeader className={NUM_CELL} />}
+            <Cell title={'Výsledek'} asHeader className={NUM_CELL} />
+            {!emptyKeys.has('advance') && <Cell title={'Záloha'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('salaries') && <Cell title={'Výpl.'} asHeader className={NUM_CELL} />}
+            {totalExcess > 0 && <Cell title={'Překročení'} asHeader className={NUM_CELL} />}
+            {(!emptyKeys.has('advance') || !emptyKeys.has('salaries')) && <Cell title={'Zbývá'} asHeader className={NUM_CELL} />}
+            {!emptyKeys.has('taxes') && <Cell title={'Daně'} asHeader className={NUM_CELL} />}
           </tr>
         </thead>
         <tbody>

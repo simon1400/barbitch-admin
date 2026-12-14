@@ -42,7 +42,7 @@ export function LegacyPanel({ personal, name, onDone, onClose }: Props) {
 
   const run = async () => {
     if (!picked.size) return
-    if (!window.confirm(`Удалить ${total} старых блоков (${name})? Их заменяет план — выходные останутся закрытыми.`)) return
+    if (!window.confirm(`Smazat staré bloky: ${total} (${name})? Nahrazuje je plán — volné dny zůstanou uzavřené.`)) return
     setBusy(true)
     setError(null)
     try {
@@ -60,17 +60,16 @@ export function LegacyPanel({ personal, name, onDone, onClose }: Props) {
     <div className={cardPadCls} data-testid="legacy-panel">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className={cardTitleCls}>Старые блоки, которые теперь заменяет план · {name}</h3>
+          <h3 className={cardTitleCls}>Staré bloky, které nyní nahrazuje plán · {name}</h3>
           <p className={`${hintCls} m-0 mt-1`}>
-            Эти повторяющиеся серии дублируют шаблон: план закрывает те же часы. Удаляются только будущие блоки в пределах
-            окна записи{horizon ? ` (до ${fmtCsDate(horizon)})` : ''} — дальше блоков плана ещё нет, старые остаются до следующей замены.
+            Tyto opakující se série duplikují šablonu: plán uzavírá stejné hodiny. Mažou se jen budoucí bloky v rámci okna rezervací{horizon ? ` (do ${fmtCsDate(horizon)})` : ''} — dál zatím bloky plánu nejsou, staré zůstávají do příštího nahrazení.
           </p>
         </div>
         <button type="button" className={btnNeutralCls} onClick={onClose}>
-          Оставить как есть
+          Nechat, jak je
         </button>
       </div>
-      {!items && !error && <p className={hintCls}>Загрузка…</p>}
+      {!items && !error && <p className={hintCls}>Načítání…</p>}
       {items && items.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
           {items.map((i) => (
@@ -90,14 +89,14 @@ export function LegacyPanel({ personal, name, onDone, onClose }: Props) {
               />
               <span>
                 {i.title} · {i.weekdays.join(', ')} · {i.time} · {fmtCsDate(i.first)} – {fmtCsDate(i.last)} ({i.count}×)
-                {i.kind === 'mirror' ? ' · из Noona' : i.createdBy ? ` · ${i.createdBy}` : ''}
-                {i.later > 0 && ` · ещё ${i.later} за окном записи останутся`}
+                {i.kind === 'mirror' ? ' · z Noony' : i.createdBy ? ` · ${i.createdBy}` : ''}
+                {i.later > 0 && ` · dalších ${i.later} za oknem rezervací zůstane`}
               </span>
             </label>
           ))}
           <div>
             <button type="button" className={btnDangerCls} disabled={busy || !picked.size} onClick={run} data-testid="legacy-delete">
-              Удалить выбранные ({total})
+              Smazat vybrané ({total})
             </button>
           </div>
         </div>

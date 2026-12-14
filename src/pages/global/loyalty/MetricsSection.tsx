@@ -51,57 +51,57 @@ export function MetricsSection({
 
   return (
     <div className={'mb-8'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Метрики программы ({metrics.cardYear})</h3>
+      <h3 className={'text-2xl font-bold mb-3'}>Metriky programu ({metrics.cardYear})</h3>
 
-      <p className={'text-sm font-semibold text-ink-muted mb-2'}>Охват</p>
+      <p className={'text-sm font-semibold text-ink-muted mb-2'}>Dosah</p>
       <div className={'grid grid-cols-2 md:grid-cols-4 gap-3 mb-5'}>
-        <StatTile label={'Клиентов в базе'} value={num(clientTotal)} />
+        <StatTile label={'Klientů v databázi'} value={num(clientTotal)} />
         <StatTile
-          label={'С цифровым аккаунтом'}
+          label={'S digitálním účtem'}
           value={num(clientVerified)}
-          sub={`${pct(clientVerified, clientTotal)} % базы (e-mail подтверждён)`}
+          sub={`${pct(clientVerified, clientTotal)} % databáze (e-mail potvrzen)`}
         />
         <StatTile
-          label={'Заходили в кабинет'}
+          label={'Přihlásilo se do účtu'}
           value={num(clientLoggedIn)}
-          sub={`${pct(clientLoggedIn, clientVerified)} % аккаунтов`}
+          sub={`${pct(clientLoggedIn, clientVerified)} % účtů`}
         />
         <StatTile
-          label={`Копилка ≥ ${minThreshold} Kč`}
+          label={`Naspořeno ≥ ${minThreshold} Kč`}
           value={num(withEnoughBalance)}
-          sub={'достигли первой награды'}
+          sub={'dosáhli první odměny'}
         />
       </div>
 
-      <p className={'text-sm font-semibold text-ink-muted mb-2'}>Скидки (стоимость программы)</p>
+      <p className={'text-sm font-semibold text-ink-muted mb-2'}>Slevy (náklady programu)</p>
       <div className={'grid grid-cols-2 md:grid-cols-4 gap-3 mb-5'}>
         <StatTile
-          label={'Применено скидок'}
+          label={'Uplatněno slev'}
           value={kc(discountUsedKc)}
-          sub={`за ${metrics.cardYear} год (использованные награды)`}
+          sub={`za rok ${metrics.cardYear} (využité odměny)`}
         />
-        <StatTile label={'Выдано наград'} value={String(redemptionsByStatus.available)} sub={'доступны'} />
+        <StatTile label={'Vydáno odměn'} value={String(redemptionsByStatus.available)} sub={'dostupné'} />
         <StatTile
-          label={'Использовано'}
+          label={'Využito'}
           value={String(redemptionsByStatus.used)}
-          sub={`${pct(redemptionsByStatus.used, redemptionsByStatus.available + redemptionsByStatus.used + redemptionsByStatus.expired)} % всех выданных`}
+          sub={`${pct(redemptionsByStatus.used, redemptionsByStatus.available + redemptionsByStatus.used + redemptionsByStatus.expired)} % všech vydaných`}
         />
-        <StatTile label={'Истекло'} value={String(redemptionsByStatus.expired)} sub={'не погашены до 31.12'} />
+        <StatTile label={'Vypršelo'} value={String(redemptionsByStatus.expired)} sub={'neuplatněno do 31.12.'} />
       </div>
 
       {tiers.length > 0 && (
         <>
-          <p className={'text-sm font-semibold text-ink-muted mb-2'}>По ступеням</p>
+          <p className={'text-sm font-semibold text-ink-muted mb-2'}>Podle stupňů</p>
           <TableWrapper>
             <table className={'w-full text-left min-w-[620px]'}>
               <thead>
                 <tr>
-                  <Cell title={'Награда'} asHeader />
-                  <Cell title={'Порог Kč'} asHeader />
-                  <Cell title={'Доступно'} asHeader />
-                  <Cell title={'Использовано'} asHeader />
-                  <Cell title={'Истекло'} asHeader />
-                  <Cell title={'Скидок Kč'} asHeader />
+                  <Cell title={'Odměna'} asHeader />
+                  <Cell title={'Práh Kč'} asHeader />
+                  <Cell title={'Dostupných'} asHeader />
+                  <Cell title={'Využito'} asHeader />
+                  <Cell title={'Vypršelo'} asHeader />
+                  <Cell title={'Slev Kč'} asHeader />
                 </tr>
               </thead>
               <tbody>
@@ -122,9 +122,7 @@ export function MetricsSection({
       )}
 
       <p className={'mt-3 text-xs text-ink-soft'}>
-        ⚠️ Числа описывают <b>охват и стоимость</b> программы, а не её причинный эффект: нет чистой
-        контрольной группы (участники vs нет), поэтому сравнивать удержание/чек напрямую нельзя —
-        разница может объясняться тем, что активные клиенты и так лояльнее.
+        ⚠️ Čísla popisují <b>dosah a náklady</b> programu, ne jeho příčinný účinek: chybí čistá kontrolní skupina (účastníci vs. ostatní), proto nelze retenci ani útratu přímo porovnávat — rozdíl může být dán tím, že aktivní klienti jsou loajálnější už sami o sobě.
       </p>
     </div>
   )

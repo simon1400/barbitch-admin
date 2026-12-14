@@ -25,7 +25,7 @@ export interface ModuleDef {
 
 const MODULES: ModuleDef[] = [
   // дашборд «что требует внимания» (s214) — первая пилюля руководства; домашняя остаётся /global
-  { path: '/today', label: 'Сегодня', roles: ['owner', 'manager'] },
+  { path: '/today', label: 'Dnes', roles: ['owner', 'manager'] },
   // ежедневный отчёт управляющей владельцу (s239) — на виду, не в «Ещё»; администраторам — нет
   { path: '/vykaz', label: 'Výkaz práce', roles: ['manager'] },
   // «Směna» (s263): касса и часы дня вместо панели Strapi + задачи администраторам (s262, вкладка
@@ -33,14 +33,14 @@ const MODULES: ModuleDef[] = [
   // задачи — в «Команде → Úkoly» и «/vykaz → Úkoly»
   { path: '/smena', label: 'Směna', roles: ['owner', 'manager', 'administrator'] },
   // календарь: master попадает только по кнопке (read-only своя неделя), меню у него нет
-  { path: '/calendar', label: 'Календарь', roles: ['owner', 'manager', 'administrator', 'master'] },
+  { path: '/calendar', label: 'Kalendář', roles: ['owner', 'manager', 'administrator', 'master'] },
   // «Экономика рекламы» (s338) — только владелец
-  { path: '/global/analytics', label: 'Аналитика', roles: ['owner', 'manager'], hasTabs: true, tabRoles: { ads: ['owner'] } },
+  { path: '/global/analytics', label: 'Analytika', roles: ['owner', 'manager'], hasTabs: true, tabRoles: { ads: ['owner'] } },
   // «Výkazy» (s239) — отчёты управляющей читает только владелец; «Úkoly» (s240) — поручения
   // ей ставит только владелец (свои она видит в /vykaz)
   {
     path: '/global/team',
-    label: 'Команда',
+    label: 'Tým',
     roles: ['owner', 'manager'],
     hasTabs: true,
     tabRoles: { reports: ['owner'], tasks: ['owner'] },
@@ -48,35 +48,35 @@ const MODULES: ModuleDef[] = [
   // плановый график мастеров (s218): администратор видит и ПРЕДЛАГАЕТ изменения дня
   // (действуют после согласования руководства); мастер сам себе ничего не меняет
   // s325 (владелец): у руководства — в «Ещё», у администратора на виду
-  { path: '/schedule', label: 'График мастеров', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
+  { path: '/schedule', label: 'Plán směn', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
   // недельный график смен администраторов (s278): администраторки заполняют сами (прошлые недели
   // только чтение, удаления нет — гейт на сервере); руководство правит его в «Команда → Смены»
   { path: '/rozpis', label: 'Rozpis směn', roles: ['administrator'] },
-  { path: '/upsell', label: 'Дозаписи', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
+  { path: '/upsell', label: 'Dozápisy', roles: ['owner', 'manager', 'administrator'], more: ['owner', 'manager'] },
   // склад расходников (s251): считать/приход/«došlo» — все три роли; позиции и цены —
   // руководство (гейт вкладки «Nastavení» и цен — на сервере). hasTabs — подсветка пункта на
   // /stock/i/… и /stock/l/… (экраны QR-ярлыков).
   { path: '/stock', label: 'Sklad', roles: ['owner', 'manager', 'administrator'], hasTabs: true },
-  { path: '/global/catalog', label: 'Каталог услуг', roles: ['owner', 'manager', 'administrator'] },
+  { path: '/global/catalog', label: 'Katalog služeb', roles: ['owner', 'manager', 'administrator'] },
   { path: '/global/shift-close', label: 'Uzavření směny', roles: ['owner', 'manager'] },
   // s328: administrátorka prodává vouchery v salonu (ostatní části stránky jen vedení)
   { path: '/voucher-confirmation', label: 'Vouchery', roles: ['owner', 'manager', 'administrator'], more: true },
   // s274: poptávky firemních voucherů z webu /firemni-vouchery — stav a poznámka
   { path: '/firemni-poptavky', label: 'Firemní poptávky', roles: ['owner', 'manager'], more: true },
   // s325 (владелец): «Затраты» — на виду, не в «Ещё»
-  { path: '/global/expenses', label: 'Затраты', roles: ['owner', 'manager'] },
+  { path: '/global/expenses', label: 'Náklady', roles: ['owner', 'manager'] },
   { path: '/email-campaign', label: 'Email kampaň', roles: ['owner'], more: true },
-  { path: '/global/loyalty', label: 'Лояльность', roles: ['owner', 'manager'], more: true },
+  { path: '/global/loyalty', label: 'Věrnostní program', roles: ['owner', 'manager'], more: true },
   {
     path: '/global/client-duplicates',
-    label: 'Дубли клиентов',
+    label: 'Duplicity klientů',
     roles: ['owner', 'manager', 'administrator'],
     more: true,
   },
   { path: '/global/reviews', label: 'Google Reviews', roles: ['owner', 'manager'], more: true },
   { path: '/global/error-logs', label: 'Error Logs', roles: ['owner', 'manager'], more: true },
   // «Мои данные» (фаза 2 карточки): своя карточка, только чтение; у владельца карточки нет
-  { path: '/me', label: 'Мои данные', roles: ['manager', 'administrator', 'master'], more: true },
+  { path: '/me', label: 'Moje údaje', roles: ['manager', 'administrator', 'master'], more: true },
 ]
 
 // Модуль глазами одной роли: `more` уже решён для неё (boolean)

@@ -13,6 +13,7 @@ import {
   type CostPayment,
   type CostRow,
   type RepeatCandidate,
+  categoryLabel,
 } from '../fetch/expenses'
 
 interface Line {
@@ -33,12 +34,12 @@ const parseSum = (s: string): number => {
 /** Строка → тело затраты или текст ошибки. */
 const lineInput = (l: Line): CostInput | string => {
   const sum = parseSum(l.sum)
-  if (!Number.isInteger(sum) || sum <= 0) return 'сумма — целое положительное число крон'
-  if (sum > MAX_SUM_KC) return 'больше 300 000 Kč'
+  if (!Number.isInteger(sum) || sum <= 0) return 'částka — celé kladné číslo v korunách'
+  if (sum > MAX_SUM_KC) return 'více než 300 000 Kč'
   const noDph = l.c.vat === 'manual' ? parseSum(l.noDph) : noDphFor(sum, l.c.vat)
-  if (!Number.isInteger(noDph) || noDph < 0 || noDph > sum) return 'сумма без DPH — целые кроны, не больше суммы'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(l.date)) return 'неверная дата'
-  if (!l.payment) return 'выберите способ оплаты'
+  if (!Number.isInteger(noDph) || noDph < 0 || noDph > sum) return 'částka bez DPH — celé koruny, ne více než částka'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(l.date)) return 'neplatné datum'
+  if (!l.payment) return 'vyberte způsob platby'
   return { date: l.date, name: l.c.name, category: l.c.category, sum, noDph, payment: l.payment, comment: '' }
 }
 
@@ -96,14 +97,14 @@ export function RepeatPanel({
     if (!picked.length || problems.length) return
     const items = picked.map((l) => lineInput(l) as CostInput)
     const big = items.filter((i) => i.sum > CONFIRM_SUM_KC)
-    if (big.length && !window.confirm(`${big.map((i) => `«${i.name}» ${kc(i.sum)}`).join(', ')} — больше обычного. Всё верно?`)) return
+    if (big.length && !window.confirm(`${big.map((i) => `„${i.name}“ ${kc(i.sum)}`).join(', ')} — víc než obvykle. Je to správně?`)) return
     setSaving(true)
     setError(null)
     try {
       onDone(await createCostsBatch(items))
     } catch (e) {
       const idx = e instanceof ApiError ? (e.details as { index?: number } | undefined)?.index : undefined
-      setError(typeof idx === 'number' && items[idx] ? `«${items[idx].name}»: ${(e as Error).message}` : (e as Error).message)
+      setError(typeof idx === 'number' && items[idx] ? `„${items[idx].name}“: ${(e as Error).message}` : (e as Error).message)
     } finally {
       setSaving(false)
     }
@@ -111,18 +112,18 @@ export function RepeatPanel({
 
   return (
     <section className={`${formCardCls} mb-3.5`} data-testid="repeat-panel">
-      <h2 className={`${cardTitleCls} mb-1`}>Повторить с прошлого месяца</h2>
+      <h2 className={`${cardTitleCls} mb-1`}>Zopakovat z minulého měsíce</h2>
       <p className={`${hintCls} mt-0 mb-3`}>
-        Затраты прошлого месяца, которых ещё нет в этом. Постоянные отмечены заранее — проверьте день, сумму и оплату.
+        Náklady minulého měsíce, které v tomto ještě nejsou. Pravidelné jsou předem označené — zkontrolujte den, částku a platbu.
       </p>
       {loadError && (
         <div role="alert" className="mb-3 text-[12.5px] font-semibold text-neg">
-          Не удалось загрузить: {loadError}
+          Nepodařilo se načíst: {loadError}
         </div>
       )}
-      {!lines && !loadError && <div className={hintCls}>Загрузка…</div>}
+      {!lines && !loadError && <div className={hintCls}>Načítání…</div>}
       {lines && lines.length === 0 && (
-        <div className={hintCls}>Всё из прошлого месяца уже внесено (или в прошлом месяце затрат не было).</div>
+        <div className={hintCls}>Vše z minulého měsíce už je zapsané (nebo v minulém měsíci náklady nebyly).</div>
       )}
       {lines && lines.length > 0 && (
         <ul className="list-none m-0 p-0 flex flex-col gap-2">
@@ -144,7 +145,7 @@ export function RepeatPanel({
                   <span className="min-w-0 flex-1 break-words">{l.c.name}</span>
                   {l.c.recurring && (
                     <span className="text-[11.5px] font-semibold text-ink-faint whitespace-nowrap">
-                      постоянная{l.c.usualDay ? ` · обычно ${l.c.usualDay}.` : ''}
+                      pravidelný{l.c.usualDay ? ` · obvykle ${l.c.usualDay}.` : ''}
                     </span>
                   )}
                 </label>
@@ -153,14 +154,14 @@ export function RepeatPanel({
                     <input
                       type="date"
                       name={`date-${i}`}
-                      aria-label="Дата"
+                      aria-label="Datum"
                       className={`${inputCls} w-full`}
                       value={l.date}
                       onChange={(e) => set(i, { date: e.target.value })}
                     />
                     <input
                       name={`sum-${i}`}
-                      aria-label="Сумма с DPH"
+                      aria-label="Částka s DPH"
                       inputMode="numeric"
                       className={`${inputCls} w-full`}
                       value={l.sum}
@@ -169,7 +170,7 @@ export function RepeatPanel({
                     {l.c.vat === 'manual' ? (
                       <input
                         name={`noDph-${i}`}
-                        aria-label="Сумма без DPH"
+                        aria-label="Částka bez DPH"
                         inputMode="numeric"
                         className={`${inputCls} w-full`}
                         value={l.noDph}
@@ -177,17 +178,17 @@ export function RepeatPanel({
                       />
                     ) : (
                       <span className={`${hintCls} self-center`}>
-                        {l.c.category} · {l.c.vat ? `DPH ${l.c.vat} %` : 'bez DPH'}
+                        {categoryLabel(l.c.category)} · {l.c.vat ? `DPH ${l.c.vat} %` : 'bez DPH'}
                       </span>
                     )}
                     <select
                       name={`payment-${i}`}
-                      aria-label="Способ оплаты"
+                      aria-label="Způsob platby"
                       className={`${inputCls} w-full`}
                       value={l.payment}
                       onChange={(e) => set(i, { payment: e.target.value as CostPayment | '' })}
                     >
-                      <option value="">— оплата —</option>
+                      <option value="">— platba —</option>
                       {payments.map((p) => (
                         <option key={p} value={p}>
                           {PAYMENT_LABELS[p] ?? p}
@@ -214,10 +215,10 @@ export function RepeatPanel({
           disabled={saving || picked.length === 0 || problems.length > 0}
           onClick={() => void submit()}
         >
-          {saving ? 'Сохраняю…' : `Добавить ${picked.length}${picked.length ? ` · ${kc(total)}` : ''}`}
+          {saving ? 'Ukládám…' : `Přidat ${picked.length}${picked.length ? ` · ${kc(total)}` : ''}`}
         </button>
         <button type="button" className={btnNeutralCls} onClick={onCancel} disabled={saving}>
-          Закрыть
+          Zavřít
         </button>
       </div>
     </section>

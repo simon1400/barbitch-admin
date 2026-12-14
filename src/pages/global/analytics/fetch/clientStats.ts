@@ -1,4 +1,4 @@
-import { DOW_RU_FULL, monthLabelRu, todayDate, todayYmd, ym as monthKey, ymd } from '../../../../utils/date'
+import { WEEKDAYS_CS_FULL, monthLabelCs, todayDate, todayYmd, ym as monthKey, ymd } from '../../../../utils/date'
 import { getEventsHistory } from './eventsHistory'
 import { isActiveStatus } from '../../../../lib/bookingStatus'
 
@@ -90,7 +90,7 @@ export const getClientStats = async (force = false): Promise<ClientStats> => {
     const total = set.size
     return {
       month: m,
-      label: monthLabelRu(m),
+      label: monthLabelCs(m),
       total,
       newClients,
       returning,
@@ -149,7 +149,7 @@ export const getClientStats = async (force = false): Promise<ClientStats> => {
     const clients = visitsByDow.get(d)?.size || 0
     return {
       dow: d,
-      label: DOW_RU_FULL[d],
+      label: WEEKDAYS_CS_FULL[d],
       reservations,
       clients,
       workingDays,
@@ -163,7 +163,7 @@ export const getClientStats = async (force = false): Promise<ClientStats> => {
     currentRow,
     monthlyTotals,
     weekdayRows,
-    weekdayWindowLabel: `${monthLabelRu(ym(startStr))} – ${monthLabelRu(ym(todayStr))}`,
+    weekdayWindowLabel: `${monthLabelCs(ym(startStr))} – ${monthLabelCs(ym(todayStr))}`,
     totalClientsEver: firstDate.size,
   }
 }

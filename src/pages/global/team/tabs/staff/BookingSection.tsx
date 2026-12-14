@@ -34,13 +34,13 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
 
   return (
     <SectionCard
-      title="Запись и календарь"
+      title="Rezervace a kalendář"
       testId="staff-booking"
       action={
         !edit &&
         !card.left && (
           <EditButton
-            label="Изменить приоритет"
+            label="Změnit prioritu"
             onClick={() => {
               setPriority(String(b.bookingPriority))
               setError(null)
@@ -51,24 +51,24 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
       }
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <Field label="Услуги">
+        <Field label="Služby">
           {b.servicesCount ? `${b.servicesCount} ` : ''}
-          {!b.servicesCount && <span className={badgeWarnCls}>нет услуг — на сайте не появится</span>}{' '}
+          {!b.servicesCount && <span className={badgeWarnCls}>bez služeb — na webu se neobjeví</span>}{' '}
           <Link to="/global/catalog" className={linkCls}>
-            назначить в Каталоге
+            přiřadit v Katalogu
           </Link>
         </Field>
-        <Field label="График">
-          {b.hasSchedule ? 'шаблон недели есть' : <span className={badgeWarnCls}>нет шаблона — открыт весь день</span>}{' '}
+        <Field label="Plán směn">
+          {b.hasSchedule ? 'týdenní šablona je nastavena' : <span className={badgeWarnCls}>bez šablony — otevřeno celý den</span>}{' '}
           <Link to={`/schedule?master=${encodeURIComponent(card.documentId)}`} className={linkCls}>
-            открыть график
+            otevřít plán směn
           </Link>
         </Field>
         {!edit ? (
-          <Field label="Приоритет «Kdokoliv»">{b.bookingPriority}</Field>
+          <Field label="Priorita „Kdokoliv“">{b.bookingPriority}</Field>
         ) : (
           <label className="block">
-            <span className={labelCls}>Приоритет «Kdokoliv»</span>
+            <span className={labelCls}>Priorita „Kdokoliv“</span>
             <input
               name="bookingPriority"
               type="number"
@@ -76,16 +76,16 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
             />
-            <div className={`mt-1 ${hintCls}`}>Выше число — мастер чаще получает брони «к любому мастеру». 0 — поровну.</div>
+            <div className={`mt-1 ${hintCls}`}>Vyšší číslo — master častěji dostává rezervace „k libovolnému masterovi“. 0 — rovnoměrně.</div>
           </label>
         )}
-        <Field label="Колонка в календаре">
+        <Field label="Sloupec v kalendáři">
           {b.noonaEmployeeId ? (
             <>
-              место {b.calendarOrder || '—'} <span className="text-[11px] font-mono text-ink-label">· {b.noonaEmployeeId}</span>
+              pozice {b.calendarOrder || '—'} <span className="text-[11px] font-mono text-ink-label">· {b.noonaEmployeeId}</span>
             </>
           ) : (
-            <span className={badgeWarnCls}>нет ключа колонки — мастер не в календаре</span>
+            <span className={badgeWarnCls}>chybí klíč sloupce — master není v kalendáři</span>
           )}
         </Field>
       </div>
@@ -94,15 +94,15 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
           <ErrorLine text={error} />
           <div className="mt-4 flex gap-2">
             <button type="button" className={btnPinkCls} onClick={save} disabled={!dirty || saving}>
-              {saving ? 'Сохраняю…' : 'Сохранить'}
+              {saving ? 'Ukládám…' : 'Uložit'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setEdit(false)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </>
       )}
-      {!edit && <div className={`mt-3 ${hintCls}`}>Порядок колонок меняется в календаре («Pořadí»).</div>}
+      {!edit && <div className={`mt-3 ${hintCls}`}>Pořadí sloupců se mění v kalendáři („Pořadí“).</div>}
     </SectionCard>
   )
 }

@@ -7,13 +7,13 @@ import { useEffect, useRef, useState } from 'react'
 
 import { countBookingsCreatedBetween } from '../../../lib/mirror'
 import { headMicroCls, tileGeomCls, tileSubCls, tileValueBaseCls } from '../../../ui/kit'
-import { addDaysYmd, dowOfYmd, DOW_RU_SHORT, fmtCsDate, pragueDayStartIso, todayYmd } from '../../../utils/date'
+import { addDaysYmd, dowOfYmd, WEEKDAYS_CS, fmtCsDate, pragueDayStartIso, todayYmd } from '../../../utils/date'
 
 /** Подпись дня: «Сегодня», «Вчера», иначе «Пн 12.10». */
 const dayLabel = (day: string, today: string): string => {
-  if (day === today) return 'Сегодня'
-  if (day === addDaysYmd(today, -1)) return 'Вчера'
-  return `${DOW_RU_SHORT[dowOfYmd(day)]} ${fmtCsDate(day).slice(0, 5)}`
+  if (day === today) return 'Dnes'
+  if (day === addDaysYmd(today, -1)) return 'Včera'
+  return `${WEEKDAYS_CS[dowOfYmd(day)]} ${fmtCsDate(day).slice(0, 5)}`
 }
 
 /** Брони, созданные за пражский день: [полночь, следующая полночь). */
@@ -72,8 +72,8 @@ export const DayBookingsTile = ({ reloadKey }: { reloadKey: number }) => {
   return (
     <div className={`${tileGeomCls} w-full bg-surface-tile`} data-testid="day-bookings">
       <div className="flex items-center gap-1.5 mb-[5px]">
-        <span className={`${headMicroCls} text-ink-soft min-w-0 flex-1 truncate`}>Зарезерв. за день</span>
-        <button type="button" className={arrowCls} onClick={() => setDay(prev)} aria-label="Предыдущий день" data-day-prev>
+        <span className={`${headMicroCls} text-ink-soft min-w-0 flex-1 truncate`}>Rezervováno za den</span>
+        <button type="button" className={arrowCls} onClick={() => setDay(prev)} aria-label="Předchozí den" data-day-prev>
           ‹
         </button>
         <button
@@ -81,7 +81,7 @@ export const DayBookingsTile = ({ reloadKey }: { reloadKey: number }) => {
           className={arrowCls}
           onClick={() => setDay(addDaysYmd(day, 1))}
           disabled={isToday}
-          aria-label="Следующий день"
+          aria-label="Následující den"
           data-day-next
         >
           ›
@@ -92,13 +92,13 @@ export const DayBookingsTile = ({ reloadKey }: { reloadKey: number }) => {
       </span>
       <span className={`block ${tileSubCls}`}>
         {isToday ? (
-          <span>Сегодня</span>
+          <span>Dnes</span>
         ) : (
-          <button type="button" className="font-semibold text-brand-dark hover:underline" onClick={() => setDay(today)} title="Вернуться к сегодняшнему дню" data-day-label>
+          <button type="button" className="font-semibold text-brand-dark hover:underline" onClick={() => setDay(today)} title="Zpět na dnešek" data-day-label>
             {dayLabel(day, today)}
           </button>
         )}
-        {error && <span className="text-neg"> · не удалось загрузить</span>}
+        {error && <span className="text-neg"> · nepodařilo se načíst</span>}
         {!error && diff != null && (
           <span
             className={diff > 0 ? 'text-pos' : diff < 0 ? 'text-neg' : 'text-ink-faint'}
@@ -106,7 +106,7 @@ export const DayBookingsTile = ({ reloadKey }: { reloadKey: number }) => {
             data-day-diff={diff}
           >
             {' · '}
-            {diff > 0 ? `▲ +${diff}` : diff < 0 ? `▼ ${diff}` : '= столько же'} к {dayLabel(prev, today).toLowerCase()} ({before})
+            {diff > 0 ? `▲ +${diff}` : diff < 0 ? `▼ ${diff}` : '= stejně'} k {dayLabel(prev, today).toLowerCase()} ({before})
           </span>
         )}
       </span>

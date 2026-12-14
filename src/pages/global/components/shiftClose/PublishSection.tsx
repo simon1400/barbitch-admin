@@ -134,7 +134,7 @@ export const PublishSection = ({
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <label className="block text-sm font-medium text-ink-muted mb-1">
-            Doход na kartu (Kč)
+            Příjem na kartu (Kč)
           </label>
           <input
             type="number"
@@ -226,7 +226,7 @@ export const PublishSection = ({
             )}
             {revertResult.cardProfitReset && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-white border border-amber-200 text-amber-800">
-                Doход na kartu obnoven na předchozí hodnotu
+                Příjem na kartu obnoven na předchozí hodnotu
               </span>
             )}
           </div>

@@ -172,7 +172,7 @@ export const CardPaymentsCard = () => {
     <section className={`${cardPadCls} max-w-3xl`} lang="cs">
       <div className="flex items-center justify-between gap-3 mb-1">
         <h2 className={cardTitleCls}>Platby kartou (Comgate)</h2>
-        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} lang="cs" />
+        <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} />
       </div>
       <p className={`m-0 mb-2 ${hintCls}`}>
         Objednávky z webu za 90 dní. Po zaplacení se voucher sám označí jako zaplacený a klientce

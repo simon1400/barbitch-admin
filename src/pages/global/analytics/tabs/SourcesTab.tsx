@@ -38,10 +38,10 @@ import {
 type Preset = 'month' | 'prev' | '30' | 'custom'
 
 const STATUS_LABEL: Record<AttributionRow['status'], string> = {
-  active: 'Запланирована',
-  checkedOut: 'Состоялась',
-  cancelled: 'Отменена',
-  noshow: 'Не пришла',
+  active: 'Naplánovaná',
+  checkedOut: 'Uskutečněná',
+  cancelled: 'Zrušená',
+  noshow: 'Nepřišla',
 }
 const STATUS_CLS: Record<AttributionRow['status'], string> = {
   active: badgeMutedCls,
@@ -79,14 +79,14 @@ const BOM = String.fromCharCode(0xfeff)
 
 function downloadCsv(report: AttributionReport) {
   const head = [
-    'Создана', 'Дата визита', 'Время', 'Статус', 'Клиент', 'ID клиента', 'Новый клиент', 'Мастер', 'Цена, Kč',
-    'Канал', 'Кампания', 'Первый заход', 'Последний заход', 'Страница входа', 'Кто записал', 'Дозапись', 'ID брони',
+    'Vytvořena', 'Datum návštěvy', 'Čas', 'Stav', 'Klient', 'ID klienta', 'Nový klient', 'Master', 'Cena, Kč',
+    'Kanál', 'Kampaň', 'První vstup', 'Poslední vstup', 'Vstupní stránka', 'Kdo zapsal', 'Dozápis', 'ID rezervace',
   ]
   const lines = report.rows.map((r) =>
     [
-      r.created, r.date, r.time || '', STATUS_LABEL[r.status], r.clientName, r.clientId ?? '', r.isNewClient ? 'да' : 'нет',
+      r.created, r.date, r.time || '', STATUS_LABEL[r.status], r.clientName, r.clientId ?? '', r.isNewClient ? 'ano' : 'ne',
       r.master, r.price, r.channelLabel, r.campaign, r.firstTouch, r.lastTouch, r.landing,
-      r.createdBy || (r.origin === 'site' ? 'сам клиент' : r.origin), r.rebook ? 'да' : '', r.id,
+      r.createdBy || (r.origin === 'site' ? 'klient sám' : r.origin), r.rebook ? 'ano' : '', r.id,
     ].map(csvCell).join(';'),
   )
   const blob = new Blob([BOM + `${[head.join(';'), ...lines].join('\r\n')}`], { type: 'text/csv;charset=utf-8' })
@@ -116,7 +116,7 @@ export default function SourcesTab() {
     try {
       setData(await fetchAttributionReport({ ...range, basis, touch }))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось загрузить отчёт')
+      setError(e instanceof Error ? e.message : 'Nepodařilo se načíst přehled')
     } finally {
       setLoading(false)
     }
@@ -148,10 +148,10 @@ export default function SourcesTab() {
         <div className="flex items-center gap-1.5 flex-wrap">
           {(
             [
-              ['month', 'Этот месяц'],
-              ['prev', 'Прошлый месяц'],
-              ['30', '30 дней'],
-              ['custom', 'Свой период'],
+              ['month', 'Tento měsíc'],
+              ['prev', 'Minulý měsíc'],
+              ['30', '30 dní'],
+              ['custom', 'Vlastní období'],
             ] as [Preset, string][]
           ).map(([p, label]) => (
             <button key={p} type="button" className={pillCls(preset === p)} onClick={() => pickPreset(p)} data-preset={p}>
@@ -181,83 +181,83 @@ export default function SourcesTab() {
           )}
         </div>
         <button type="button" className={btnNeutralCls} disabled={!data?.rows.length} onClick={() => data && downloadCsv(data)} data-csv>
-          Выгрузить CSV
+          Stáhnout CSV
         </button>
       </div>
 
       <div className="flex items-center gap-x-5 gap-y-2 flex-wrap mb-3.5">
         <div className="flex items-center gap-1.5">
-          <span className={mutedCls}>Период по дате</span>
+          <span className={mutedCls}>Období podle data</span>
           <button type="button" className={pillCls(basis === 'created')} onClick={() => setBasis('created')} data-basis="created">
-            создания брони
+            vytvoření rezervace
           </button>
           <button type="button" className={pillCls(basis === 'visit')} onClick={() => setBasis('visit')} data-basis="visit">
-            визита
+            návštěvy
           </button>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className={mutedCls}>Источник по</span>
+          <span className={mutedCls}>Zdroj podle</span>
           <button type="button" className={pillCls(touch === 'first')} onClick={() => setTouch('first')} data-touch="first">
-            первому заходу
+            prvního vstupu
           </button>
           <button type="button" className={pillCls(touch === 'last')} onClick={() => setTouch('last')} data-touch="last">
-            последнему
+            posledního
           </button>
         </div>
       </div>
 
       {error && <div className={`${hintCls} text-neg mb-3`}>{error}</div>}
-      {loading && !data && <div className="text-ink-soft py-8 text-center">Загрузка…</div>}
+      {loading && !data && <div className="text-ink-soft py-8 text-center">Načítání…</div>}
 
       {t && data && (
         <div className={loading ? 'opacity-60 transition-opacity' : ''}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3.5">
             <div className={tileCls} data-tile="bookings">
-              <div className={tileLabelCls}>Броней</div>
+              <div className={tileLabelCls}>Rezervací</div>
               <div className={tileValueCls}>{t.bookings}</div>
               <div className={tileSubCls}>
-                сайт {t.site} · администратор {t.admin}
+                web {t.site} · administrátorka {t.admin}
               </div>
             </div>
             <div className={tileCls} data-tile="new">
-              <div className={tileLabelCls}>Новые клиенты</div>
+              <div className={tileLabelCls}>Noví klienti</div>
               <div className={tileValueCls}>{t.newClients}</div>
-              <div className={tileSubCls}>{pct(t.newClients, t.bookings)} броней</div>
+              <div className={tileSubCls}>{pct(t.newClients, t.bookings)} rezervací</div>
             </div>
             <div className={tileCls} data-tile="revenue">
-              <div className={tileLabelCls}>Выручка состоявшихся</div>
+              <div className={tileLabelCls}>Tržby uskutečněných</div>
               <div className={tileValueCls}>{kc(t.revenue)}</div>
-              <div className={tileSubCls}>по ценам броней</div>
+              <div className={tileSubCls}>podle cen rezervací</div>
             </div>
             <div className={tileCls} data-tile="coverage">
-              <div className={tileLabelCls}>Источник записан</div>
+              <div className={tileLabelCls}>Zdroj zaznamenán</div>
               <div className={tileValueCls}>{pct(t.siteWithSource, t.site)}</div>
               <div className={tileSubCls}>
-                {t.siteWithSource} из {t.site} броней с сайта
+                {t.siteWithSource} z {t.site} rezervací z webu
               </div>
             </div>
           </div>
 
           <section className={`${cardCls} px-5 pt-[18px] pb-4 mb-3.5`}>
             <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
-              <h2 className={cardTitleCls}>По каналам</h2>
+              <h2 className={cardTitleCls}>Podle kanálů</h2>
               <span className={mutedCls}>
-                {fmtCsDate(data.from)} – {fmtCsDate(data.to)} · по дате {data.basis === 'created' ? 'создания' : 'визита'}
+                {fmtCsDate(data.from)} – {fmtCsDate(data.to)} · podle data {data.basis === 'created' ? 'vytvoření' : 'návštěvy'}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px]" data-table="channels">
                 <thead>
                   <tr>
-                    <th className={thL}>Канал</th>
-                    <th className={thR}>Броней</th>
-                    <th className={thR}>Новых</th>
-                    <th className={thR}>Состоялось</th>
-                    <th className={thR}>Отменено</th>
-                    <th className={thR}>Не пришла</th>
-                    <th className={thR}>Выручка броней</th>
-                    <th className={thR} title="Все состоявшиеся визиты новых клиентов этого канала — за всё время, включая повторные записи через администратора">
-                      Новые: выручка за всё время
+                    <th className={thL}>Kanál</th>
+                    <th className={thR}>Rezervací</th>
+                    <th className={thR}>Nových</th>
+                    <th className={thR}>Uskutečněno</th>
+                    <th className={thR}>Zrušeno</th>
+                    <th className={thR}>Nepřišla</th>
+                    <th className={thR}>Tržby rezervací</th>
+                    <th className={thR} title="Všechny uskutečněné návštěvy nových klientů tohoto kanálu — za celou dobu, včetně opakovaných rezervací přes administrátorku">
+                      Noví: tržby za celou dobu
                     </th>
                   </tr>
                 </thead>
@@ -280,30 +280,30 @@ export default function SourcesTab() {
                       <td className={numCls}>{kc(c.revenue)}</td>
                       <td className={numCls}>
                         {kc(c.newClientsLifetimeRevenue)}
-                        {c.newClientsLifetimeVisits > 0 && <span className="text-ink-muted"> · {c.newClientsLifetimeVisits} виз.</span>}
+                        {c.newClientsLifetimeVisits > 0 && <span className="text-ink-muted"> · {c.newClientsLifetimeVisits} návšt.</span>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className={`${hintCls} mt-2`}>Нажмите на канал — ниже останутся только его брони.</div>
+            <div className={`${hintCls} mt-2`}>Klikněte na kanál — níže zůstanou jen jeho rezervace.</div>
           </section>
 
           {data.campaigns.length > 0 && (
             <section className={`${cardCls} px-5 pt-[18px] pb-4 mb-3.5`}>
-              <h2 className={`${cardTitleCls} mb-3`}>По кампаниям и сайтам</h2>
+              <h2 className={`${cardTitleCls} mb-3`}>Podle kampaní a webů</h2>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px]" data-table="campaigns">
                   <thead>
                     <tr>
-                      <th className={thL}>Канал</th>
-                      <th className={thL}>Кампания / сайт</th>
-                      <th className={thR}>Броней</th>
-                      <th className={thR}>Новых</th>
-                      <th className={thR}>Состоялось</th>
-                      <th className={thR}>Отменено</th>
-                      <th className={thR}>Выручка</th>
+                      <th className={thL}>Kanál</th>
+                      <th className={thL}>Kampaň / web</th>
+                      <th className={thR}>Rezervací</th>
+                      <th className={thR}>Nových</th>
+                      <th className={thR}>Uskutečněno</th>
+                      <th className={thR}>Zrušeno</th>
+                      <th className={thR}>Tržby</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -327,16 +327,16 @@ export default function SourcesTab() {
           <section className={`${cardCls} px-5 pt-[18px] pb-4 mb-3.5`}>
             <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
               <div className={`${subTitleCls} !mb-0`}>
-                Брони{channel !== 'all' && ` · ${data.channels.find((c) => c.key === channel)?.label || ''}`}
+                Rezervace{channel !== 'all' && ` · ${data.channels.find((c) => c.key === channel)?.label || ''}`}
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {channel !== 'all' && (
                   <button type="button" className={pillCls(false)} onClick={() => setChannel('all')} data-reset-channel>
-                    Все каналы
+                    Všechny kanály
                   </button>
                 )}
                 <button type="button" className={chipCls(onlyNew)} onClick={() => setOnlyNew((v) => !v)} data-only-new>
-                  Только новые клиенты
+                  Jen noví klienti
                 </button>
               </div>
             </div>
@@ -344,13 +344,13 @@ export default function SourcesTab() {
               <table className="w-full min-w-[860px]" data-table="rows">
                 <thead>
                   <tr>
-                    <th className={thL}>Создана</th>
-                    <th className={thL}>Визит</th>
-                    <th className={thL}>Клиент</th>
-                    <th className={thL}>Статус</th>
-                    <th className={thL}>Канал</th>
-                    <th className={thL}>Заходы (первый → последний)</th>
-                    <th className={thR}>Цена</th>
+                    <th className={thL}>Vytvořena</th>
+                    <th className={thL}>Návštěva</th>
+                    <th className={thL}>Klient</th>
+                    <th className={thL}>Stav</th>
+                    <th className={thL}>Kanál</th>
+                    <th className={thL}>Vstupy (první → poslední)</th>
+                    <th className={thR}>Cena</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -363,8 +363,8 @@ export default function SourcesTab() {
                       </td>
                       <td className={cellCls}>
                         <span className="font-bold text-ink">{r.clientName}</span>
-                        {r.isNewClient && <span className={`${badgePosCls} ml-1.5`}>новая</span>}
-                        {r.rebook && <span className={`${badgeMutedCls} ml-1.5`}>дозапись</span>}
+                        {r.isNewClient && <span className={`${badgePosCls} ml-1.5`}>nová</span>}
+                        {r.rebook && <span className={`${badgeMutedCls} ml-1.5`}>dozápis</span>}
                       </td>
                       <td className={cellCls}>
                         <span className={STATUS_CLS[r.status]}>{STATUS_LABEL[r.status]}</span>
@@ -379,7 +379,7 @@ export default function SourcesTab() {
                           <>
                             {r.firstTouch}
                             {r.lastTouch && r.lastTouch !== r.firstTouch && <> → {r.lastTouch}</>}
-                            {r.landing && <div>вход: {r.landing}</div>}
+                            {r.landing && <div>vstup: {r.landing}</div>}
                           </>
                         ) : (
                           '—'
@@ -391,17 +391,12 @@ export default function SourcesTab() {
                 </tbody>
               </table>
             </div>
-            {rows.length === 0 && <div className={`${hintCls} pt-2`}>Таких броней нет.</div>}
-            <Pagination page={page} total={rows.length} pageSize={PAGE_SIZE} onPage={setPage} unit="броней" />
+            {rows.length === 0 && <div className={`${hintCls} pt-2`}>Žádné takové rezervace.</div>}
+            <Pagination page={page} total={rows.length} pageSize={PAGE_SIZE} onPage={setPage} unit="rezervací" />
           </section>
 
           <div className={hintCls}>
-            <b>Как считается.</b> Источник брони с сайта записывается с 19.09.2026 — у более ранних броней он «не
-            записан». «Первый заход» — самый первый визит на сайт за 90 дней, «последний» — последний заход не
-            напрямую (прямой заход платный источник не перетирает). Новый клиент — у человека нет ни одной прошлой
-            брони, кроме отменённых, по телефону или e-mail; отменённая бронь новым клиентом не считается. «Выручка
-            за всё время» — все состоявшиеся визиты новых клиентов канала, включая повторные записи через
-            администратора; коррекция («Korekce do 5 dnů») отдельным визитом не считается. Дозапись с thank-you наследует источник исходной брони.
+            <b>Jak se to počítá.</b> Zdroj rezervace z webu se zaznamenává od 19.09.2026 — u starších rezervací „není zaznamenán“. „První vstup“ — úplně první návštěva webu za 90 dní, „poslední“ — poslední vstup, který nebyl přímý (přímý vstup placený zdroj nepřepíše). Nový klient — podle telefonu nebo e-mailu nemá žádnou předchozí rezervaci kromě zrušených; zrušená rezervace se jako nový klient nepočítá. „Tržby za celou dobu“ — všechny uskutečněné návštěvy nových klientů kanálu včetně opakovaných rezervací přes administrátorku; korekce („Korekce do 5 dnů“) se jako samostatná návštěva nepočítá. Dozápis z děkovací stránky přebírá zdroj původní rezervace.
           </div>
         </div>
       )}

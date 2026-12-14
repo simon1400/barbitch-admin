@@ -2,7 +2,7 @@
 // исключение) + отметки: предложение администратора, отпуск, прочие блоки, брони.
 // Прошедшие дни и дни за окном записи только показываются.
 import { colHeadCls } from '../../../ui/kit'
-import { DOW_RU_SHORT, dowOfYmd } from '../../../utils/date'
+import { WEEKDAYS_CS, dowOfYmd } from '../../../utils/date'
 import {
   TIME_OFF_SHORT,
   TIME_OFF_WORDS,
@@ -22,12 +22,12 @@ interface Props {
 
 const cellTitle = (name: string, date: string, c: GridCell): string => {
   const lines = [`${name} · ${date.slice(8, 10)}.${date.slice(5, 7)} — ${dayWords(c)}`]
-  if (c.source === 'override') lines.push(`исключение${c.override?.by ? ` (${c.override.by})` : ''}${c.override?.note ? `: ${c.override.note}` : ''}`)
-  if (c.source === 'template') lines.push('по шаблону')
-  if (c.request) lines.push(`⏳ предложение: ${dayWords(c.request)}${c.request.by ? ` — ${c.request.by}` : ''}${c.request.note ? ` (${c.request.note})` : ''}`)
+  if (c.source === 'override') lines.push(`výjimka${c.override?.by ? ` (${c.override.by})` : ''}${c.override?.note ? `: ${c.override.note}` : ''}`)
+  if (c.source === 'template') lines.push('podle šablony')
+  if (c.request) lines.push(`⏳ návrh: ${dayWords(c.request)}${c.request.by ? ` — ${c.request.by}` : ''}${c.request.note ? ` (${c.request.note})` : ''}`)
   if (c.timeOff) lines.push(`🏖 ${TIME_OFF_WORDS[c.timeOff] || c.timeOff}`)
   for (const b of c.blocks) lines.push(`▪ ${b.title} ${fmtMin(b.startMin)}–${fmtMin(b.endMin)}`)
-  if (c.bookings) lines.push(`записей: ${c.bookings}`)
+  if (c.bookings) lines.push(`rezervací: ${c.bookings}`)
   return lines.join('\n')
 }
 
@@ -61,7 +61,7 @@ export function ScheduleTable({ grid, selected, onCell, onTemplate }: Props) {
         <thead>
           <tr>
             <th className="sticky left-0 z-10 bg-white px-3 py-2 text-left">
-              <span className={colHeadCls}>Мастер</span>
+              <span className={colHeadCls}>Master</span>
             </th>
             {grid.dates.map(({ date }) => {
               const dow = dowOfYmd(date)
@@ -71,7 +71,7 @@ export function ScheduleTable({ grid, selected, onCell, onTemplate }: Props) {
                   key={date}
                   className={`px-0.5 py-1.5 text-center font-bold ${date === today ? 'text-brand-dark' : weekend ? 'text-ink-muted' : 'text-ink-label'}`}
                 >
-                  <div className="text-[10px] font-bold uppercase">{DOW_RU_SHORT[dow]}</div>
+                  <div className="text-[10px] font-bold uppercase">{WEEKDAYS_CS[dow]}</div>
                   <div className="text-[12px] font-extrabold">{Number(date.slice(8, 10))}</div>
                 </th>
               )
@@ -92,10 +92,10 @@ export function ScheduleTable({ grid, selected, onCell, onTemplate }: Props) {
                     onClick={() => onTemplate(m.documentId)}
                     data-testid="open-template"
                   >
-                    {m.schedule.templates.length ? 'шаблон недели' : 'задать шаблон'}
+                    {m.schedule.templates.length ? 'týdenní šablona' : 'nastavit šablonu'}
                   </button>
                 ) : (
-                  !m.schedule.templates.length && <div className="mt-0.5 text-[11px] font-semibold text-ink-faint">шаблона нет</div>
+                  !m.schedule.templates.length && <div className="mt-0.5 text-[11px] font-semibold text-ink-faint">bez šablony</div>
                 )}
               </th>
               {grid.dates.map(({ date, openMin, closeMin }) => {
@@ -112,7 +112,7 @@ export function ScheduleTable({ grid, selected, onCell, onTemplate }: Props) {
                       type="button"
                       disabled={past}
                       onClick={(e) => onCell(m.documentId, date, { shiftKey: e.shiftKey })}
-                      title={`${cellTitle(m.name, date, c)}${blocked ? '\nдень целиком закрыт блоками — записи нет' : ''}`}
+                      title={`${cellTitle(m.name, date, c)}${blocked ? '\nden je celý uzavřen bloky — rezervace nejsou možné' : ''}`}
                       data-date={date}
                       data-state={c.state}
                       data-blocked={blocked ? '1' : undefined}
@@ -128,8 +128,8 @@ export function ScheduleTable({ grid, selected, onCell, onTemplate }: Props) {
                         sel ? 'ring-2 ring-brand' : '',
                       ].join(' ')}
                     >
-                      <span>{blocked ? '▪ блок' : cellText(c)}</span>
-                      {c.bookings > 0 && <span className="text-[9.5px] font-semibold opacity-80">{c.bookings} зап.</span>}
+                      <span>{blocked ? '▪ blok' : cellText(c)}</span>
+                      {c.bookings > 0 && <span className="text-[9.5px] font-semibold opacity-80">{c.bookings} rez.</span>}
                       {c.source === 'override' && (
                         <span className="absolute left-[3px] top-[3px] h-[5px] w-[5px] rounded-full bg-brand" data-mark="override" />
                       )}

@@ -53,7 +53,7 @@ export const fetchAllPagesAxios = async <T>(
     if (arr.length < pageSize) return out
     if (page === maxPages) {
       // предохранитель: лучше шумная ошибка, чем тихо срезанные деньги
-      console.error(`fetchAllPages: ${endpoint} отдал ${maxPages} полных страниц — выборка обрезана`)
+      console.error(`fetchAllPages: ${endpoint} vrátil ${maxPages} plných stránek — výběr je oříznutý`)
     }
     page++
   }

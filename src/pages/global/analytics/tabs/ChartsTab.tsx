@@ -16,21 +16,21 @@ export default function ChartsTab() {
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
       </div>
 
-      <StatSection title="Графики" id="charts" defaultOpen>
+      <StatSection title="Grafy" id="charts" defaultOpen>
         <div className="space-y-6">
           <GlobalLineChart
             data={data.daysResult}
-            title="Услуги"
-            lines={[{ dataKey: 'sum', stroke: CHART.brand, name: 'Сумма' }]}
+            title="Služby"
+            lines={[{ dataKey: 'sum', stroke: CHART.brand, name: 'Částka' }]}
           />
 
           <GlobalLineChart
             data={data.dataMetrics}
-            title="Записи"
+            title="Záznamy"
             lines={[
-              { dataKey: 'countPayed', stroke: CHART.brand, name: 'Резервации' },
-              { dataKey: 'countCanceled', stroke: CHART.ink, name: 'Отмены' },
-              { dataKey: 'countNoshow', stroke: 'orange', name: 'Не пришли' },
+              { dataKey: 'countPayed', stroke: CHART.brand, name: 'Rezervace' },
+              { dataKey: 'countCanceled', stroke: CHART.ink, name: 'Zrušené' },
+              { dataKey: 'countNoshow', stroke: 'orange', name: 'Nepřišli' },
             ]}
           />
         </div>

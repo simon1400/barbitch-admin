@@ -22,7 +22,7 @@ const fetchManagerRates = async (docIds: string[]): Promise<Map<string, ManagerR
   return new Map((rows || []).map((r) => [r.documentId, r.rates || []]))
 }
 
-const engineFetch = makeApiFetch('/api/engine/admin', {}, (s) => `Ошибка ${s}`)
+const engineFetch = makeApiFetch('/api/engine/admin', {}, (s) => `Chyba ${s}`)
 
 // s294: часы поданных výkazů и отпуска/больничные управляющих (по documentId карточки).
 // 🟥 Ошибка НЕ глотается: месяц, посчитанный «без часов», лёг бы в вечный кэш прошлых

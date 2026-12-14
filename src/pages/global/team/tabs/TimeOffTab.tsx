@@ -1,5 +1,5 @@
 import { useMonthYear } from '../../../../hooks/useMonthYear'
-import { fmtCsDate, todayYmd } from '../../../../utils/date'
+import { fmtCsDate, todayYmd, daysText } from '../../../../utils/date'
 import { useState, useEffect, useCallback } from 'react'
 import { Select } from '../../../dashboard/components/Select'
 import { Cell } from '../../../dashboard/components/Cell'
@@ -39,7 +39,7 @@ const defaultDateFor = (month: number, year: number, today: string) => {
   return today.startsWith(key) ? today : `${key}-01`
 }
 
-const blocksWord = (n: number) => (n === 1 ? 'блок' : n >= 2 && n <= 4 ? 'блока' : 'блоков')
+const blocksWord = (n: number) => (n === 1 ? 'blok' : n >= 2 && n <= 4 ? 'bloky' : 'bloků')
 
 // «Больничные / отпуска» (s216, Фаза D плана «Управляющая»): ввод и правка из
 // админки (руководство). Мастеру запись сразу ставит серию блоков в календаре.
@@ -85,9 +85,9 @@ export default function TimeOffTab() {
   const onSaved = (res: TimeOffSaveResult, wasEdit: boolean) => {
     const r = res.row
     const period = r.startDate === r.endDate ? fmtDate(r.startDate) : `${fmtDate(r.startDate)} — ${fmtDate(r.endDate)}`
-    const blocks = res.blocks > 0 ? ` В календаре: ${res.blocks} ${blocksWord(res.blocks)}.` : ''
+    const blocks = res.blocks > 0 ? ` V kalendáři: ${res.blocks} ${blocksWord(res.blocks)}.` : ''
     setSaved({
-      text: `${wasEdit ? 'Изменено' : 'Добавлено'}: ${TYPE_LABELS[r.type]} · ${r.personal?.name ?? ''} · ${period}.${blocks}`,
+      text: `${wasEdit ? 'Změněno' : 'Přidáno'}: ${TYPE_LABELS[r.type]} · ${r.personal?.name ?? ''} · ${period}.${blocks}`,
       res,
     })
     setEditing(null)
@@ -103,8 +103,8 @@ export default function TimeOffTab() {
 
   const remove = async (rec: TimeOffRecord) => {
     const what = `${TYPE_LABELS[rec.type]} ${rec.personal?.name ?? ''} ${fmtDate(rec.startDate)} — ${fmtDate(rec.endDate)}`
-    const tail = rec.blockSeriesKey ? ' Блоки этой записи в календаре тоже удалятся.' : ''
-    if (!window.confirm(`Удалить запись «${what}»?${tail}`)) return
+    const tail = rec.blockSeriesKey ? ' Smažou se i bloky tohoto záznamu v kalendáři.' : ''
+    if (!window.confirm(`Smazat záznam „${what}“?${tail}`)) return
     setDeleting(rec.documentId)
     setError(null)
     try {
@@ -154,7 +154,7 @@ export default function TimeOffTab() {
           {saved.text}
           <ConflictList
             rows={saved.res.conflicts}
-            title={`Брони на эти дни (${saved.res.conflicts.length}) остались — перенесите или отмените их в календаре:`}
+            title={`Rezervace na tyto dny (${saved.res.conflicts.length}) zůstaly — přesuňte nebo zrušte je v kalendáři:`}
           />
         </div>
       )}
@@ -165,7 +165,7 @@ export default function TimeOffTab() {
       )}
 
       <StatSection
-        title="Сводка по сотрудникам"
+        title="Přehled podle zaměstnanců"
         id="timeoff-summary"
         count={summaries.length}
         defaultOpen
@@ -176,22 +176,22 @@ export default function TimeOffTab() {
           </div>
         ) : loadError ? (
           <div role="alert" className="py-12 text-center text-[13px] font-semibold text-neg">
-            Не удалось загрузить записи — обновите страницу.
+            Nepodařilo se načíst záznamy — obnovte stránku.
           </div>
         ) : summaries.length === 0 ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-            За выбранный месяц записей нет.
+            Za vybraný měsíc nejsou žádné záznamy.
           </div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left min-w-[560px]">
               <thead>
                 <tr>
-                  <Cell title="Сотрудник" asHeader />
-                  <Cell title="Больничный" asHeader className="text-right" />
-                  <Cell title="Отпуск" asHeader className="text-right" />
-                  <Cell title="Личный" asHeader className="text-right" />
-                  <Cell title="Всего дней" asHeader className="text-right" />
+                  <Cell title="Zaměstnanec" asHeader />
+                  <Cell title="Nemoc" asHeader className="text-right" />
+                  <Cell title="Dovolená" asHeader className="text-right" />
+                  <Cell title="Volno" asHeader className="text-right" />
+                  <Cell title="Dnů celkem" asHeader className="text-right" />
                 </tr>
               </thead>
               <tbody>
@@ -211,7 +211,7 @@ export default function TimeOffTab() {
                   />
                 ))}
                 <tr className="bg-surface-tile">
-                  <Cell title="Итого" className="text-[13px] font-extrabold text-ink-body" />
+                  <Cell title="Celkem" className="text-[13px] font-extrabold text-ink-body" />
                   <Cell
                     title={String(totals.sick)}
                     className="text-right font-bold text-warn"
@@ -312,12 +312,12 @@ function SummaryRow({
                     {fmtDate(rec.startDate)} — {fmtDate(rec.endDate)}
                   </span>
                   <span className="text-[12px] font-semibold text-ink-soft">
-                    {daysInMonth(rec, month, year)} дн. в этом месяце
+                    {daysText(daysInMonth(rec, month, year))} v tomto měsíci
                   </span>
                   <span
                     className={`text-[12px] font-bold ${rec.paid ? 'text-pos' : 'text-ink-faint'}`}
                   >
-                    {rec.paid ? 'Оплачивается' : 'Без оплаты'}
+                    {rec.paid ? 'Placené' : 'Neplacené'}
                   </span>
                   {rec.comment && (
                     <span className="text-[12px] font-medium text-ink-soft italic">
@@ -325,13 +325,13 @@ function SummaryRow({
                     </span>
                   )}
                   {rec.blockSeriesKey && (
-                    <span className={badgeMutedCls} title="Серия блоков в календаре на дни этой записи">
-                      блоки в календаре
+                    <span className={badgeMutedCls} title="Série bloků v kalendáři na dny tohoto záznamu">
+                      bloky v kalendáři
                     </span>
                   )}
                   <span className="ml-auto flex gap-2">
                     <button type="button" className={`${btnNeutralCls} !px-2.5 !py-1`} onClick={() => onEdit(rec)}>
-                      Изменить
+                      Změnit
                     </button>
                     <button
                       type="button"
@@ -339,7 +339,7 @@ function SummaryRow({
                       disabled={deleting === rec.documentId}
                       onClick={() => onDelete(rec)}
                     >
-                      {deleting === rec.documentId ? '…' : 'Удалить'}
+                      {deleting === rec.documentId ? '…' : 'Smazat'}
                     </button>
                   </span>
                 </div>

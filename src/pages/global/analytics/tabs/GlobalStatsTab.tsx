@@ -22,9 +22,9 @@ import { CHART } from '../../../../ui/chartColors'
 import { RefreshButton } from '../../../../components/RefreshButton'
 
 const PRESETS = [
-  { label: '3 месяца', n: 3 },
-  { label: '6 месяцев', n: 6 },
-  { label: '12 месяцев', n: 12 },
+  { label: '3 měsíce', n: 3 },
+  { label: '6 měsíců', n: 6 },
+  { label: '12 měsíců', n: 12 },
 ]
 
 const rangeLabel = (months: MonthKey[]): string => {
@@ -55,7 +55,7 @@ export default function GlobalStatsTab() {
       try {
         setResult(await getGlobalStatsRange(months, force))
       } catch {
-        setError('Не удалось загрузить данные')
+        setError('Nepodařilo se načíst data')
       } finally {
         setLoading(false)
       }
@@ -109,8 +109,8 @@ export default function GlobalStatsTab() {
         const d = r.data
         return {
           date: `${monthLabels[r.month]} ${String(r.year).slice(2)}`,
-          оборот: Math.round(d.globalFlow),
-          результат: Math.round(
+          obrat: Math.round(d.globalFlow),
+          vysledek: Math.round(
             computeMonthResult({
               cashMoney: d.cashMoney,
               cardExtraIncome: d.cardExtraIncome,
@@ -124,8 +124,8 @@ export default function GlobalStatsTab() {
               taxesSum: d.taxesSum,
             }),
           ),
-          зарплаты: Math.round(d.sumMasters + d.sumAdmins + d.sumCombined + (d.sumManagers ?? 0)),
-          затраты: Math.round(d.noDphCosts),
+          mzdy: Math.round(d.sumMasters + d.sumAdmins + d.sumCombined + (d.sumManagers ?? 0)),
+          naklady: Math.round(d.noDphCosts),
         }
       }),
     [result],
@@ -154,7 +154,7 @@ export default function GlobalStatsTab() {
 
         <div className="flex flex-wrap items-center gap-3 bg-white rounded-lg shadow-sm p-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-ink-faint">С</span>
+            <span className="text-xs text-ink-faint">Od</span>
             <Select
               month={from.month}
               setMonth={(m) => setFrom((f) => ({ ...f, month: m }))}
@@ -163,7 +163,7 @@ export default function GlobalStatsTab() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-ink-faint">По</span>
+            <span className="text-xs text-ink-faint">Do</span>
             <Select
               month={to.month}
               setMonth={(m) => setTo((t) => ({ ...t, month: m }))}
@@ -175,10 +175,10 @@ export default function GlobalStatsTab() {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-semibold text-ink-muted">
-            {rangeLabel(months)} · {months.length} мес.
+            {rangeLabel(months)} · {months.length} měs.
           </span>
           <div className="flex items-center gap-2">
-            <RefreshButton onClick={() => load(true)} loading={loading} updatedAt={result?.cachedAt} title="Пересчитать все месяцы заново" />
+            <RefreshButton onClick={() => load(true)} loading={loading} updatedAt={result?.cachedAt} title="Přepočítat všechny měsíce znovu" />
           </div>
         </div>
       </div>
@@ -190,7 +190,7 @@ export default function GlobalStatsTab() {
 
       {totals && (
         <>
-          <StatSection title="Финансовый обзор за период" id="global-stats-overview" defaultOpen>
+          <StatSection title="Finanční přehled za období" id="global-stats-overview" defaultOpen>
             <BlocksContent
               items={blockStateItems(
                 totals.noDphCosts,
@@ -216,38 +216,38 @@ export default function GlobalStatsTab() {
             />
           </StatSection>
 
-          <StatSection title="Резервации за период" id="global-stats-reservations" defaultOpen>
+          <StatSection title="Rezervace za období" id="global-stats-reservations" defaultOpen>
             <BlocksContent
               items={[
-                { title: 'Резервации все', value: totals.clientsAll },
+                { title: 'Všechny rezervace', value: totals.clientsAll },
                 {
-                  title: 'Реалз. / Все Платные',
+                  title: 'Realiz. / všechny placené',
                   value: `${totals.clientsPastPayed} / ${totals.clientsPayed}`,
                 },
                 {
-                  title: 'Осталось платных',
+                  title: 'Zbývá placených',
                   value: `${totals.clientsPayed - totals.clientsPastPayed}`,
                 },
-                { title: 'Все проведенные', value: totals.sumClientsDone },
-                { title: 'Не пришли', value: totals.clientsNoshow },
-                { title: 'Отменили', value: totals.clientsCanceled },
-                { title: 'Коррекции', value: totals.clientsFixed, addValue: 'бесплатные, Korekce do 5 dnů' },
-                { title: 'Зарезерв. за период', value: totals.countCreatedMonthReservation },
-                { title: 'Индекс резерваций (в день)', value: totals.reservationIndex },
+                { title: 'Všechny provedené', value: totals.sumClientsDone },
+                { title: 'Nepřišli', value: totals.clientsNoshow },
+                { title: 'Zrušili', value: totals.clientsCanceled },
+                { title: 'Korekce', value: totals.clientsFixed, addValue: 'bezplatné, Korekce do 5 dnů' },
+                { title: 'Rezervováno za období', value: totals.countCreatedMonthReservation },
+                { title: 'Index rezervací (za den)', value: totals.reservationIndex },
               ]}
             />
           </StatSection>
 
           {result && (
-            <StatSection title="Помесячная разбивка" id="global-stats-breakdown">
+            <StatSection title="Rozpis po měsících" id="global-stats-breakdown">
               <div className="mb-6">
                 <GlobalLineChart
                   data={chartData}
                   lines={[
-                    { dataKey: 'оборот', stroke: CHART.brand, name: 'Оборот' },
-                    { dataKey: 'результат', stroke: CHART.positive, name: 'Результат' },
-                    { dataKey: 'зарплаты', stroke: CHART.ink, name: 'Зарплаты' },
-                    { dataKey: 'затраты', stroke: CHART.warning, name: 'Затраты' },
+                    { dataKey: 'obrat', stroke: CHART.brand, name: 'Obrat' },
+                    { dataKey: 'vysledek', stroke: CHART.positive, name: 'Výsledek' },
+                    { dataKey: 'mzdy', stroke: CHART.ink, name: 'Mzdy' },
+                    { dataKey: 'naklady', stroke: CHART.warning, name: 'Náklady' },
                   ]}
                 />
               </div>
@@ -255,12 +255,12 @@ export default function GlobalStatsTab() {
                 <table className="w-full text-left min-w-[620px]">
                   <thead>
                     <tr>
-                      <Cell title="Месяц" asHeader />
-                      <Cell title="Оборот" asHeader />
-                      <Cell title="Результат" asHeader />
-                      <Cell title="Зарплаты" asHeader />
-                      <Cell title="Затраты" asHeader />
-                      <Cell title="Резерваций" asHeader />
+                      <Cell title="Měsíc" asHeader />
+                      <Cell title="Obrat" asHeader />
+                      <Cell title="Výsledek" asHeader />
+                      <Cell title="Mzdy" asHeader />
+                      <Cell title="Náklady" asHeader />
+                      <Cell title="Rezervací" asHeader />
                       <Cell title="" asHeader />
                     </tr>
                   </thead>
@@ -286,7 +286,7 @@ export default function GlobalStatsTab() {
                       return (
                         <tr key={key} className="hover:bg-surface-hover transition-colors">
                           <Cell
-                            title={`${monthLabels[r.month]} ${r.year}${isCurrent ? ' (идёт)' : ''}`}
+                            title={`${monthLabels[r.month]} ${r.year}${isCurrent ? ' (probíhá)' : ''}`}
                             className="font-medium"
                           />
                           <Cell title={`${kcNum(d.globalFlow)} Kč`} />
@@ -306,7 +306,7 @@ export default function GlobalStatsTab() {
                             <RefreshButton
                               onClick={() => refreshMonth({ month: r.month, year: r.year })}
                               loading={refreshingMonth === key}
-                              title="Пересчитать этот месяц"
+                              title="Přepočítat tento měsíc"
                               small
                             />
                           </td>
@@ -317,8 +317,7 @@ export default function GlobalStatsTab() {
                 </table>
               </TableWrapper>
               <p className="text-xs text-ink-faint mt-3">
-                Прошлые месяцы держатся в кэше постоянно (они уже не меняются). Кнопка
-                «Обновить» пересчитывает конкретный месяц заново.
+                Minulé měsíce jsou v mezipaměti trvale (už se nemění). Tlačítko „Obnovit“ přepočítá konkrétní měsíc znovu.
               </p>
             </StatSection>
           )}

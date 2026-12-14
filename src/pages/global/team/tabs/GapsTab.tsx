@@ -14,7 +14,7 @@ import {
 } from '../../../../ui/kit'
 import {
   addDays,
-  DOW_RU_SHORT,
+  WEEKDAYS_CS,
   dowOfYmd,
   fmtCsShort,
   monthEndYmd,
@@ -29,11 +29,11 @@ import {
   type MasterGapsRow,
 } from '../fetch/scheduleGaps'
 
-const fmtH = (min: number) => `${Math.round((min / 60) * 10) / 10} ч`
+const fmtH = (min: number) => `${Math.round((min / 60) * 10) / 10} h`
 
 const fmtDay = (date: string) => {
   const [, m, d] = date.split('-')
-  return `${d}.${m} ${DOW_RU_SHORT[dowOfYmd(date)]}`
+  return `${d}.${m} ${WEEKDAYS_CS[dowOfYmd(date)]}`
 }
 
 type Mode = 'month' | 'week'
@@ -68,7 +68,7 @@ export default function GapsTab() {
       setRows(data.sort((a, b) => b.deadMin - a.deadMin))
     } catch {
       setRows([])
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -89,8 +89,8 @@ export default function GapsTab() {
       <div className={toolbarCardCls}>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1.5">
-            {modeBtn('month', 'Месяц')}
-            {modeBtn('week', 'Неделя')}
+            {modeBtn('month', 'Měsíc')}
+            {modeBtn('week', 'Týden')}
           </div>
           {mode === 'month' ? (
             <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
@@ -100,7 +100,7 @@ export default function GapsTab() {
                 type="button"
                 onClick={() => setWeekStart(addDays(weekStart, -7))}
                 className={`${iconBtnCls} text-[16px]`}
-                aria-label="Предыдущая неделя"
+                aria-label="Předchozí týden"
               >
                 ‹
               </button>
@@ -111,7 +111,7 @@ export default function GapsTab() {
                 type="button"
                 onClick={() => setWeekStart(addDays(weekStart, 7))}
                 className={`${iconBtnCls} text-[16px]`}
-                aria-label="Следующая неделя"
+                aria-label="Následující týden"
               >
                 ›
               </button>
@@ -121,7 +121,7 @@ export default function GapsTab() {
                   onClick={() => setWeekStart(startOfWeek(todayDate()))}
                   className={btnNeutralCls}
                 >
-                  Текущая
+                  Aktuální
                 </button>
               )}
             </div>
@@ -129,10 +129,9 @@ export default function GapsTab() {
         </div>
       </div>
 
-      <StatSection title="Окна в расписании" id="schedule-gaps" defaultOpen>
+      <StatSection title="Okna v rozvrhu" id="schedule-gaps" defaultOpen>
         <p className={`m-0 mb-4 ${hintCls}`}>
-          Мёртвое окно = свободные {DEAD_MIN}–{DEAD_MAX} мин между бронями — в них трудно продать
-          услугу. Зелёные окна (больше {DEAD_MAX} мин) ещё продаваемы.
+          Mrtvé okno = volných {DEAD_MIN}–{DEAD_MAX} min mezi rezervacemi — těžko se v nich prodá služba. Zelená okna (více než {DEAD_MAX} min) lze ještě prodat.
         </p>
         {loading ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">Načítání…</div>
@@ -140,18 +139,18 @@ export default function GapsTab() {
           <div className="py-12 text-center text-[13px] font-semibold text-brand-alert">{error}</div>
         ) : rows.length === 0 ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-            Нет данных за неделю.
+            Za týden nejsou žádná data.
           </div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left">
               <thead>
                 <tr>
-                  <Cell title="Мастер" asHeader />
-                  <Cell title="Занято" asHeader />
-                  <Cell title="Свободно" asHeader />
-                  <Cell title="Мёртвых окон" asHeader />
-                  <Cell title="Мёртвое время" asHeader />
+                  <Cell title="Master" asHeader />
+                  <Cell title="Obsazeno" asHeader />
+                  <Cell title="Volno" asHeader />
+                  <Cell title="Mrtvých oken" asHeader />
+                  <Cell title="Mrtvý čas" asHeader />
                 </tr>
               </thead>
               <tbody>
@@ -205,18 +204,18 @@ function MasterRow({
             <div className="p-4">
               {row.days.length === 0 ? (
                 <div className="text-[13px] font-semibold text-ink-faint">
-                  Нет рабочих дней на этой неделе.
+                  V tomto týdnu nejsou pracovní dny.
                 </div>
               ) : (
                 <div className={`${cardCls} overflow-x-auto`}>
                   <table className="w-full text-left">
                     <thead>
                       <tr>
-                        <Cell title="День" asHeader />
-                        <Cell title="Занято" asHeader />
-                        <Cell title="Свободно" asHeader />
-                        <Cell title="Мёртвых" asHeader />
-                        <Cell title="Окна" asHeader />
+                        <Cell title="Den" asHeader />
+                        <Cell title="Obsazeno" asHeader />
+                        <Cell title="Volno" asHeader />
+                        <Cell title="Mrtvých" asHeader />
+                        <Cell title="Okna" asHeader />
                       </tr>
                     </thead>
                     <tbody>
@@ -232,7 +231,7 @@ function MasterRow({
                           <td className="p-4 border-b border-line-soft">
                             {d.gaps.length === 0 ? (
                               <span className="text-[12px] font-bold text-pos">
-                                без окон — день забит
+                                bez oken — den je plný
                               </span>
                             ) : (
                               <span className="flex items-center gap-1.5 flex-wrap">
@@ -245,7 +244,7 @@ function MasterRow({
                                         : 'bg-pos-bg text-pos border-pos-line'
                                     }`}
                                   >
-                                    {g.start}–{g.end} ({g.durationMin} мин)
+                                    {g.start}–{g.end} ({g.durationMin} min)
                                   </span>
                                 ))}
                               </span>

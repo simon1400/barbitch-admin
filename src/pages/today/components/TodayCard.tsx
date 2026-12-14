@@ -48,11 +48,11 @@ export function TodayCard({ id, title, count, loading, error, okText, link, hide
         )}
       </div>
       {loading ? (
-        <div className={hintCls}>Загрузка…</div>
+        <div className={hintCls}>Načítání…</div>
       ) : error ? (
-        <div className="text-[12.5px] font-semibold text-neg">Не удалось загрузить: {error}</div>
+        <div className="text-[12.5px] font-semibold text-neg">Nepodařilo se načíst: {error}</div>
       ) : ok ? (
-        <div className="text-[12.5px] font-semibold text-pos">{okText || 'Всё в порядке'}</div>
+        <div className="text-[12.5px] font-semibold text-pos">{okText || 'Vše je v pořádku'}</div>
       ) : (
         children
       )}

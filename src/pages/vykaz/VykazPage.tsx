@@ -562,7 +562,7 @@ function Form({
             label="Potřebuji rozhodnutí majitele"
             value={draft.needsOwner}
             onChange={(v) => onUpdate({ needsOwner: v })}
-            hint="Majitel to uvidí hned na stránce «Сегодня»."
+            hint="Majitel to uvidí hned na stránce „Dnes“."
           />
           <Area label="Plán na zítra" value={draft.planTomorrow} onChange={(v) => onUpdate({ planTomorrow: v })} />
           <TasksBlock data={data} draft={draft} titles={taskTitles} onUpdate={onUpdate} />
@@ -643,7 +643,7 @@ function TasksBlock({
     <div data-testid="report-task-block">
       <div className={labelCls}>Moje úkoly</div>
       <div className={`${hintCls} mb-2`}>
-        Co se dnes u úkolu udělalo — zapíše se i do úkolu. «Hotovo» pošle úkol od majitele k převzetí, vlastní úkol uzavře.
+        Co se dnes u úkolu udělalo — zapíše se i do úkolu. „Hotovo“ pošle úkol od majitele k převzetí, vlastní úkol uzavře.
       </div>
       <div className="flex flex-col gap-2.5">
         {list.map((t) => {

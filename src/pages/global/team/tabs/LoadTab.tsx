@@ -25,7 +25,7 @@ import {
 } from '../fetch/masterLoad'
 import {
   addDays,
-  DOW_RU_SHORT,
+  WEEKDAYS_CS,
   dowOfYmd,
   fmtCsDate,
   fmtCsShort,
@@ -45,7 +45,7 @@ const PctChip = ({ pct }: { pct: number | null }) => (
   <span className={`whitespace-nowrap ${pctBadgeCls(pct)}`}>{pct === null ? '—' : `${pct} %`}</span>
 )
 
-const dowOf = (date: string) => DOW_RU_SHORT[dowOfYmd(date)]
+const dowOf = (date: string) => WEEKDAYS_CS[dowOfYmd(date)]
 
 type Mode = 'month' | 'week'
 
@@ -79,7 +79,7 @@ export default function LoadTab() {
       )
     } catch {
       setData(null)
-      setError('Не удалось загрузить данные')
+      setError('Nepodařilo se načíst data')
     } finally {
       setLoading(false)
     }
@@ -104,8 +104,8 @@ export default function LoadTab() {
       <div className={toolbarCardCls}>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1.5">
-            {modeBtn('month', 'Месяц')}
-            {modeBtn('week', 'Неделя')}
+            {modeBtn('month', 'Měsíc')}
+            {modeBtn('week', 'Týden')}
           </div>
           {mode === 'month' ? (
             <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
@@ -115,7 +115,7 @@ export default function LoadTab() {
                 type="button"
                 onClick={() => setWeekStart(addDays(weekStart, -7))}
                 className={`${iconBtnCls} text-[16px]`}
-                aria-label="Предыдущая неделя"
+                aria-label="Předchozí týden"
               >
                 ‹
               </button>
@@ -126,7 +126,7 @@ export default function LoadTab() {
                 type="button"
                 onClick={() => setWeekStart(addDays(weekStart, 7))}
                 className={`${iconBtnCls} text-[16px]`}
-                aria-label="Следующая неделя"
+                aria-label="Následující týden"
               >
                 ›
               </button>
@@ -136,39 +136,38 @@ export default function LoadTab() {
                   onClick={() => setWeekStart(startOfWeek(todayDate()))}
                   className={btnNeutralCls}
                 >
-                  Текущая
+                  Aktuální
                 </button>
               )}
             </div>
           )}
         </div>
         <span className={hintCls}>
-          Капацита = часы салона − блоки «Nepracovní doba» в календаре · Занято = брони (кроме
-          отменённых)
+          Kapacita = hodiny salonu − bloky „Nepracovní doba“ v kalendáři · Obsazeno = rezervace (kromě zrušených)
         </span>
       </div>
 
-      <StatSection title="Загрузка мастеров по слотам" id="master-load" defaultOpen>
+      <StatSection title="Vytížení masterů podle slotů" id="master-load" defaultOpen>
         {loading ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">Načítání…</div>
         ) : error ? (
           <div className="py-12 text-center text-[13px] font-semibold text-brand-alert">{error}</div>
         ) : !data || data.rows.length === 0 ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-            Нет данных за выбранный период.
+            Za vybrané období nejsou žádná data.
           </div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left">
               <thead>
                 <tr>
-                  <Cell title="Мастер" asHeader />
-                  <Cell title="Раб. дни" asHeader />
-                  <Cell title="Капацита" asHeader />
-                  <Cell title="Занято" asHeader />
-                  <Cell title="Брони" asHeader />
-                  <Cell title="Загрузка" asHeader />
-                  {showPast && <Cell title="Загрузка до сегодня" asHeader />}
+                  <Cell title="Master" asHeader />
+                  <Cell title="Prac. dny" asHeader />
+                  <Cell title="Kapacita" asHeader />
+                  <Cell title="Obsazeno" asHeader />
+                  <Cell title="Rezervace" asHeader />
+                  <Cell title="Vytížení" asHeader />
+                  {showPast && <Cell title="Vytížení do dneška" asHeader />}
                 </tr>
               </thead>
               <tbody>
@@ -185,7 +184,7 @@ export default function LoadTab() {
                   />
                 ))}
                 <tr className="bg-surface-tile font-bold">
-                  <Cell title="Итого" className="font-bold" />
+                  <Cell title="Celkem" className="font-bold" />
                   <Cell title={String(data.totals.workingDays)} className="font-bold" />
                   <Cell title={fmtHours(data.totals.capacityMin)} className="font-bold" />
                   <Cell title={fmtHours(data.totals.bookedMin)} className="font-bold" />
@@ -251,12 +250,12 @@ function LoadRow({
                 <table className="w-full text-left">
                   <thead>
                     <tr>
-                      <Cell title="День" asHeader />
-                      <Cell title="Капацита" asHeader />
-                      <Cell title="Блоки" asHeader />
-                      <Cell title="Занято" asHeader />
-                      <Cell title="Брони" asHeader />
-                      <Cell title="Загрузка" asHeader />
+                      <Cell title="Den" asHeader />
+                      <Cell title="Kapacita" asHeader />
+                      <Cell title="Bloky" asHeader />
+                      <Cell title="Obsazeno" asHeader />
+                      <Cell title="Rezervace" asHeader />
+                      <Cell title="Vytížení" asHeader />
                     </tr>
                   </thead>
                   <tbody>

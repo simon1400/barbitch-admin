@@ -171,7 +171,6 @@ export default function SmenaPage() {
             }}
             loading={loading}
             updatedAt={updatedAt}
-            lang="cs"
           />
         </div>
       </div>

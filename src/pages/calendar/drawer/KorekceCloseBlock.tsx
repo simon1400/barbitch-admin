@@ -45,7 +45,7 @@ export const KorekceCloseBlock = ({
   if (k.status === 'no_link') {
     return (
       <div className={`${boxCls} bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200`} data-korekce-nolink>
-        Vyberte původní návštěvu v kartě «Korekce po návštěvě» — bez ní nelze korekci uzavřít.
+        Vyberte původní návštěvu v kartě „Korekce po návštěvě“ — bez ní nelze korekci uzavřít.
       </div>
     )
   }

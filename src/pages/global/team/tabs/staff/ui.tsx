@@ -79,7 +79,7 @@ export function OkLine({ text }: { text: string | null }) {
   )
 }
 
-export const EditButton = ({ onClick, disabled, label = 'Изменить' }: { onClick: () => void; disabled?: boolean; label?: string }) => (
+export const EditButton = ({ onClick, disabled, label = 'Změnit' }: { onClick: () => void; disabled?: boolean; label?: string }) => (
   <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={onClick} disabled={disabled}>
     {label}
   </button>
@@ -99,23 +99,23 @@ export function PasswordBox({ username, password, onClose }: { username: string;
   }
   return (
     <div role="status" data-testid="staff-password" className="mb-3.5 rounded-xl border border-warn-line bg-warn-bg px-5 py-4">
-      <div className="text-[13px] font-extrabold text-warn">Пароль для входа — показывается один раз</div>
+      <div className="text-[13px] font-extrabold text-warn">Heslo pro přihlášení — zobrazí se jen jednou</div>
       <div className="mt-2 text-[13px] font-semibold text-ink-body">
-        Логин: <b>{username}</b>
+        Přihlašovací jméno: <b>{username}</b>
       </div>
       <div className="mt-1 flex items-center gap-2 flex-wrap">
         <code className="px-2.5 py-1 rounded-md bg-white border border-line text-[16px] font-bold tracking-wide text-ink select-all">
           {password}
         </code>
         <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={copy}>
-          {copied ? 'Скопировано' : 'Копировать'}
+          {copied ? 'Zkopírováno' : 'Kopírovat'}
         </button>
         <button type="button" className={`${btnNeutralCls} !px-3 !py-1.5`} onClick={onClose}>
-          Я передал(а) пароль
+          Heslo jsem předal(a)
         </button>
       </div>
       <div className="mt-2 text-[12px] font-medium text-ink-soft">
-        Передайте пароль сотруднику лично. Если потеряется — сбросьте пароль в разделе «Учётка».
+        Předejte heslo zaměstnanci osobně. Když se ztratí — resetujte ho v sekci „Účet“.
       </div>
     </div>
   )

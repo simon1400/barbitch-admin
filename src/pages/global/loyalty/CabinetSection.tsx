@@ -30,17 +30,17 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
   return (
     <div className={'mb-6'}>
       <div className={'flex flex-wrap items-center justify-between gap-2 mb-3'}>
-        <h3 className={'text-2xl font-bold'}>Цифровые аккаунты кабинета</h3>
+        <h3 className={'text-2xl font-bold'}>Digitální klientské účty</h3>
         <div className={'flex flex-wrap items-center gap-2'}>
           <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
-            Зарегистрировано: <b>{accounts.length}</b>
+            Registrováno: <b>{accounts.length}</b>
           </span>
           <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
-            Заходили: <b>{loggedIn}</b>
+            Přihlásilo se: <b>{loggedIn}</b>
           </span>
           <input
             className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-56'}
-            placeholder={'Поиск: имя / e-mail / телефон'}
+            placeholder={'Hledat: jméno / e-mail / telefon'}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -52,19 +52,19 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
 
       {accounts.length === 0 ? (
         <p className={'text-sm text-ink-soft'}>
-          Пока никто не завёл цифровой аккаунт (не подтвердил e-mail в кабинете).
+          Zatím si nikdo nezaložil digitální účet (nepotvrdil e-mail v klientském účtu).
         </p>
       ) : (
-        <TableWrapper additionalInfo={`Показано ${filtered.length} из ${accounts.length}`}>
+        <TableWrapper additionalInfo={`Zobrazeno ${filtered.length} z ${accounts.length}`}>
           <table className={'w-full text-left min-w-[620px]'}>
             <thead>
               <tr>
-                <Cell title={'Клиент'} asHeader />
+                <Cell title={'Klient'} asHeader />
                 <Cell title={'E-mail'} asHeader />
-                <Cell title={'Телефон'} asHeader />
-                <Cell title={'Зарегистрирован'} asHeader />
-                <Cell title={'Последний вход'} asHeader />
-                <Cell title={'Реклама'} asHeader />
+                <Cell title={'Telefon'} asHeader />
+                <Cell title={'Registrován'} asHeader />
+                <Cell title={'Poslední přihlášení'} asHeader />
+                <Cell title={'Reklama'} asHeader />
               </tr>
             </thead>
             <tbody>
@@ -78,7 +78,7 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
                     {a.cabinetLastLoginAt ? (
                       <span className={'text-emerald-700'}>{fmtDate(a.cabinetLastLoginAt)}</span>
                     ) : (
-                      <span className={'text-ink-faint'}>ещё не входил</span>
+                      <span className={'text-ink-faint'}>ještě se nepřihlásil</span>
                     )}
                   </td>
                   <Cell
@@ -91,10 +91,9 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
           </table>
         </TableWrapper>
       )}
-      <Pagination page={page} total={filtered.length} pageSize={PAGE_SIZE} onPage={setPage} unit={'операций'} />
+      <Pagination page={page} total={filtered.length} pageSize={PAGE_SIZE} onPage={setPage} unit={'operací'} />
       <p className={'mt-3 text-xs text-ink-soft'}>
-        «Зарегистрирован» = клиент подтвердил e-mail и завёл цифровой аккаунт. «Последний вход» пуст,
-        если аккаунт создан, но в кабинет пока не заходили.
+        „Registrován“ = klient potvrdil e-mail a založil si digitální účet. „Poslední přihlášení“ je prázdné, pokud účet existuje, ale klient se zatím nepřihlásil.
       </p>
     </div>
   )

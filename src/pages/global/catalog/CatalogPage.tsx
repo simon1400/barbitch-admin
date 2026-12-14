@@ -53,7 +53,7 @@ const CatalogPage = () => {
       setServices(svc)
       setMasters(ms)
     } catch (e: unknown) {
-      setError(`Не удалось загрузить каталог: ${errMsg(e, 'ошибка')}`)
+      setError(`Nepodařilo se načíst katalog: ${errMsg(e, 'chyba')}`)
     } finally {
       setLoading(false)
     }
@@ -67,7 +67,7 @@ const CatalogPage = () => {
     const seen = new Set<string>()
     const out: string[] = []
     for (const s of services) {
-      const c = s.category || 'Без категории'
+      const c = s.category || 'Bez kategorie'
       if (!seen.has(c)) {
         seen.add(c)
         out.push(c)
@@ -193,13 +193,13 @@ const CatalogPage = () => {
     patchRestriction(docId, { [kind]: next.length === allValues.length ? null : next })
   }
   const validate = (p: ServicePayload): string | null => {
-    if (!p.title.trim()) return 'Название обязательно'
-    if (!(p.durationMin > 0)) return 'Длительность должна быть > 0'
-    if (p.price < 0) return 'Цена не может быть отрицательной'
-    if (p.variants.some((v) => !v.label.trim())) return 'У варианта пустое название'
-    if (p.modifiers.some((m) => !m.label.trim())) return 'У дополнения пустое название'
+    if (!p.title.trim()) return 'Název je povinný'
+    if (!(p.durationMin > 0)) return 'Délka musí být > 0'
+    if (p.price < 0) return 'Cena nesmí být záporná'
+    if (p.variants.some((v) => !v.label.trim())) return 'Varianta má prázdný název'
+    if (p.modifiers.some((m) => !m.label.trim())) return 'Doplněk má prázdný název'
     const labels = p.variants.map((v) => v.label.trim())
-    if (new Set(labels).size !== labels.length) return 'Названия вариантов должны быть уникальны'
+    if (new Set(labels).size !== labels.length) return 'Názvy variant musí být jedinečné'
     return null
   }
 
@@ -224,11 +224,11 @@ const CatalogPage = () => {
         docId = await createService(payload)
       }
       const changed = docId ? await applyMasterAssignment(docId, editor.masterIds, masters) : 0
-      setNotice(`✓ Сохранено${changed ? ` (мастера обновлены: ${changed})` : ''}`)
+      setNotice(`✓ Uloženo${changed ? ` (masteři aktualizováni: ${changed})` : ''}`)
       setEditor(null)
       await load()
     } catch (e: unknown) {
-      setNotice(`⚠ Ошибка сохранения: ${errMsg(e, 'unknown')}`)
+      setNotice(`⚠ Chyba ukládání: ${errMsg(e, 'unknown')}`)
     } finally {
       setSaving(false)
     }
@@ -245,7 +245,7 @@ const CatalogPage = () => {
           <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
-              title="К списку"
+              title="Na seznam"
               className="flex-none w-[38px] h-[38px] rounded-[9px] border border-line-btn bg-white text-ink-muted text-[17px] cursor-pointer transition-colors hover:border-line-btn-hover hover:text-ink"
               onClick={() => setEditor(null)}
             >
@@ -253,29 +253,29 @@ const CatalogPage = () => {
             </button>
             <div className="min-w-0">
               <div className={kickerCls}>
-                Каталог услуг{p.category ? ` · ${p.category}` : ''}
+                Katalog služeb{p.category ? ` · ${p.category}` : ''}
               </div>
               <h1 className="m-0 text-[22px] leading-[1.2] font-extrabold text-ink truncate">
-                {p.title || 'Новая услуга'}
+                {p.title || 'Nová služba'}
               </h1>
             </div>
           </div>
           <div className="flex items-center gap-5">
-            <Toggle checked={p.active} label="Активна" onChange={(v) => patchPayload({ active: v })} />
+            <Toggle checked={p.active} label="Aktivní" onChange={(v) => patchPayload({ active: v })} />
             <Toggle
               checked={p.onlineBookable}
-              label="Онлайн-запись"
+              label="Online rezervace"
               onChange={(v) => patchPayload({ onlineBookable: v })}
             />
           </div>
         </div>
 
         {/* Основное */}
-        <SectionCard title="Основное" hint="Название, цена и длительность — то, что клиент видит при записи.">
+        <SectionCard title="Základní údaje" hint="Název, cena a délka — to, co klient vidí při rezervaci.">
           <div className="grid gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr] gap-3">
               <div>
-                <label className={labelCls}>Название</label>
+                <label className={labelCls}>Název</label>
                 <input
                   className={inputCls}
                   value={p.title}
@@ -283,7 +283,7 @@ const CatalogPage = () => {
                 />
               </div>
               <div>
-                <label className={labelCls}>Категория</label>
+                <label className={labelCls}>Kategorie</label>
                 <input
                   className={inputCls}
                   list="catalog-categories"
@@ -299,32 +299,32 @@ const CatalogPage = () => {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className={labelCls}>Цена</label>
+                <label className={labelCls}>Cena</label>
                 <SuffixInput value={p.price} suffix="Kč" suffixPad={38} onChange={(n) => patchPayload({ price: n })} />
               </div>
               <div>
-                <label className={labelCls}>Время</label>
+                <label className={labelCls}>Čas</label>
                 <SuffixInput
                   value={p.durationMin}
-                  suffix="мин"
+                  suffix="min"
                   suffixPad={42}
                   onChange={(n) => patchPayload({ durationMin: n })}
                 />
               </div>
               <div>
-                <label className={labelCls}>Порядок</label>
+                <label className={labelCls}>Pořadí</label>
                 <SuffixInput value={p.order} onChange={(n) => patchPayload({ order: n })} />
               </div>
               <div>
-                <label className={labelCls}>Порядок категории</label>
+                <label className={labelCls}>Pořadí kategorie</label>
                 <SuffixInput value={p.categoryOrder} onChange={(n) => patchPayload({ categoryOrder: n })} />
               </div>
             </div>
             <div>
               <label className={labelCls}>
-                Описание{' '}
+                Popis{' '}
                 <span className="normal-case tracking-normal font-semibold text-ink-placeholder">
-                  · info-бейдж на сайте
+                  · info štítek na webu
                 </span>
               </label>
               <textarea
@@ -338,9 +338,9 @@ const CatalogPage = () => {
 
         {/* Варианты */}
         <SectionCard
-          title="Варианты"
+          title="Varianty"
           badge={p.variants.length}
-          hint="Радио-выбор на шаге /extras — клиент выбирает один вариант."
+          hint="Výběr v kroku /extras — klient vybírá jednu variantu."
         >
           <div className="overflow-x-auto">
             <div className="min-w-[478px]">
@@ -349,10 +349,10 @@ const CatalogPage = () => {
                 style={{ gridTemplateColumns: VARIANT_GRID }}
               >
                 <span />
-                <span className={colHeadCls}>Название</span>
+                <span className={colHeadCls}>Název</span>
                 <span className={colHeadCls}>+ Kč</span>
-                <span className={colHeadCls}>+ мин</span>
-                <span className={colHeadCls}>Описание (info)</span>
+                <span className={colHeadCls}>+ min</span>
+                <span className={colHeadCls}>Popis (info)</span>
                 <span />
               </div>
               {p.variants.map((v, idx) => (
@@ -364,7 +364,7 @@ const CatalogPage = () => {
                   <MoveArrows onUp={() => moveAt('variants', idx, -1)} onDown={() => moveAt('variants', idx, 1)} />
                   <input
                     className={rowInputCls}
-                    placeholder="Название варианта"
+                    placeholder="Název varianty"
                     value={v.label}
                     onChange={(e) => patchVariant(idx, { label: e.target.value })}
                   />
@@ -392,7 +392,7 @@ const CatalogPage = () => {
             </div>
           </div>
           <AddDashedBtn
-            label="Добавить вариант"
+            label="Přidat variantu"
             onClick={() =>
               patchPayload({
                 variants: [...p.variants, { label: '', priceDiff: 0, durationDiff: 0, description: '' }],
@@ -403,9 +403,9 @@ const CatalogPage = () => {
 
         {/* Дополнения */}
         <SectionCard
-          title="Дополнения"
+          title="Doplňky"
           badge={p.modifiers.length}
-          hint="Чекбоксы: клиент отмечает любые. Одинаковая «группа» — взаимоисключающие."
+          hint="Zaškrtávací pole: klient může vybrat libovolné. Stejná „skupina“ — navzájem se vylučují."
         >
           <div className="overflow-x-auto">
             <div className="min-w-[518px]">
@@ -414,11 +414,11 @@ const CatalogPage = () => {
                 style={{ gridTemplateColumns: MODIFIER_GRID }}
               >
                 <span />
-                <span className={colHeadCls}>Название</span>
+                <span className={colHeadCls}>Název</span>
                 <span className={colHeadCls}>+ Kč</span>
-                <span className={colHeadCls}>+ мин</span>
-                <span className={colHeadCls}>Группа</span>
-                <span className={colHeadCls}>Описание (info)</span>
+                <span className={colHeadCls}>+ min</span>
+                <span className={colHeadCls}>Skupina</span>
+                <span className={colHeadCls}>Popis (info)</span>
                 <span />
               </div>
               {p.modifiers.map((m, idx) => (
@@ -430,7 +430,7 @@ const CatalogPage = () => {
                   <MoveArrows onUp={() => moveAt('modifiers', idx, -1)} onDown={() => moveAt('modifiers', idx, 1)} />
                   <input
                     className={rowInputCls}
-                    placeholder="Название дополнения"
+                    placeholder="Název doplňku"
                     value={m.label}
                     onChange={(e) => patchModifier(idx, { label: e.target.value })}
                   />
@@ -464,7 +464,7 @@ const CatalogPage = () => {
             </div>
           </div>
           <AddDashedBtn
-            label="Добавить дополнение"
+            label="Přidat doplněk"
             onClick={() =>
               patchPayload({
                 modifiers: [
@@ -478,9 +478,9 @@ const CatalogPage = () => {
 
         {/* Мастера */}
         <SectionCard
-          title="Мастера"
+          title="Masteři"
           badge={ed.masterIds.size}
-          hint="Кто выполняет услугу. Junior-мастер автоматически даёт −20 % от итоговой цены. Шестерёнка на чипе — какие варианты и дополнения мастер делает."
+          hint="Kdo službu provádí. Junior master automaticky dává −20 % z konečné ceny. Ozubené kolo na štítku — které varianty a doplňky master dělá."
         >
           <div className="flex flex-wrap gap-2.5 content-start">
             {masters.map((m) => {
@@ -531,7 +531,7 @@ const CatalogPage = () => {
                   {on && tunable && (
                     <button
                       type="button"
-                      title="Что этот мастер делает: варианты и дополнения"
+                      title="Co tento master dělá: varianty a doplňky"
                       className="inline-flex items-center justify-center w-[18px] h-[18px] flex-none rounded-full border-0 bg-transparent p-0 text-[13px] leading-none text-brand-dark cursor-pointer transition-opacity hover:opacity-70"
                       onClick={(e) => {
                         e.stopPropagation()
@@ -562,7 +562,7 @@ const CatalogPage = () => {
               <div className="mt-3.5 rounded-xl border border-line bg-surface-input px-4 py-3.5">
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-2.5">
                   <div className="text-[13.5px] font-extrabold text-ink">
-                    Что делает {master.name}
+                    Co dělá {master.name}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -572,11 +572,11 @@ const CatalogPage = () => {
                         patchRestriction(docId, { allowedVariants: null, allowedModifiers: null })
                       }
                     >
-                      Разрешить всё
+                      Povolit vše
                     </button>
                     <button
                       type="button"
-                      title="Свернуть"
+                      title="Sbalit"
                       className="w-[26px] h-[26px] rounded-md border border-line-btn bg-white text-[13px] text-ink-muted transition-colors hover:border-line-btn-hover"
                       onClick={() => setLimitsFor(null)}
                     >
@@ -585,15 +585,13 @@ const CatalogPage = () => {
                   </div>
                 </div>
                 <p className="text-[11.5px] leading-snug text-ink-hint mb-3">
-                  Снятая галочка = мастер этот пункт не делает: на сайте он исчезнет из
-                  выбора специалисток, когда клиент отметит такой вариант или дополнение.
-                  Базовая услуга разрешена всегда.
+                  Nezaškrtnuto = master tuto položku nedělá: na webu zmizí z výběru specialistek, jakmile klient takovou variantu nebo doplněk označí. Základní služba je povolena vždy.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {labels.length > 0 && (
                     <div>
                       <div className={`${colHeadCls} mb-1.5`}>
-                        Варианты ({(allowedV ?? labels).length}/{labels.length})
+                        Varianty ({(allowedV ?? labels).length}/{labels.length})
                       </div>
                       <div className="grid gap-0.5">
                         {labels.map((label) => (
@@ -610,14 +608,14 @@ const CatalogPage = () => {
                         className="mt-1 px-1.5 text-[11.5px] font-bold text-brand bg-transparent border-0 cursor-pointer hover:opacity-70"
                         onClick={() => patchRestriction(docId, { allowedVariants: [] })}
                       >
-                        Только базовая
+                        Jen základní
                       </button>
                     </div>
                   )}
                   {keys.length > 0 && (
                     <div>
                       <div className={`${colHeadCls} mb-1.5`}>
-                        Дополнения ({(allowedM ?? keys).length}/{keys.length})
+                        Doplňky ({(allowedM ?? keys).length}/{keys.length})
                       </div>
                       <div className="grid gap-0.5">
                         {p.modifiers.map((m, i) => {
@@ -638,7 +636,7 @@ const CatalogPage = () => {
                         className="mt-1 px-1.5 text-[11.5px] font-bold text-brand bg-transparent border-0 cursor-pointer hover:opacity-70"
                         onClick={() => patchRestriction(docId, { allowedModifiers: [] })}
                       >
-                        Без дополнений
+                        Bez doplňků
                       </button>
                     </div>
                   )}
@@ -654,11 +652,11 @@ const CatalogPage = () => {
             <span
               className={`text-[12.5px] font-medium truncate ${notice.startsWith('⚠') ? 'text-brand-alert font-semibold' : 'text-ink-hint'}`}
             >
-              {notice || 'Правки видны на сайте сразу после сохранения.'}
+              {notice || 'Změny jsou na webu vidět hned po uložení.'}
             </span>
             <div className="flex gap-2.5 flex-none">
               <button type="button" className={btnNeutralCls} onClick={() => setEditor(null)}>
-                ← к списку
+                ← na seznam
               </button>
               <button
                 type="button"
@@ -666,7 +664,7 @@ const CatalogPage = () => {
                 disabled={saving}
                 onClick={handleSave}
               >
-                {saving ? 'Сохраняю…' : 'Сохранить'}
+                {saving ? 'Ukládám…' : 'Uložit'}
               </button>
             </div>
           </div>
@@ -682,15 +680,15 @@ const CatalogPage = () => {
       {/* Шапка списка */}
       <div className={`${cardCls} px-6 py-[18px] mb-4 flex items-center justify-between gap-4 flex-wrap`}>
         <div>
-          <div className={kickerCls}>Rezervace · онлайн-запись</div>
+          <div className={kickerCls}>Rezervace · online</div>
           <h1 className="m-0 flex items-center gap-2.5 text-[22px] leading-[1.2] font-extrabold text-ink">
-            Каталог услуг {services.length > 0 && <CountBadge n={services.length} big />}
+            Katalog služeb {services.length > 0 && <CountBadge n={services.length} big />}
           </h1>
         </div>
         <div className="flex gap-2.5">
           <RefreshButton onClick={() => void load()} loading={loading} />
           <button type="button" className={`${btnPinkCls} px-[22px] py-[9px]`} onClick={() => openEditor(null)}>
-            ＋ Услуга
+            ＋ Služba
           </button>
         </div>
       </div>
@@ -698,7 +696,7 @@ const CatalogPage = () => {
       {notice && <p className="text-[12.5px] font-medium text-ink-hint mb-3">{notice}</p>}
 
       {categories.map((cat) => {
-        const items = services.filter((s) => (s.category || 'Без категории') === cat)
+        const items = services.filter((s) => (s.category || 'Bez kategorie') === cat)
         return (
           <div key={cat} className={`${cardCls} pt-[18px] px-6 pb-2.5 mb-3.5`}>
             <div className="flex items-center gap-2.5 pb-3">
@@ -711,11 +709,11 @@ const CatalogPage = () => {
                   className="grid gap-3 items-center pb-[7px] border-b border-line"
                   style={{ gridTemplateColumns: LIST_GRID }}
                 >
-                  <span className={colHeadCls}>Услуга</span>
-                  <span className={colHeadCls}>Цена</span>
-                  <span className={colHeadCls}>Время</span>
-                  <span className={colHeadCls}>Опции</span>
-                  <span className={colHeadCls}>Мастера</span>
+                  <span className={colHeadCls}>Služba</span>
+                  <span className={colHeadCls}>Cena</span>
+                  <span className={colHeadCls}>Čas</span>
+                  <span className={colHeadCls}>Možnosti</span>
+                  <span className={colHeadCls}>Masteři</span>
                   <span />
                 </div>
                 {items.map((s, i) => {
@@ -730,28 +728,28 @@ const CatalogPage = () => {
                         {s.title}
                         {!s.active && (
                           <span className="ml-2 align-middle text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 rounded px-1.5 py-px whitespace-nowrap">
-                            выключена
+                            vypnutá
                           </span>
                         )}
                         {s.active && !s.onlineBookable && (
                           <span className="ml-2 align-middle text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded px-1.5 py-px whitespace-nowrap">
-                            без онлайн-записи
+                            bez online rezervace
                           </span>
                         )}
                       </span>
                       <span className="text-[14px] font-bold text-ink whitespace-nowrap">{s.price} Kč</span>
                       <span className="text-[13px] font-semibold text-ink-soft whitespace-nowrap">
-                        {s.durationMin} мин
+                        {s.durationMin} min
                       </span>
                       <span className="flex gap-[5px] flex-wrap">
                         {s.variants.length > 0 && (
                           <span className="text-[11px] font-bold text-ink-muted bg-surface-input rounded-full px-[9px] py-[3px] whitespace-nowrap">
-                            вар. {s.variants.length}
+                            var. {s.variants.length}
                           </span>
                         )}
                         {s.modifiers.length > 0 && (
                           <span className="text-[11px] font-bold text-ink-muted bg-surface-input rounded-full px-[9px] py-[3px] whitespace-nowrap">
-                            доп. {s.modifiers.length}
+                            dopl. {s.modifiers.length}
                           </span>
                         )}
                       </span>
@@ -759,7 +757,7 @@ const CatalogPage = () => {
                         {ms.length ? (
                           ms.map((m) => m.name.split(' ')[0]).join(', ')
                         ) : (
-                          <span className="text-red-500">нет мастеров</span>
+                          <span className="text-red-500">bez masterů</span>
                         )}
                       </span>
                       <span className="text-right">
@@ -768,7 +766,7 @@ const CatalogPage = () => {
                           className="inline-block px-3.5 py-[7px] rounded-lg border border-line-btn bg-white text-ink-body text-[12.5px] font-bold whitespace-nowrap transition-all duration-150 cursor-pointer hover:border-brand hover:text-brand"
                           onClick={() => openEditor(s)}
                         >
-                          Редактировать
+                          Upravit
                         </button>
                       </span>
                     </div>
@@ -788,7 +786,7 @@ const CatalogPage = () => {
     >
       {error && <p className="text-[12.5px] font-semibold text-red-600 mb-3">{error}</p>}
       {loading ? (
-        <div className="text-[13px] font-medium text-ink-hint">Загрузка…</div>
+        <div className="text-[13px] font-medium text-ink-hint">Načítání…</div>
       ) : editor ? (
         renderEditor(editor)
       ) : (

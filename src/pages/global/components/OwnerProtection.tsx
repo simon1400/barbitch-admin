@@ -34,7 +34,7 @@ export const OwnerProtection = ({ children }: { children: React.ReactNode }) => 
           <div
             className={'inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary'}
           />
-          <p className={'mt-4 text-gray-600'}>Проверка доступа...</p>
+          <p className={'mt-4 text-gray-600'}>Ověřování přístupu…</p>
         </div>
       </div>
     )

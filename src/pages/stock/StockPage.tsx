@@ -101,7 +101,7 @@ export default function StockPage() {
         </div>
         <div className="flex items-center gap-2">
           <NotificationButton popup="down-end" menuItem className={`${btnNeutralCls} inline-flex items-center !px-3`} />
-          <RefreshButton onClick={() => void load()} loading={loading} lang="cs" />
+          <RefreshButton onClick={() => void load()} loading={loading} />
         </div>
       </div>
 

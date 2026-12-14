@@ -199,5 +199,5 @@ export const getMasterLoadRange = async (
 
 export const fmtHours = (min: number): string => {
   const h = min / 60
-  return `${Math.round(h * 10) / 10} ч`
+  return `${Math.round(h * 10) / 10} h`
 }

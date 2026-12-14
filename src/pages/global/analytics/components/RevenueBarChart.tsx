@@ -41,7 +41,7 @@ const ChartTooltip = ({
     <div className={'bg-white border border-line rounded-[10px] px-3 py-2 shadow-pop'}>
       <div className={'text-[12px] font-extrabold text-ink mb-1'}>{label}</div>
       <div className={'text-[12px] font-bold text-brand'}>{kc(row.revenue)}</div>
-      <div className={'text-[11px] font-semibold text-ink-soft'}>{row.visits} визитов</div>
+      <div className={'text-[11px] font-semibold text-ink-soft'}>{row.visits} návštěv</div>
     </div>
   )
 }
@@ -72,7 +72,7 @@ export const RevenueBarChart = ({ data, title }: Props) => (
           <Line
             type={'monotone'}
             dataKey={'revenue'}
-            name={'Выручка по броням'}
+            name={'Tržby podle rezervací'}
             stroke={CHART.brand}
             strokeWidth={2}
             dot={{ r: 4 }}

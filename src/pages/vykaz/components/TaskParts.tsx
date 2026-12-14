@@ -233,26 +233,26 @@ export function TaskCard({
       ? role !== 'administrator'
         ? 'Úkol zadala administrátorka kolegyni — můžete komentovat nebo ho předat.'
         : mineToDo
-          ? '«Hotovo» úkol uzavře — kolegyně uvidí, že je splněno.'
+          ? '„Hotovo“ úkol uzavře — kolegyně uvidí, že je splněno.'
           : 'Úkol plní kolegyně — až ho označí jako hotový, přijde vám upozornění.'
       : task.status === 'open' && mineToDo && role === 'administrator'
-      ? `«Hotovo» pošle úkol ${creatorLabel} k převzetí.`
+      ? `„Hotovo“ pošle úkol ${creatorLabel} k převzetí.`
       : task.status === 'done' && actions.includes('undone') && role === 'administrator'
-        ? `«Ještě není hotovo» vrátí úkol do práce — ${creatorOf(task) === 'owner' ? 'majitel' : 'manažerka'} ho zatím nepřevzal${creatorOf(task) === 'owner' ? '' : 'a'}.`
+        ? `„Ještě není hotovo“ vrátí úkol do práce — ${creatorOf(task) === 'owner' ? 'majitel' : 'manažerka'} ho zatím nepřevzal${creatorOf(task) === 'owner' ? '' : 'a'}.`
         : toAdmins && task.status === 'open' && creatorOf(task) === role
           ? 'Úkol plní administrátorka — převezmete ho, až ho označí jako hotový.'
           : toAdmins && !actions.length && !closed
             ? `Úkol zadal${creatorOf(task) === 'owner' ? ' majitel' : 'a manažerka'} — můžete jen komentovat.`
             : task.status === 'open' && mineToDo && role === 'manager'
       ? quick
-        ? '«Hotovo» úkol uzavře. Průběh můžete psát i ve výkazu dne.'
-        : '«Hotovo» pošle úkol majiteli k převzetí. Průběh můžete psát i ve výkazu dne.'
+        ? '„Hotovo“ úkol uzavře. Průběh můžete psát i ve výkazu dne.'
+        : '„Hotovo“ pošle úkol majiteli k převzetí. Průběh můžete psát i ve výkazu dne.'
       : task.status === 'done' && actions.includes('undone')
-        ? '«Ještě není hotovo» vrátí úkol do práce — majitel ho zatím nepřevzal.'
+        ? '„Ještě není hotovo“ vrátí úkol do práce — majitel ho zatím nepřevzal.'
         : task.status === 'open' && mineToDo && role === 'owner'
           ? creatorOf(task) === 'manager'
-            ? '«Hotovo» úkol uzavře — manažerka uvidí, že je splněno.'
-            : '«Hotovo» úkol uzavře.'
+            ? '„Hotovo“ úkol uzavře — manažerka uvidí, že je splněno.'
+            : '„Hotovo“ úkol uzavře.'
           : task.status === 'open' && !mineToDo && quick && role === 'manager'
             ? 'Úkol splní majitel. Zadání můžete upravit nebo úkol zrušit.'
             : !actions.length && !mineToDo && role === 'owner' && !closed
@@ -416,11 +416,11 @@ export function TaskCard({
               onChange={(e) => setText(e.target.value)}
               placeholder={
                 textAction === 'progress'
-                  ? 'Jak to jde? Co je hotovo, co zbývá… (u «Hotovo» volitelné)'
+                  ? 'Jak to jde? Co je hotovo, co zbývá… (u „Hotovo“ volitelné)'
                   : actions.includes('accept')
-                    ? 'Komentář (u «Vrátit do práce» napište, co chybí)…'
+                    ? 'Komentář (u „Vrátit do práce“ napište, co chybí)…'
                     : actions.includes('undone')
-                      ? 'Komentář (u «Ještě není hotovo» napište, co chybí — volitelné)…'
+                      ? 'Komentář (u „Ještě není hotovo“ napište, co chybí — volitelné)…'
                       : 'Komentář…'
               }
               rows={2}

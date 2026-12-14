@@ -1,5 +1,5 @@
 import { kcNum, dec, parseMoney } from '../../utils/money'
-import { monthLabelRu } from '../../utils/date'
+import { monthLabelCs, fmtCsDate } from '../../utils/date'
 import { BirthdaysCard } from '../../components/BirthdaysCard'
 import { StockCard } from '../stock/components/StockCard'
 import { TasksCard } from '../ukoly/TasksCard'
@@ -76,7 +76,7 @@ const AdministratorCabinetPage = () => {
   useEffect(() => {
     const loadData = async () => {
       if (!username) {
-        setError('Пользователь не авторизован')
+        setError('Uživatel není přihlášen')
         setLoading(false)
         return
       }
@@ -84,7 +84,7 @@ const AdministratorCabinetPage = () => {
       try {
         setData(await fetchAdministratorData(username))
       } catch (err) {
-        setError(errMsg(err, 'Произошла ошибка'))
+        setError(errMsg(err, 'Došlo k chybě'))
       } finally {
         setLoading(false)
       }
@@ -136,7 +136,7 @@ const AdministratorCabinetPage = () => {
     return (
       <div className={pageShellCls}>
         <div className={'py-12 text-center text-[13px] font-semibold text-ink-faint'}>
-          Загрузка...
+          Načítání…
         </div>
       </div>
     )
@@ -146,7 +146,7 @@ const AdministratorCabinetPage = () => {
     return (
       <div className={pageShellCls}>
         <div className={'py-12 text-center text-[13px] font-semibold text-brand-alert'}>
-          {error || 'Данные не найдены'}
+          {error || 'Data nenalezena'}
         </div>
       </div>
     )
@@ -181,11 +181,11 @@ const AdministratorCabinetPage = () => {
   const getPaymentTypeLabel = (type: Payment['type']) => {
     switch (type) {
       case 'advance':
-        return 'Аванс'
+        return 'Záloha'
       case 'salary':
-        return 'Зарплата'
+        return 'Výplata'
       case 'bonus':
-        return 'Премия'
+        return 'Bonus'
     }
   }
 
@@ -203,7 +203,7 @@ const AdministratorCabinetPage = () => {
   return (
     <div className={pageShellCls}>
         <div className={kickerCls}>Barbitch Admin</div>
-        <h1 className={h1Cls}>Главная</h1>
+        <h1 className={h1Cls}>Domů</h1>
 
         {/* Header with month selector */}
         <div className={toolbarCardCls}>
@@ -231,45 +231,45 @@ const AdministratorCabinetPage = () => {
         </div>
 
         {/* Summary Section */}
-        <StatSection title={'Финансовый обзор'} id={'financial-overview'} defaultOpen>
+        <StatSection title={'Finanční přehled'} id={'financial-overview'} defaultOpen>
           <div className={'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Отработано часов</div>
+              <div className={'text-sm text-ink-muted'}>Odpracováno hodin</div>
               <div className={'text-2xl font-bold text-ink mt-2'}>
                 {dec(totalHours)} hod
               </div>
             </div>
 
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Заработок</div>
+              <div className={'text-sm text-ink-muted'}>Výdělek</div>
               <div className={'text-2xl font-bold text-brand mt-2'}>
                 {kcNum(totalEarnings)} Kč
               </div>
             </div>
 
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Штрафы</div>
+              <div className={'text-sm text-ink-muted'}>Pokuty</div>
               <div className={'text-2xl font-bold text-neg mt-2'}>
                 -{kcNum(totalPenalties)} Kč
               </div>
             </div>
 
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Премии</div>
+              <div className={'text-sm text-ink-muted'}>Bonusy</div>
               <div className={'text-2xl font-bold text-pos mt-2'}>
                 +{kcNum(totalBonuses)} Kč
               </div>
             </div>
 
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Списывания</div>
+              <div className={'text-sm text-ink-muted'}>Odpisy</div>
               <div className={'text-2xl font-bold text-warn mt-2'}>
                 -{kcNum(totalPayrolls)} Kč
               </div>
             </div>
 
             <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-              <div className={'text-sm text-ink-muted'}>Результат</div>
+              <div className={'text-sm text-ink-muted'}>Výsledek</div>
               <div className={'text-2xl font-bold text-brand mt-2'}>
                 {kcNum(result)} Kč
               </div>
@@ -279,31 +279,31 @@ const AdministratorCabinetPage = () => {
 
         {/* Master Earnings Section - показываем только если есть хотя бы одна проведённая услуга */}
         {masterEarnings && data?.masterData && masterEarnings.servicesCount > 0 && (
-          <StatSection title={`Заработок мастера (${data.masterData.name})`} id={'master-earnings'} defaultOpen>
+          <StatSection title={`Výdělek mastera (${data.masterData.name})`} id={'master-earnings'} defaultOpen>
             <div className={'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
               <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-                <div className={'text-sm text-ink-muted'}>Услуг оказано</div>
+                <div className={'text-sm text-ink-muted'}>Provedeno služeb</div>
                 <div className={'text-2xl font-bold text-ink mt-2'}>
                   {masterEarnings.servicesCount}
                 </div>
               </div>
 
               <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-                <div className={'text-sm text-ink-muted'}>Заработок за услуги</div>
+                <div className={'text-sm text-ink-muted'}>Výdělek za služby</div>
                 <div className={'text-2xl font-bold text-brand mt-2'}>
                   {kcNum(masterEarnings.staffSalaries)} Kč
                 </div>
               </div>
 
               <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-                <div className={'text-sm text-ink-muted'}>Чаевые</div>
+                <div className={'text-sm text-ink-muted'}>Spropitné</div>
                 <div className={'text-2xl font-bold text-info mt-2'}>
                   +{kcNum(masterEarnings.tips)} Kč
                 </div>
               </div>
 
               <div className={'bg-white p-6 rounded-lg shadow-md border border-line'}>
-                <div className={'text-sm text-ink-muted'}>Итого за мастера</div>
+                <div className={'text-sm text-ink-muted'}>Celkem za mastera</div>
                 <div className={'text-2xl font-bold text-purple-600 mt-2'}>
                   {kcNum(masterEarnings.result)} Kč
                 </div>
@@ -313,7 +313,7 @@ const AdministratorCabinetPage = () => {
             {/* Общий итог */}
             <div className={`mt-3.5 ${resultCardCls}`}>
               <div className={tileLabelAccentCls}>
-                Общий результат (Администратор + Мастер)
+                Celkový výsledek (administrátorka + master)
               </div>
               <div className={resultValueCls}>
                 {kcNum(totalCombinedResult)} Kč
@@ -323,34 +323,34 @@ const AdministratorCabinetPage = () => {
         )}
 
         {/* Charts Section */}
-        <StatSection title={'Графики'} id={'charts'} defaultOpen>
+        <StatSection title={'Grafy'} id={'charts'} defaultOpen>
           <div className={'space-y-6'}>
 
             <GlobalLineChart
               data={dataMetrics}
-              title={'Записи'}
+              title={'Záznamy'}
               lines={[
-                { dataKey: 'countPayed', stroke: CHART.brand, name: 'Резервации' },
-                { dataKey: 'countCanceled', stroke: CHART.ink, name: 'Отмены' },
-                { dataKey: 'countNoshow', stroke: 'orange', name: 'Не пришли' },
+                { dataKey: 'countPayed', stroke: CHART.brand, name: 'Rezervace' },
+                { dataKey: 'countCanceled', stroke: CHART.ink, name: 'Zrušené' },
+                { dataKey: 'countNoshow', stroke: 'orange', name: 'Nepřišli' },
               ]}
             />
           </div>
         </StatSection>
 
         {/* Work Times Section with Pagination */}
-        <StatSection title={'Рабочие часы'} id={'work-times'} defaultOpen>
+        <StatSection title={'Pracovní hodiny'} id={'work-times'} defaultOpen>
           <TableWrapper
-            totalSum={`${dec(totalHours)} часов`}
-            totalLabel={'Всего отработано'}
+            totalSum={`${dec(totalHours)} hodin`}
+            totalLabel={'Celkem odpracováno'}
           >
             <table className={'w-full text-left min-w-[620px]'}>
               <thead>
                 <tr>
-                  <Cell title={'Дата'} asHeader />
-                  <Cell title={'Время'} asHeader />
-                  <Cell title={'Часов'} asHeader />
-                  <Cell title={'Комментарий'} asHeader />
+                  <Cell title={'Datum'} asHeader />
+                  <Cell title={'Čas'} asHeader />
+                  <Cell title={'Hodin'} asHeader />
+                  <Cell title={'Komentář'} asHeader />
                 </tr>
               </thead>
               <tbody>
@@ -383,29 +383,29 @@ const AdministratorCabinetPage = () => {
             total={filteredData.workTimes.length}
             pageSize={workTimesPerPage}
             onPage={setWorkTimesPage}
-            unit={'записей'}
+            unit={'záznamů'}
           />
         </StatSection>
 
         {/* Bonuses Section */}
         {filteredData.extraProfits.length > 0 && (
-          <StatSection title={'Премии'} id={'bonuses'}>
+          <StatSection title={'Bonusy'} id={'bonuses'}>
             <TableWrapper
               totalSum={`${kcNum(totalBonuses)} Kč`}
-              totalLabel={'Всего премий'}
+              totalLabel={'Bonusy celkem'}
             >
               <table className={'w-full text-left min-w-[620px]'}>
                 <thead>
                   <tr>
-                    <Cell title={'Дата'} asHeader />
-                    <Cell title={'Сумма'} asHeader />
-                    <Cell title={'Комментарий'} asHeader />
+                    <Cell title={'Datum'} asHeader />
+                    <Cell title={'Částka'} asHeader />
+                    <Cell title={'Komentář'} asHeader />
                   </tr>
                 </thead>
                 <tbody>
                   {filteredData.extraProfits.map((bonus) => (
                     <tr key={bonus.id} className={'hover:bg-surface-hover transition-colors'}>
-                      <Cell title={new Date(bonus.date).toLocaleDateString('ru-RU')} />
+                      <Cell title={fmtCsDate(bonus.date)} />
                       <Cell
                         title={`+${kcNum(Number(bonus.sum))} Kč`}
                         className={'text-pos font-semibold'}
@@ -421,23 +421,23 @@ const AdministratorCabinetPage = () => {
 
         {/* Penalties Section */}
         {filteredData.penalties.length > 0 && (
-          <StatSection title={'Штрафы'} id={'penalties'}>
+          <StatSection title={'Pokuty'} id={'penalties'}>
             <TableWrapper
               totalSum={`${kcNum(totalPenalties)} Kč`}
-              totalLabel={'Всего штрафов'}
+              totalLabel={'Pokuty celkem'}
             >
               <table className={'w-full text-left min-w-[620px]'}>
                 <thead>
                   <tr>
-                    <Cell title={'Дата'} asHeader />
-                    <Cell title={'Сумма'} asHeader />
-                    <Cell title={'Комментарий'} asHeader />
+                    <Cell title={'Datum'} asHeader />
+                    <Cell title={'Částka'} asHeader />
+                    <Cell title={'Komentář'} asHeader />
                   </tr>
                 </thead>
                 <tbody>
                   {filteredData.penalties.map((penalty) => (
                     <tr key={penalty.id} className={'hover:bg-surface-hover transition-colors'}>
-                      <Cell title={new Date(penalty.date).toLocaleDateString('ru-RU')} />
+                      <Cell title={fmtCsDate(penalty.date)} />
                       <Cell
                         title={`-${kcNum(Number(penalty.sum))} Kč`}
                         className={'text-neg font-semibold'}
@@ -453,17 +453,17 @@ const AdministratorCabinetPage = () => {
 
         {/* Payrolls Section */}
         {filteredData.payrolls.length > 0 && (
-          <StatSection title={'Списывания с зарплаты'} id={'payrolls'}>
+          <StatSection title={'Odpisy ze mzdy'} id={'payrolls'}>
             <TableWrapper
               totalSum={`${kcNum(totalPayrolls)} Kč`}
-              totalLabel={'Всего списано'}
+              totalLabel={'Odepsáno celkem'}
             >
               <table className={'w-full text-left min-w-[620px]'}>
                 <thead>
                   <tr>
-                    <Cell title={'Дата'} asHeader />
-                    <Cell title={'Сумма'} asHeader />
-                    <Cell title={'Комментарий'} asHeader />
+                    <Cell title={'Datum'} asHeader />
+                    <Cell title={'Částka'} asHeader />
+                    <Cell title={'Komentář'} asHeader />
                   </tr>
                 </thead>
                 <tbody>
@@ -485,27 +485,27 @@ const AdministratorCabinetPage = () => {
 
         {/* Combined Payments Section (Advances and Salaries) */}
         {allPayments.length > 0 && (
-          <StatSection title={'Выплаты (Авансы и Зарплаты)'} id={'payments'}>
+          <StatSection title={'Vyplaceno (zálohy a výplaty)'} id={'payments'}>
             <TableWrapper
               totalSum={`${kcNum(totalPayments)} Kč`}
-              totalLabel={'Всего выплачено'}
+              totalLabel={'Vyplaceno celkem'}
             >
               <table className={'w-full text-left min-w-[620px]'}>
                 <thead>
                   <tr>
-                    <Cell title={'Дата'} asHeader />
-                    <Cell title={'Тип'} asHeader />
-                    <Cell title={'За месяц'} asHeader className="cab-period" />
-                    <Cell title={'Сумма'} asHeader />
-                    <Cell title={'Комментарий'} asHeader />
+                    <Cell title={'Datum'} asHeader />
+                    <Cell title={'Typ'} asHeader />
+                    <Cell title={'Za měsíc'} asHeader className="cab-period" />
+                    <Cell title={'Částka'} asHeader />
+                    <Cell title={'Komentář'} asHeader />
                   </tr>
                 </thead>
                 <tbody>
                   {allPayments.map((payment) => (
                     <tr key={`${payment.type}-${payment.id}`} className={'hover:bg-surface-hover transition-colors'}>
-                      <Cell title={new Date(payment.date).toLocaleDateString('ru-RU')} />
+                      <Cell title={fmtCsDate(payment.date)} />
                       <Cell title={getPaymentTypeLabel(payment.type)} />
-                      <Cell title={payment.period ? monthLabelRu(payment.period) : '—'} className="cab-period" />
+                      <Cell title={payment.period ? monthLabelCs(payment.period) : '—'} className="cab-period" />
                       <Cell
                         title={`${kcNum(Number(payment.sum))} Kč`}
                         className={`${getPaymentTypeColor(payment.type)} font-semibold`}
@@ -521,25 +521,25 @@ const AdministratorCabinetPage = () => {
 
         {/* Master Services Section */}
         {filteredMasterData && filteredMasterData.servicesProvided.length > 0 && (
-          <StatSection title={'Оказанные услуги (Мастер)'} id={'master-services'}>
+          <StatSection title={'Provedené služby (master)'} id={'master-services'}>
             <TableWrapper
               totalSum={`${kcNum(masterEarnings?.staffSalaries) || 0} Kč`}
-              totalLabel={'Всего заработано за услуги'}
+              totalLabel={'Výdělek za služby celkem'}
             >
               <table className={'w-full text-left min-w-[620px]'}>
                 <thead>
                   <tr>
-                    <Cell title={'Дата'} asHeader />
-                    <Cell title={'Клиент'} asHeader />
-                    <Cell title={'Услуга'} asHeader />
-                    <Cell title={'Заработок'} asHeader />
-                    <Cell title={'Чаевые'} asHeader />
+                    <Cell title={'Datum'} asHeader />
+                    <Cell title={'Klient'} asHeader />
+                    <Cell title={'Služba'} asHeader />
+                    <Cell title={'Výdělek'} asHeader />
+                    <Cell title={'Spropitné'} asHeader />
                   </tr>
                 </thead>
                 <tbody>
                   {filteredMasterData.servicesProvided.map((service) => (
                     <tr key={service.id} className={'hover:bg-surface-hover transition-colors'}>
-                      <Cell title={new Date(service.date).toLocaleDateString('ru-RU')} />
+                      <Cell title={fmtCsDate(service.date)} />
                       <Cell title={service.clientName || '-'} />
                       <Cell title={service.offer?.title || '-'} />
                       <Cell

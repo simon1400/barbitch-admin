@@ -39,27 +39,27 @@ export const WeeklySection = () => {
         <BlocksContent
           items={[
             {
-              title: 'Средний чек',
+              title: 'Průměrná útrata',
               value: `${kcNum(data.averageCheck)} Kč`,
             },
             {
-              title: 'Средний поток/день',
+              title: 'Průměrný obrat/den',
               value: `${kcNum(avgPerDay.flow)} Kč`,
             },
             {
-              title: 'Средняя з/п мастеров/услуга',
+              title: 'Průměrná mzda masterů/služba',
               value: `${kcNum(data.averageMasterSalary)} Kč`,
             },
             {
-              title: 'Средняя з/п админов/день',
+              title: 'Průměrná mzda administrátorek/den',
               value: `${kcNum(avgPerDay.admins)} Kč`,
             },
             {
-              title: 'Средний клиентов/день',
+              title: 'Průměrně klientů/den',
               value: avgPerDay.clients,
             },
             {
-              title: 'Обслужено клиентов',
+              title: 'Obslouženo klientů',
               value: data.sumClientsDone,
             },
           ]}

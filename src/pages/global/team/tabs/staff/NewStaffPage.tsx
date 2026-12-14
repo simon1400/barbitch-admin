@@ -101,19 +101,19 @@ export default function NewStaffPage() {
   return (
     <>
       <Link to="/global/team/staff" className={`${mutedCls} hover:text-ink`}>
-        ← Все сотрудники
+        ← Všichni zaměstnanci
       </Link>
       <form onSubmit={submit} className={`${formCardCls} mt-3 mb-3.5 max-w-[720px]`} data-testid="staff-new">
-        <h2 className={`${cardTitleCls} mb-4`}>Новый сотрудник</h2>
+        <h2 className={`${cardTitleCls} mb-4`}>Nový zaměstnanec</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <label className="block">
-            <span className={labelCls}>Имя и фамилия *</span>
+            <span className={labelCls}>Jméno a příjmení *</span>
             <input name="name" className={`${inputCls} w-full`} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-            <span className={hintCls}>Это же имя станет логином входа.</span>
+            <span className={hintCls}>Toto jméno bude zároveň přihlašovacím jménem.</span>
           </label>
           <label className="block">
-            <span className={labelCls}>Должность *</span>
+            <span className={labelCls}>Pozice *</span>
             <select
               name="position"
               className={`${inputCls} w-full`}
@@ -124,7 +124,7 @@ export default function NewStaffPage() {
                 setTypeWork(defaultTypeWork(p))
               }}
             >
-              <option value="">— выберите —</option>
+              <option value="">— vyberte —</option>
               {POSITIONS.map((p) => (
                 <option key={p} value={p}>
                   {POSITION_LABEL[p]}
@@ -134,48 +134,48 @@ export default function NewStaffPage() {
           </label>
           {master && (
             <label className="block">
-              <span className={labelCls}>Уровень</span>
+              <span className={labelCls}>Úroveň</span>
               <select name="tier" className={`${inputCls} w-full`} value={tier} onChange={(e) => setTier(e.target.value as Tier)}>
                 <option value="senior">senior</option>
-                <option value="junior">junior (−20 % на сайте)</option>
+                <option value="junior">junior (−20 % na webu)</option>
               </select>
             </label>
           )}
           <label className="block">
-            <span className={labelCls}>Работает с</span>
+            <span className={labelCls}>Pracuje od</span>
             <input name="hiredAt" type="date" className={`${inputCls} w-full`} value={hiredAt} onChange={(e) => setHiredAt(e.target.value)} />
           </label>
         </div>
 
         {position && (
           <div className="mt-5">
-            <div className={labelCls}>Оплата (необязательно)</div>
+            <div className={labelCls}>Odměňování (nepovinné)</div>
             {master ? (
               <label className="block max-w-[200px]">
-                <span className={hintCls}>Доля мастера от услуг, %</span>
+                <span className={hintCls}>Podíl mastera ze služeb, %</span>
                 <input name="ratePercent" type="number" min={0} max={100} className={`${inputCls} w-full`} value={percent} onChange={(e) => setPercent(e.target.value)} />
               </label>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <label className="block">
-                  <span className={hintCls}>Договор</span>
+                  <span className={hintCls}>Smlouva</span>
                   <select name="typeWork" className={`${inputCls} w-full`} value={typeWork} onChange={(e) => setTypeWork(e.target.value as TypeWork)}>
-                    <option value="dpp">DPP — почасовая</option>
-                    <option value="hpp">HPP — оклад</option>
+                    <option value="dpp">DPP — hodinová sazba</option>
+                    <option value="hpp">HPP — měsíční plat</option>
                   </select>
                 </label>
                 <label className="block">
-                  <span className={hintCls}>{typeWork === 'hpp' ? 'Оклад, Kč/мес' : 'Ставка, Kč/час'}</span>
+                  <span className={hintCls}>{typeWork === 'hpp' ? 'Měsíční plat, Kč/měs.' : 'Sazba, Kč/hod.'}</span>
                   <input name="rate" type="number" min={1} className={`${inputCls} w-full`} value={rate} onChange={(e) => setRate(e.target.value)} />
                 </label>
                 {typeWork === 'hpp' && (
                   <label className="block">
-                    <span className={hintCls}>+ Kč/час</span>
+                    <span className={hintCls}>+ Kč/hod.</span>
                     <input name="hourlyRate" type="number" min={1} className={`${inputCls} w-full`} value={hourly} onChange={(e) => setHourly(e.target.value)} />
                   </label>
                 )}
                 <label className="block">
-                  <span className={hintCls}>С даты</span>
+                  <span className={hintCls}>Od data</span>
                   <input
                     name="rateFrom"
                     type="date"
@@ -187,15 +187,15 @@ export default function NewStaffPage() {
                 </label>
               </div>
             )}
-            {!rateOk && <div className="mt-1 text-[12px] font-semibold text-neg">Ставка — целое число; дата — не раньше {fmtCsDate(monthStartOf(today))}.</div>}
-            {!percentOk && <div className="mt-1 text-[12px] font-semibold text-neg">Доля — целое число от 0 до 100.</div>}
+            {!rateOk && <div className="mt-1 text-[12px] font-semibold text-neg">Sazba — celé číslo; datum — nejdříve {fmtCsDate(monthStartOf(today))}.</div>}
+            {!percentOk && <div className="mt-1 text-[12px] font-semibold text-neg">Podíl — celé číslo od 0 do 100.</div>}
           </div>
         )}
 
         <div className="mt-5">
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={withPrivate} onChange={(e) => setWithPrivate(e.target.checked)} />
-            <span className="text-[13px] font-semibold text-ink-body">Заполнить личные данные сейчас (можно позже в карточке)</span>
+            <span className="text-[13px] font-semibold text-ink-body">Vyplnit osobní údaje hned (lze i později v kartě)</span>
           </label>
           {withPrivate && (
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="staff-new-private">
@@ -225,19 +225,19 @@ export default function NewStaffPage() {
         <label className="mt-5 flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={account} onChange={(e) => setAccount(e.target.checked)} />
           <span className="text-[13px] font-semibold text-ink-body">
-            Создать учётку админки (логин = имя, роль — по должности, пароль покажется один раз)
+            Vytvořit účet v administraci (přihlašovací jméno = jméno, role podle pozice, heslo se zobrazí jen jednou)
           </span>
         </label>
 
         <ErrorLine text={error} />
         <div className="mt-5 flex items-center gap-3 flex-wrap">
           <button type="submit" className={btnPinkCls} disabled={!canSave}>
-            {saving ? 'Создаю…' : 'Создать сотрудника'}
+            {saving ? 'Vytvářím…' : 'Vytvořit zaměstnance'}
           </button>
           <Link to="/global/team/staff" className={btnNeutralCls}>
-            Отмена
+            Zrušit
           </Link>
-          {master && <span className={hintCls}>Мастер появится в календаре сразу, на сайте — после назначения услуг.</span>}
+          {master && <span className={hintCls}>Master se v kalendáři objeví hned, na webu až po přiřazení služeb.</span>}
         </div>
       </form>
     </>
@@ -250,27 +250,27 @@ function Created({ card }: { card: StaffCard & { password: string | null } }) {
   const [password, setPassword] = useState(card.password)
   const cardUrl = `/global/team/staff/${encodeURIComponent(card.documentId)}`
   const extLink: Partial<Record<string, { to: string; link: string }>> = {
-    services: { to: '/global/catalog', link: 'Каталог' },
-    schedule: { to: `/schedule?master=${encodeURIComponent(card.documentId)}`, link: 'График' },
+    services: { to: '/global/catalog', link: 'Katalog' },
+    schedule: { to: `/schedule?master=${encodeURIComponent(card.documentId)}`, link: 'Plán směn' },
   }
   const steps: { text: string; to: string; link: string }[] = (card.checklist?.items ?? [])
     .filter((i) => !i.done)
-    .map((i) => ({ text: i.title, ...(extLink[i.key ?? ''] ?? { to: cardUrl, link: 'Карточка' }) }))
+    .map((i) => ({ text: i.title, ...(extLink[i.key ?? ''] ?? { to: cardUrl, link: 'Karta' }) }))
   return (
     <div data-testid="staff-created">
       {password && card.account && (
         <PasswordBox username={card.account.username} password={password} onClose={() => setPassword(null)} />
       )}
       <div className={`${formCardCls} max-w-[720px]`}>
-        <h2 className={`${cardTitleCls} mb-1`}>Сотрудник создан: {card.name}</h2>
+        <h2 className={`${cardTitleCls} mb-1`}>Zaměstnanec vytvořen: {card.name}</h2>
         <div className={mutedCls}>
           {POSITION_LABEL[card.position as Position] ?? ''}
-          {card.account ? ` · учётка «${card.account.username}»` : ' · без учётки'}
+          {card.account ? ` · účet „${card.account.username}“` : ' · bez účtu'}
         </div>
         <div className={`${labelCls} mt-4`}>
-          Что осталось{card.checklist ? ` · заполнено ${card.checklist.percent} %` : ''}
+          Co zbývá{card.checklist ? ` · vyplněno ${card.checklist.percent} %` : ''}
         </div>
-        {steps.length === 0 && <div className="text-[13.5px] font-medium text-ink-body">Всё готово.</div>}
+        {steps.length === 0 && <div className="text-[13.5px] font-medium text-ink-body">Vše hotovo.</div>}
         <ol className="m-0 pl-[20px] grid gap-1.5" data-testid="staff-created-steps">
           {steps.map((s) => (
             <li key={s.text} className="text-[13.5px] font-medium text-ink-body">
@@ -283,13 +283,13 @@ function Created({ card }: { card: StaffCard & { password: string | null } }) {
         </ol>
         <div className="mt-5 flex gap-2 flex-wrap">
           <Link to={cardUrl} className={btnPinkCls}>
-            Открыть карточку
+            Otevřít kartu
           </Link>
           <Link to="/global/team/staff" className={btnNeutralCls}>
-            К списку
+            Na seznam
           </Link>
         </div>
-        {password && <div className={`mt-3 ${hintCls}`}>Скопируйте пароль до перехода — позже его не увидеть (только сбросить).</div>}
+        {password && <div className={`mt-3 ${hintCls}`}>Zkopírujte heslo, než stránku opustíte — později už ho neuvidíte (lze jen resetovat).</div>}
       </div>
     </div>
   )

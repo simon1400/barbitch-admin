@@ -56,7 +56,7 @@ const loadHistory = async (force: boolean) => {
   const idx = new Map((history.cols || []).map((c, i) => [c, i]))
   const missing = EXPECTED_COLS.filter((c) => !idx.has(c))
   if (missing.length) {
-    throw new Error(`analytics/history: сервер не отдал колонки ${missing.join(', ')}`)
+    throw new Error(`analytics/history: server nevrátil sloupce ${missing.join(', ')}`)
   }
   const at = Object.fromEntries(EXPECTED_COLS.map((c) => [c, idx.get(c) as number])) as Record<
     keyof HistEvent,

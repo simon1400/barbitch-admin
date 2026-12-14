@@ -1,4 +1,4 @@
-import { DOW_RU_FULL } from '../../../../utils/date'
+import { WEEKDAYS_CS_FULL } from '../../../../utils/date'
 import { getEventsHistory, fetchEmployeeNames, todayStr } from './eventsHistory'
 
 // Аналитика отмен и no-show за выбранный месяц (из истории броней).
@@ -115,7 +115,7 @@ export const getCancellations = async (
 
   const order = [1, 2, 3, 4, 5, 6, 0]
   const byWeekday: WeekdayCancelRow[] = order.map((d) => ({
-    label: DOW_RU_FULL[d],
+    label: WEEKDAYS_CS_FULL[d],
     noshow: dowNoshow.get(d) || 0,
     cancelled: dowCancelled.get(d) || 0,
   }))

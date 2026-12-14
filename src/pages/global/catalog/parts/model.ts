@@ -41,8 +41,8 @@ export const limitSummary = (
 ) => {
   if (!r) return String()
   const parts: string[] = []
-  if (r.allowedVariants !== null) parts.push(`варианты ${r.allowedVariants.length}/${variants}`)
-  if (r.allowedModifiers !== null) parts.push(`допы ${r.allowedModifiers.length}/${modifiers}`)
+  if (r.allowedVariants !== null) parts.push(`varianty ${r.allowedVariants.length}/${variants}`)
+  if (r.allowedModifiers !== null) parts.push(`doplňky ${r.allowedModifiers.length}/${modifiers}`)
   return parts.join(" · ")
 }
 

@@ -94,13 +94,13 @@ export default function CorrectionsTab() {
   // запись видна в месяце, за который считается: у выплаты — «за какой», у штрафа — месяца даты
   const onCreated = (row: CorrectionRow) => {
     if (effectiveMonth(row) === key) {
-      showToast(`Добавлено: ${describe(row)}${row.period ? ` · ${periodLabel(row.period)}` : ''}`)
+      showToast(`Přidáno: ${describe(row)}${row.period ? ` · ${periodLabel(row.period)}` : ''}`)
       load()
     } else {
       showToast(
         row.period
-          ? `Добавлено ${periodLabel(row.period)} (выплачено ${fmtCsDate(row.date)}): ${describe(row)} — это другой месяц, здесь запись не видна.`
-          : `Добавлено в ${fmtCsDate(row.date)}: ${describe(row)} — это другой месяц, здесь запись не видна.`,
+          ? `Přidáno ${periodLabel(row.period)} (vyplaceno ${fmtCsDate(row.date)}): ${describe(row)} — je to jiný měsíc, zde záznam není vidět.`
+          : `Přidáno k ${fmtCsDate(row.date)}: ${describe(row)} — je to jiný měsíc, zde záznam není vidět.`,
         'info',
       )
     }
@@ -108,14 +108,14 @@ export default function CorrectionsTab() {
 
   const remove = async (row: CorrectionRow) => {
     const meta = CORRECTION_KINDS[row.kind]
-    const q = `Удалить «${meta.label}» ${row.personal?.name ?? ''} ${kc(row.sum)} от ${fmtCsDate(row.date)}?`
+    const q = `Smazat „${meta.label}“ ${row.personal?.name ?? ''} ${kc(row.sum)} ze dne ${fmtCsDate(row.date)}?`
     if (!window.confirm(q)) return
     setDeleting(row.documentId)
     setError(null)
     try {
       await deleteCorrection(row)
       setRows((prev) => prev.filter((r) => r.documentId !== row.documentId))
-      showToast(`Удалено: ${describe(row)}`)
+      showToast(`Smazáno: ${describe(row)}`)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -129,12 +129,12 @@ export default function CorrectionsTab() {
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
         <select
           name="who"
-          aria-label="Сотрудник"
+          aria-label="Zaměstnanec"
           className={selectCls}
           value={who}
           onChange={(e) => setWho(e.target.value)}
         >
-          <option value="">Все сотрудники</option>
+          <option value="">Všichni zaměstnanci</option>
           {people.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
@@ -165,28 +165,28 @@ export default function CorrectionsTab() {
         ))}
       </div>
 
-      <StatSection title="Записи месяца" id="corrections" count={visible.length} defaultOpen>
+      <StatSection title="Záznamy měsíce" id="corrections" count={visible.length} defaultOpen>
         {error && (
           <div role="alert" className="mb-3 text-[12px] font-semibold text-neg">
             {error}
           </div>
         )}
         {loading ? (
-          <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">Загрузка…</div>
+          <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">Načítání…</div>
         ) : visible.length === 0 ? (
           <div className="py-12 text-center text-[13px] font-semibold text-ink-faint">
-            За выбранный месяц записей нет.
+            Za vybraný měsíc nejsou žádné záznamy.
           </div>
         ) : (
           <TableWrapper>
             <table className="w-full text-left min-w-[640px]">
               <thead>
                 <tr>
-                  <Cell title="Дата" asHeader />
-                  <Cell title="Сотрудник" asHeader />
-                  <Cell title="Тип" asHeader />
-                  <Cell title="Сумма" asHeader className="text-right" />
-                  <Cell title="Комментарий" asHeader />
+                  <Cell title="Datum" asHeader />
+                  <Cell title="Zaměstnanec" asHeader />
+                  <Cell title="Typ" asHeader />
+                  <Cell title="Částka" asHeader className="text-right" />
+                  <Cell title="Komentář" asHeader />
                   <Cell title="" asHeader />
                 </tr>
               </thead>
@@ -205,7 +205,7 @@ export default function CorrectionsTab() {
                           {periodLabel(r.period)}
                         </span>
                       )}
-                      {r.draft && <span className={`${badgeWarnCls} ml-1.5`}>черновик</span>}
+                      {r.draft && <span className={`${badgeWarnCls} ml-1.5`}>koncept</span>}
                     </td>
                     <Cell
                       title={sumLabel(r)}
@@ -216,7 +216,7 @@ export default function CorrectionsTab() {
                     <Cell title={r.text || '—'} className="text-[13px]" />
                     <td className="px-3 py-[10px] border-b border-line-soft text-right">
                       {r.readOnly ? (
-                        <span className={`${badgeMutedCls} whitespace-nowrap`} title="Запись ведёт календарь">
+                        <span className={`${badgeMutedCls} whitespace-nowrap`} title="Záznam spravuje kalendář">
                           {SOURCE_LABELS[r.source ?? ''] ?? r.source}
                         </span>
                       ) : (
@@ -226,7 +226,7 @@ export default function CorrectionsTab() {
                           disabled={deleting === r.documentId}
                           onClick={() => remove(r)}
                         >
-                          {deleting === r.documentId ? '…' : 'Удалить'}
+                          {deleting === r.documentId ? '…' : 'Smazat'}
                         </button>
                       )}
                     </td>
@@ -237,9 +237,7 @@ export default function CorrectionsTab() {
           </TableWrapper>
         )}
         <p className={`${mutedCls} mt-3 mb-0`}>
-          Аванс, выплата и налог показаны в месяце «за какой» (дата — когда реально выплачено).
-          Черновик — запись без публикации (например, списание, которое опубликует закрытие смены): в
-          «Зарплатах» её пока нет и в итоги сверху она не входит.
+          Záloha, výplata a daň se zobrazují v měsíci, „za který“ jsou (datum = kdy bylo skutečně vyplaceno). Koncept — nepublikovaný záznam (například odpis, který publikuje uzavření směny): ve „Mzdách“ zatím není a do součtů nahoře se nepočítá.
         </p>
       </StatSection>
     </>

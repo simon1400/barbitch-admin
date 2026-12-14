@@ -12,7 +12,7 @@ export const fetchAdministratorData = async (username: string): Promise<Administ
   )
 
   if (!response.ok) {
-    throw new Error('Не удалось загрузить данные')
+    throw new Error('Nepodařilo se načíst data')
   }
 
   return response.json()

@@ -58,14 +58,14 @@ export const blockStateItems = (
 ) => {
   const items = [
     {
-      title: 'Оборот',
+      title: 'Obrat',
       value: `${kcNum(globalFlow)} Kč`,
       tone: 'accent' as const,
       // s258: нал / безнал (карта + QR) по записям закрытия смен
-      addValue: `нал ${kcNum(cashMoney)} · безнал ${kcNum(cardMoney + qrMoney)}`,
+      addValue: `hotově ${kcNum(cashMoney)} · bezhotovostně ${kcNum(cardMoney + qrMoney)}`,
     },
     {
-      title: 'Результат за месяц',
+      title: 'Výsledek za měsíc',
       value: `${kcExact(
         computeMonthResult({
           cashMoney,
@@ -83,39 +83,39 @@ export const blockStateItems = (
       addValue: `${kcExact(cashMoney + cardMoney + qrMoney + cardExtraIncome - sumMasters - sumAdmins - sumCombined - sumManagers - dphCosts - taxesSum)} - s DPH`,
     },
     {
-      title: 'Разниця',
+      title: 'Rozdíl',
       value: `${kcNum(cardMoney + cardExtraIncome + cashMoney + payrollSum + voucherRealized + qrMoney - globalFlow - extraMoney - voucherPayed)} Kč`,
     },
     {
-      title: 'Затраты на салон',
+      title: 'Náklady salonu',
       value: `${kcNum(noDphCosts)}`,
     },
     {
-      title: 'Зарплаты мастерам',
+      title: 'Mzdy masterů',
       value: `${kcNum(sumMasters)}`,
     },
     {
-      title: 'Зарплаты админам',
+      title: 'Mzdy administrátorek',
       value: `${kcNum(sumAdmins)}`,
     },
     ...(sumCombined !== 0
-      ? [{ title: 'Зарплаты совместителям', value: `${kcNum(sumCombined)}` }]
+      ? [{ title: 'Mzdy — kombinovaná role', value: `${kcNum(sumCombined)}` }]
       : []),
     ...(sumManagers !== 0
-      ? [{ title: 'Зарплата управляющей', value: `${kcNum(sumManagers)}` }]
+      ? [{ title: 'Mzda manažerky', value: `${kcNum(sumManagers)}` }]
       : []),
     {
-      title: 'Налоги',
+      title: 'Daně',
       value: `${kcNum(taxesSum)}`,
     },
     {
-      title: 'Результат по услугам',
+      title: 'Výsledek ze služeb',
       value: `${kcExact(salonSalariesCash + cardExtraIncome + salonSalariesCard - sumAdmins - combinedAdminEarnings - sumManagers - noDphCosts)}`,
     },
     {
-      title: 'Средний чек',
+      title: 'Průměrná útrata',
       value: `${kcNum(sumClientsDone > 0 ? globalFlow / sumClientsDone : 0)} Kč`,
-      addValue: `${sumClientsDone} услуг`,
+      addValue: `${sumClientsDone} služeb`,
     },
   ]
 
@@ -125,7 +125,7 @@ export const blockStateItems = (
 // s258: «Коррекции» — бесплатные «Korekce do 5 dnů» (брони с флагом `korekce`), раньше
 // плитка «Оправа» всегда показывала 0 (цвет Noona, которого больше нет). «Платные» — без
 // них. «Не пришли» и «Отменили» — с долей от всех броней месяца, чтобы видеть тенденцию.
-const pct = (part: number, whole: number): string => (whole > 0 ? `${Math.round((part / whole) * 100)} % от всех` : '')
+const pct = (part: number, whole: number): string => (whole > 0 ? `${Math.round((part / whole) * 100)} % ze všech` : '')
 
 export const blockReservationsItems = (
   clientsAll: number,
@@ -139,48 +139,48 @@ export const blockReservationsItems = (
   monthReservationIndex: number,
 ) => [
   {
-    title: 'Резервации все',
+    title: 'Všechny rezervace',
     value: clientsAll,
     tone: 'accent' as const,
-    addValue: 'без интерных',
+    addValue: 'bez interních',
   },
   {
-    title: 'Реалз. / Все Платные',
+    title: 'Realiz. / všechny placené',
     value: `${clientsPastPayed} / ${clientsPayed}`,
   },
   {
-    title: 'Осталось платных',
+    title: 'Zbývá placených',
     value: `${clientsPayed - clientsPastPayed}`,
   },
   {
-    title: 'Все проведенные',
+    title: 'Všechny provedené',
     value: sumClientsDone,
-    addValue: 'записей об услугах',
+    addValue: 'záznamů o službách',
   },
   {
-    title: 'Не пришли',
+    title: 'Nepřišli',
     value: clientsNoshow,
     addValue: pct(clientsNoshow, clientsAll),
   },
   {
-    title: 'Отменили',
+    title: 'Zrušili',
     value: clientsCanceled,
     addValue: pct(clientsCanceled, clientsAll),
   },
   {
-    title: 'Коррекции',
+    title: 'Korekce',
     value: clientsFixed,
-    addValue: 'бесплатные, Korekce do 5 dnů',
+    addValue: 'bezplatné, Korekce do 5 dnů',
   },
   {
-    title: 'Зарезерв. за месяц',
+    title: 'Rezervováno za měsíc',
     value: countCreatedMonthReservation,
-    addValue: 'создано броней',
+    addValue: 'vytvořených rezervací',
   },
   {
-    title: 'Броней в день',
+    title: 'Rezervací za den',
     value: monthReservationIndex,
-    addValue: 'создано за месяц / дней',
+    addValue: 'vytvořeno za měsíc / dnů',
   },
 ]
 
@@ -192,26 +192,26 @@ export const blockNowItems = (o: OwnerOverview | null) => {
   const shift = o?.lastShift ?? null
   return [
     {
-      title: 'В кассе',
+      title: 'V pokladně',
       value: cash ? kc(cash.balance) : '—',
       tone: 'accent' as const,
       addValue: cash
-        ? `по записи ${fmtCsDate(cash.date)} · ${cash.closed ? 'смена закрыта' : 'смена ещё не закрыта'}`
-        : 'записей кассы пока нет',
+        ? `podle záznamu ${fmtCsDate(cash.date)} · ${cash.closed ? 'směna uzavřena' : 'směna ještě není uzavřena'}`
+        : 'záznamy pokladny zatím nejsou',
     },
     {
-      title: 'Наличными за смену',
+      title: 'Hotovost za směnu',
       value: cash ? signed(cash.income) : '—',
-      addValue: cash ? `расход ${kcNum(cash.outflow)} Kč · ${fmtCsDate(cash.date)}${cash.name ? ` · ${cash.name}` : ''}` : '',
+      addValue: cash ? `výdej ${kcNum(cash.outflow)} Kč · ${fmtCsDate(cash.date)}${cash.name ? ` · ${cash.name}` : ''}` : '',
     },
     {
-      title: 'Результат последней смены',
+      title: 'Výsledek poslední směny',
       value: shift?.result ? signed(shift.result.after - shift.result.before) : '—',
       addValue: !shift
-        ? 'закрытий смен в журнале пока нет'
+        ? 'v deníku zatím není žádné uzavření směny'
         : shift.result
-          ? `${fmtCsDate(shift.date)} · закрыл(а) ${shift.by}`
-          : `${fmtCsDate(shift.date)} · результат появится после следующего закрытия`,
+          ? `${fmtCsDate(shift.date)} · uzavřel(a) ${shift.by}`
+          : `${fmtCsDate(shift.date)} · výsledek se objeví po dalším uzavření`,
     },
   ]
 }

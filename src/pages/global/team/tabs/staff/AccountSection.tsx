@@ -4,15 +4,15 @@ import { ROLE_LABEL, staffAccountAction, type AccountAction, type StaffCard } fr
 import { ErrorLine, Field, OkLine, SectionCard } from './ui'
 
 const CONFIRM: Partial<Record<AccountAction, (name: string) => string>> = {
-  disable: (n) => `Отключить вход для «${n}»? Текущая сессия сотрудника перестанет работать сразу.`,
-  reset_password: (n) => `Сбросить пароль «${n}»? Старый пароль перестанет подходить; новый покажется один раз.`,
+  disable: (n) => `Vypnout přihlášení pro „${n}“? Aktuální relace zaměstnance přestane ihned fungovat.`,
+  reset_password: (n) => `Resetovat heslo „${n}“? Staré heslo přestane platit; nové se zobrazí jen jednou.`,
 }
 
 const DONE: Record<AccountAction, string> = {
-  create: 'Учётка создана.',
-  disable: 'Вход отключён — сессия сотрудника погашена.',
-  enable: 'Вход включён.',
-  reset_password: 'Пароль сброшен.',
+  create: 'Účet vytvořen.',
+  disable: 'Přihlášení vypnuto — relace zaměstnance ukončena.',
+  enable: 'Přihlášení zapnuto.',
+  reset_password: 'Heslo resetováno.',
 }
 
 // Учётка админки: логин = имя карточки, роль следует за должностью (отдельного
@@ -42,7 +42,7 @@ export function AccountSection({
       const res = await staffAccountAction(card.documentId, action)
       onCard(res)
       if (res.password) onPassword(res.account?.username ?? card.name, res.password)
-      setOk(res.unchanged ? 'Без изменений.' : DONE[action])
+      setOk(res.unchanged ? 'Beze změny.' : DONE[action])
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -57,40 +57,40 @@ export function AccountSection({
   )
 
   return (
-    <SectionCard title="Учётка админки" testId="staff-account">
+    <SectionCard title="Účet v administraci" testId="staff-account">
       {!a ? (
         <>
-          <div className="text-[13px] font-semibold text-ink-soft">Учётки нет — сотрудник не может войти в админку.</div>
+          <div className="text-[13px] font-semibold text-ink-soft">Účet neexistuje — zaměstnanec se do administrace nemůže přihlásit.</div>
           {!card.left && (
             <div className="mt-3 flex items-center gap-3 flex-wrap">
-              {btn('create', 'Создать учётку', btnPinkCls, !card.position)}
-              <span className={hintCls}>Логин = имя «{card.name}», роль — по должности, пароль покажется один раз.</span>
+              {btn('create', 'Vytvořit účet', btnPinkCls, !card.position)}
+              <span className={hintCls}>Přihlašovací jméno = jméno „{card.name}“, role — podle pozice, heslo se zobrazí jen jednou.</span>
             </div>
           )}
         </>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <Field label="Логин">{a.username}</Field>
-            <Field label="Роль">{ROLE_LABEL[a.role] ?? a.role}</Field>
-            <Field label="Вход">
-              {a.isActive ? <span className={badgePosCls}>включён</span> : <span className={badgeNegCls}>отключён</span>}
+            <Field label="Přihlašovací jméno">{a.username}</Field>
+            <Field label="Role">{ROLE_LABEL[a.role] ?? a.role}</Field>
+            <Field label="Přihlášení">
+              {a.isActive ? <span className={badgePosCls}>zapnuto</span> : <span className={badgeNegCls}>vypnuto</span>}
             </Field>
           </div>
           {a.linked === false && (
             <div className={`mt-3 ${hintCls}`}>
-              Учётка найдена по совпадению логина с именем — связь с карточкой не проставлена.
+              Účet byl nalezen podle shody přihlašovacího jména se jménem — vazba na kartu není uložena.
             </div>
           )}
           {owner ? (
-            <div className={`mt-3 ${hintCls}`}>Учётка владельца из карточки не меняется.</div>
+            <div className={`mt-3 ${hintCls}`}>Účet majitele se z karty nemění.</div>
           ) : (
             <div className="mt-4 flex items-center gap-2 flex-wrap">
               {a.isActive
-                ? btn('disable', 'Отключить вход', btnDangerCls, card.self, card.self ? 'Свою учётку отключить нельзя' : undefined)
-                : !card.left && btn('enable', 'Включить вход')}
-              {!card.left && btn('reset_password', 'Сбросить пароль')}
-              {card.self && <span className={hintCls}>Свою учётку отключить нельзя.</span>}
+                ? btn('disable', 'Vypnout přihlášení', btnDangerCls, card.self, card.self ? 'Vlastní účet vypnout nelze' : undefined)
+                : !card.left && btn('enable', 'Zapnout přihlášení')}
+              {!card.left && btn('reset_password', 'Resetovat heslo')}
+              {card.self && <span className={hintCls}>Vlastní účet vypnout nelze.</span>}
             </div>
           )}
         </>

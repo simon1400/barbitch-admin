@@ -134,12 +134,12 @@ export interface AdManualInput {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  owner_only: 'Раздел доступен только владельцу — войдите заново.',
-  range_too_long: 'Слишком длинный период — не больше 400 дней.',
-  bad_range: 'Проверьте даты периода.',
+  owner_only: 'Sekce je dostupná jen majiteli — přihlaste se znovu.',
+  range_too_long: 'Příliš dlouhé období — nejvýše 400 dní.',
+  bad_range: 'Zkontrolujte data období.',
 }
 
-const adFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const adFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export const fetchAdEconomics = (from: string, to: string) =>
   adFetch<AdEconomics>('GET', `/ad-economics?from=${from}&to=${to}`)

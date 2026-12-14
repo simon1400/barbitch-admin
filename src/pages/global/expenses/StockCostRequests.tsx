@@ -17,6 +17,7 @@ import {
   rejectCostRequest,
   type CostPayment,
   type CostRequest,
+  categoryLabel,
 } from '../fetch/expenses'
 import { openRequestReceipt } from './receiptFiles'
 
@@ -92,23 +93,23 @@ function Item({
           ? { name: draft.name, date: draft.date, sum: s, noDph: Number.isFinite(s) ? noDphFor(s, draft.vat) : s, payment: draft.payment, category: draft.category }
           : undefined,
       )
-      return isOwner ? 'Затрата со склада добавлена.' : 'Одобрено — передано владельцу.'
+      return isOwner ? 'Náklad ze skladu přidán.' : 'Schváleno — předáno majiteli.'
     })
 
   return (
     <li data-stock-request={r.id} data-stage={r.stage ?? ''} className="border border-line-soft rounded-lg px-4 py-3">
       <div className="flex items-start gap-2 flex-wrap">
         <div className="flex-1 min-w-0 text-[14px] font-bold text-ink">
-          «{c.name ?? '—'}» {kc(sum)} · {c.date ? fmtCsDate(c.date) : '—'}
+          „{c.name ?? '—'}“ {kc(sum)} · {c.date ? fmtCsDate(c.date) : '—'}
         </div>
         <span className={r.stage === 'owner' ? badgeNeutralCls : badgeWarnCls} data-stage-badge>
-          {r.stage === 'owner' ? 'ждёт владельца' : 'ждёт управляющую'}
+          {r.stage === 'owner' ? 'čeká na majitele' : 'čeká na manažerku'}
         </span>
       </div>
       <div className={`${hintCls} mt-0.5`}>
-        принял(а) {r.requestedBy ?? '—'} · {createdText(r.createdAt)}
+        převzal(a) {r.requestedBy ?? '—'} · {createdText(r.createdAt)}
         {c.payment && ` · ${PAYMENT_LABELS[c.payment as CostPayment] ?? c.payment}`}
-        {r.managerApprovedBy && ` · одобрила ${r.managerApprovedBy}`}
+        {r.managerApprovedBy && ` · schválila ${r.managerApprovedBy}`}
       </div>
       {c.comment && <div className="mt-1 text-[13px] font-semibold text-ink-body">{c.comment}</div>}
       {r.files.length > 0 && (
@@ -135,7 +136,7 @@ function Item({
       )}
 
       {!canDecide ? (
-        <div className={`${hintCls} mt-2`}>Передано владельцу — решение за ним.</div>
+        <div className={`${hintCls} mt-2`}>Předáno majiteli — rozhodnutí je na něm.</div>
       ) : mode === 'edit' ? (
         <div className="mt-3 flex flex-col gap-2" data-stock-request-edit>
           <input className={inputCls} value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} data-field="name" />
@@ -161,17 +162,17 @@ function Item({
             <select className={selectCls} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} data-field="category">
               {categories.map((x) => (
                 <option key={x} value={x}>
-                  {x}
+                  {categoryLabel(x)}
                 </option>
               ))}
             </select>
           </div>
           <div className="flex gap-2 flex-wrap">
             <button type="button" className={btnPinkCls} disabled={busy} onClick={() => void approve(true)} data-act="approve-edited">
-              {busy ? '…' : isOwner ? 'Сохранить и одобрить' : 'Сохранить и передать владельцу'}
+              {busy ? '…' : isOwner ? 'Uložit a schválit' : 'Uložit a předat majiteli'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setMode(null)}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </div>
@@ -180,7 +181,7 @@ function Item({
           <input
             name="rejectNote"
             className={`${inputCls} flex-1 min-w-[200px]`}
-            placeholder="Причина (необязательно)"
+            placeholder="Důvod (nepovinné)"
             value={note}
             maxLength={500}
             onChange={(e) => setNote(e.target.value)}
@@ -192,24 +193,24 @@ function Item({
             onClick={() =>
               void run(async () => {
                 await rejectCostRequest(r.id, note.trim())
-                return 'Запрос отклонён — затрата не создана.'
+                return 'Žádost zamítnuta — náklad nebyl vytvořen.'
               })
             }
             data-act="reject"
           >
-            Отклонить
+            Zamítnout
           </button>
           <button type="button" className={btnNeutralCls} onClick={() => setMode(null)}>
-            Отмена
+            Zrušit
           </button>
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" className={btnPinkCls} disabled={busy} onClick={() => void approve(false)} data-act="approve">
-            {busy ? '…' : isOwner ? 'Одобрить' : 'Одобрить → владельцу'}
+            {busy ? '…' : isOwner ? 'Schválit' : 'Schválit → majiteli'}
           </button>
           <button type="button" className={btnNeutralCls} disabled={busy} onClick={() => setMode('edit')} data-act="edit">
-            Изменить…
+            Změnit…
           </button>
           <button
             type="button"
@@ -221,7 +222,7 @@ function Item({
             }}
             data-act="reject-open"
           >
-            Отклонить…
+            Zamítnout…
           </button>
         </div>
       )}
@@ -245,11 +246,11 @@ export function StockCostRequests({
   if (!list.length) return null
   return (
     <section className={`${formCardCls} mb-3.5`} data-testid="stock-cost-requests">
-      <h2 className={`${cardTitleCls} mb-1`}>Затраты со склада ({list.length})</h2>
+      <h2 className={`${cardTitleCls} mb-1`}>Náklady ze skladu ({list.length})</h2>
       <p className={`${hintCls} mt-0 mb-3`}>
         {isOwner
-          ? 'Администратор принял заказ и вписал сумму из чека. Затрата появится в месяце после вашего одобрения (управляющая одобряет первой, но вы можете и сразу).'
-          : 'Администратор принял заказ и вписал сумму из чека. Проверьте сумму и чек — после вашего одобрения решает владелец.'}
+          ? 'Administrátorka převzala objednávku a zapsala částku z účtenky. Náklad se v měsíci objeví po vašem schválení (manažerka schvaluje první, ale můžete i rovnou).'
+          : 'Administrátorka převzala objednávku a zapsala částku z účtenky. Zkontrolujte částku a účtenku — po vašem schválení rozhodne majitel.'}
       </p>
       <ul className="list-none m-0 p-0 flex flex-col gap-3">
         {list.map((r) => (

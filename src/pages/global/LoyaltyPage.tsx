@@ -40,11 +40,11 @@ import { RefreshButton } from '../../components/RefreshButton'
 type LoyaltyTab = 'accounts' | 'cabinet' | 'metrics' | 'rewards' | 'adjust'
 
 const TABS: { id: LoyaltyTab; label: string }[] = [
-  { id: 'accounts', label: 'Аккаунты' },
-  { id: 'cabinet', label: 'Кабинет' },
-  { id: 'metrics', label: 'Метрики' },
-  { id: 'rewards', label: 'Награды и погашения' },
-  { id: 'adjust', label: 'Корректировка' },
+  { id: 'accounts', label: 'Účty' },
+  { id: 'cabinet', label: 'Klientský účet' },
+  { id: 'metrics', label: 'Metriky' },
+  { id: 'rewards', label: 'Odměny a uplatnění' },
+  { id: 'adjust', label: 'Úprava' },
 ]
 
 // Набор данных, который тянет вкладка сверх обязательного `core`.
@@ -169,7 +169,7 @@ export default function LoyaltyPage() {
   )
 
   const markUsed = async (r: Redemption) => {
-    if (!window.confirm(`Отметить награду «${r.reward?.title}» (${r.client?.name}) использованной?`))
+    if (!window.confirm(`Označit odměnu „${r.reward?.title}“ (${r.client?.name}) jako využitou?`))
       return
     setBusy(true)
     try {
@@ -178,7 +178,7 @@ export default function LoyaltyPage() {
       loadedRef.current.delete('metrics')
       await load(['core'], true)
     } catch (e) {
-      window.alert(`Ошибка: ${(e as Error).message}`)
+      window.alert(`Chyba: ${(e as Error).message}`)
     } finally {
       setBusy(false)
     }
@@ -189,7 +189,7 @@ export default function LoyaltyPage() {
       <div className={pageShellCls}>
           <div className={kickerCls}>Barbitch Admin</div>
           <div className={'flex items-center justify-between mb-4'}>
-            <h1 className={h1Cls}>Лояльность — bitchcard {cardYear}</h1>
+            <h1 className={h1Cls}>Věrnostní program — bitchcard {cardYear}</h1>
             <span className={'mb-[18px]'}>
               <RefreshButton onClick={() => refresh()} loading={loading} />
             </span>
@@ -197,19 +197,19 @@ export default function LoyaltyPage() {
 
           {error && (
             <div className={'mb-4 p-3 rounded-lg bg-neg-bg text-neg text-sm'}>
-              Ошибка загрузки: {error}
+              Chyba načítání: {error}
             </div>
           )}
 
           <div className={'flex flex-wrap gap-2 mb-4'}>
             <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
-              Аккаунтов с копилкой: <b>{accounts.length}</b>
+              Účtů s naspořenou částkou: <b>{accounts.length}</b>
             </span>
             <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
-              Σ копилок: <b>{kc(totalBalance)}</b>
+              Σ naspořeno: <b>{kc(totalBalance)}</b>
             </span>
             <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
-              Активных наград: <b>{redemptions.length}</b>
+              Aktivních odměn: <b>{redemptions.length}</b>
             </span>
           </div>
 
@@ -244,10 +244,10 @@ export default function LoyaltyPage() {
 
               <div className={'mb-6'}>
                 <div className={'mb-3 flex items-center justify-between gap-3 flex-wrap'}>
-                  <h3 className={'text-2xl font-bold'}>Активные награды (доступны к погашению)</h3>
+                  <h3 className={'text-2xl font-bold'}>Aktivní odměny (lze uplatnit)</h3>
                   <input
                     className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-64'}
-                    placeholder={'Поиск: имя / e-mail / телефон / код'}
+                    placeholder={'Hledat: jméno / e-mail / telefon / kód'}
                     value={redSearch}
                     onChange={(e) => {
                       setRedSearch(e.target.value)
@@ -256,21 +256,21 @@ export default function LoyaltyPage() {
                   />
                 </div>
                 {redemptions.length === 0 ? (
-                  <p className={'text-sm text-ink-soft'}>Нет активных наград.</p>
+                  <p className={'text-sm text-ink-soft'}>Žádné aktivní odměny.</p>
                 ) : filteredRedemptions.length === 0 ? (
-                  <p className={'text-sm text-ink-soft'}>Ничего не найдено по запросу.</p>
+                  <p className={'text-sm text-ink-soft'}>Hledání nic nenašlo.</p>
                 ) : (
                   <TableWrapper
-                    additionalInfo={`Показано ${filteredRedemptions.length} из ${redemptions.length}`}
+                    additionalInfo={`Zobrazeno ${filteredRedemptions.length} z ${redemptions.length}`}
                   >
                     <table className={'w-full text-left min-w-[620px]'}>
                       <thead>
                         <tr>
-                          <Cell title={'Клиент'} asHeader />
-                          <Cell title={'Контакт'} asHeader />
-                          <Cell title={'Награда'} asHeader />
-                          <Cell title={'Код'} asHeader />
-                          <Cell title={'Действует до'} asHeader />
+                          <Cell title={'Klient'} asHeader />
+                          <Cell title={'Kontakt'} asHeader />
+                          <Cell title={'Odměna'} asHeader />
+                          <Cell title={'Kód'} asHeader />
+                          <Cell title={'Platí do'} asHeader />
                           <Cell title={''} asHeader />
                         </tr>
                       </thead>
@@ -291,7 +291,7 @@ export default function LoyaltyPage() {
                               )}
                             </td>
                             <Cell
-                              title={`${r.reward?.title || '—'} (от ${r.reward?.thresholdKc ?? '?'} Kč)`}
+                              title={`${r.reward?.title || '—'} (od ${r.reward?.thresholdKc ?? '?'} Kč)`}
                             />
                             <Cell title={r.code || '—'} className={'font-mono text-brand'} />
                             <Cell title={fmtDay(r.expiresAt)} />
@@ -302,7 +302,7 @@ export default function LoyaltyPage() {
                                 className={'text-sm px-2 py-1 rounded-lg border border-line-btn hover:bg-pink-50'}
                                 onClick={() => void markUsed(r)}
                               >
-                                Отметить использованной
+                                Označit jako využitou
                               </button>
                             </td>
                           </tr>
@@ -311,7 +311,7 @@ export default function LoyaltyPage() {
                     </table>
                   </TableWrapper>
                 )}
-                <Pagination page={redPage} total={filteredRedemptions.length} pageSize={PAGE_SIZE} onPage={setRedPage} unit={'наград'} />
+                <Pagination page={redPage} total={filteredRedemptions.length} pageSize={PAGE_SIZE} onPage={setRedPage} unit={'odměn'} />
               </div>
             </>
           )}
@@ -319,10 +319,10 @@ export default function LoyaltyPage() {
           {tab === 'accounts' && (
             <>
               <div className={'mb-2 flex items-center justify-between'}>
-                <h3 className={'text-2xl font-bold'}>Аккаунты ({cardYear})</h3>
+                <h3 className={'text-2xl font-bold'}>Účty ({cardYear})</h3>
                 <input
                   className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-64'}
-                  placeholder={'Поиск: имя / e-mail'}
+                  placeholder={'Hledat: jméno / e-mail'}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value)
@@ -331,19 +331,19 @@ export default function LoyaltyPage() {
                 />
               </div>
               {loading && accounts.length === 0 ? (
-                <p className={'text-sm text-ink-soft'}>Загрузка…</p>
+                <p className={'text-sm text-ink-soft'}>Načítání…</p>
               ) : (
-                <TableWrapper additionalInfo={`Показано ${filtered.length} из ${accounts.length}`}>
+                <TableWrapper additionalInfo={`Zobrazeno ${filtered.length} z ${accounts.length}`}>
                   <table className={'w-full text-left min-w-[620px]'}>
                     <thead>
                       <tr>
-                        <Cell title={'Клиент'} asHeader />
+                        <Cell title={'Klient'} asHeader />
                         <Cell title={'E-mail'} asHeader />
-                        <Cell title={'Копилка'} asHeader />
-                        <Cell title={'Наклейки'} asHeader />
-                        <Cell title={'Визитов'} asHeader />
-                        <Cell title={'Вход в кабинет'} asHeader />
-                        <Cell title={'Последняя транзакция'} asHeader />
+                        <Cell title={'Naspořeno'} asHeader />
+                        <Cell title={'Nálepky'} asHeader />
+                        <Cell title={'Návštěv'} asHeader />
+                        <Cell title={'Přihlášení do účtu'} asHeader />
+                        <Cell title={'Poslední transakce'} asHeader />
                       </tr>
                     </thead>
                     <tbody>
@@ -395,7 +395,7 @@ export default function LoyaltyPage() {
                   </table>
                 </TableWrapper>
               )}
-              <Pagination page={accPage} total={filtered.length} pageSize={PAGE_SIZE} onPage={setAccPage} unit={'аккаунтов'} />
+              <Pagination page={accPage} total={filtered.length} pageSize={PAGE_SIZE} onPage={setAccPage} unit={'účtů'} />
             </>
           )}
       </div>

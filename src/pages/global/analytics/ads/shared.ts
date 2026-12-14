@@ -12,10 +12,10 @@ export const signedKc = (v: number): string => `${Math.round(v) > 0 ? '+' : ''}$
 export const resultCls = (v: number): string => (v < 0 ? 'text-neg' : 'text-pos')
 
 export const LIGHT: Record<AdLight, { label: string; cls: string; hint: string }> = {
-  grow: { label: 'Наращивать', cls: badgePosCls, hint: 'Реклама обходится дёшево — бюджет можно поднимать' },
-  hold: { label: 'Держать', cls: badgeMutedCls, hint: 'Окупается, бюджет оставить' },
-  watch: { label: 'Наблюдать', cls: badgeWarnCls, hint: 'На грани — посмотреть через неделю-две' },
-  cut: { label: 'Резать', cls: badgeNegCls, hint: 'Реклама съедает больше, чем приносит' },
-  few: { label: 'Мало данных', cls: badgeFaintCls, hint: 'Потрачено слишком мало, чтобы судить' },
-  none: { label: 'Нет расхода', cls: badgeFaintCls, hint: 'За период расхода нет или он не загружен' },
+  grow: { label: 'Navyšovat', cls: badgePosCls, hint: 'Reklama vychází levně — rozpočet lze zvýšit' },
+  hold: { label: 'Držet', cls: badgeMutedCls, hint: 'Vyplácí se, rozpočet ponechat' },
+  watch: { label: 'Sledovat', cls: badgeWarnCls, hint: 'Na hraně — podívat se za týden nebo dva' },
+  cut: { label: 'Omezit', cls: badgeNegCls, hint: 'Reklama stojí víc, než přináší' },
+  few: { label: 'Málo dat', cls: badgeFaintCls, hint: 'Utraceno příliš málo na posouzení' },
+  none: { label: 'Bez výdajů', cls: badgeFaintCls, hint: 'Za období nejsou výdaje, nebo nejsou načtené' },
 }

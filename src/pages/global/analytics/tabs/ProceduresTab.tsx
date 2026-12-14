@@ -16,7 +16,7 @@ export default function ProceduresTab() {
         <Select month={month} setMonth={setMonth} year={year} setYear={setYear} />
       </div>
 
-      <StatSection title="Процедуры за месяц" id="procedures" defaultOpen>
+      <StatSection title="Procedury za měsíc" id="procedures" defaultOpen>
         <ProceduresTable
           data={procedures}
           totalCount={totalCount}

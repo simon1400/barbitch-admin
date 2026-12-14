@@ -49,36 +49,36 @@ export function MineSection({ month, onMonth, data, loading, error, isOwner }: P
   return (
     <section id={MINE_SECTION_ID} className={`${cardCls} px-5 pt-[18px] pb-3 mt-4`}>
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <h2 className={cardTitleCls}>{isOwner ? 'Дозаписи администраторов за месяц' : 'Мои дозаписи за месяц'}</h2>
+        <h2 className={cardTitleCls}>{isOwner ? 'Dozápisy administrátorek za měsíc' : 'Moje dozápisy za měsíc'}</h2>
         <input
           type="month"
           className={`${inputCls} w-auto !py-1.5 !text-[13px]`}
           value={month}
           onChange={(e) => e.target.value && onMonth(e.target.value)}
-          aria-label="Месяц"
+          aria-label="Měsíc"
         />
       </div>
       {error && <div className={`${hintCls} text-neg mb-2`}>{error}</div>}
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div className={`${tileCls} border border-line`} data-tile="expected">
-          <div className={tileLabelCls}>Ожидается</div>
+          <div className={tileLabelCls}>Očekává se</div>
           <div className={tileValueCls}>{data ? kc(data.expectedKc) : '—'}</div>
-          <div className={tileSubCls}>визит впереди или смена ещё не закрыта</div>
+          <div className={tileSubCls}>návštěva teprve bude, nebo směna ještě není uzavřena</div>
         </div>
         <div className={tileAccentCls} data-tile="confirmed">
-          <div className={tileLabelAccentCls}>Подтверждено</div>
+          <div className={tileLabelAccentCls}>Potvrzeno</div>
           <div className={tileValueAccentCls}>{data ? kc(data.confirmedKc) : '—'}</div>
-          <div className={tileSubCls}>владелец опубликовал на закрытии смены</div>
+          <div className={tileSubCls}>majitel publikoval při uzavření směny</div>
         </div>
       </div>
       {isOwner && data?.byAdmin && data.byAdmin.length > 0 && (
         <table className="w-full mb-3" data-table="by-admin">
           <thead>
             <tr>
-              <th className={`${colHeadCls} text-left pb-1`}>Администратор</th>
-              <th className={`${colHeadCls} text-right pb-1`}>Дозаписей</th>
-              <th className={`${colHeadCls} text-right pb-1`}>Ожидается</th>
-              <th className={`${colHeadCls} text-right pb-1`}>Подтверждено</th>
+              <th className={`${colHeadCls} text-left pb-1`}>Administrátorka</th>
+              <th className={`${colHeadCls} text-right pb-1`}>Dozápisů</th>
+              <th className={`${colHeadCls} text-right pb-1`}>Očekává se</th>
+              <th className={`${colHeadCls} text-right pb-1`}>Potvrzeno</th>
             </tr>
           </thead>
           <tbody>
@@ -93,20 +93,20 @@ export function MineSection({ month, onMonth, data, loading, error, isOwner }: P
           </tbody>
         </table>
       )}
-      {loading && !data && <div className={mutedCls}>Загрузка…</div>}
-      {data && data.rows.length === 0 && <div className={`${hintCls} pb-2`}>В этом месяце дозаписей нет.</div>}
+      {loading && !data && <div className={mutedCls}>Načítání…</div>}
+      {data && data.rows.length === 0 && <div className={`${hintCls} pb-2`}>V tomto měsíci nejsou žádné dozápisy.</div>}
       {data && data.rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px]" data-table="rows">
             <thead>
               <tr>
-                <th className={`${colHeadCls} text-left pb-1`}>Дата</th>
-                {isOwner && <th className={`${colHeadCls} text-left pb-1`}>Администратор</th>}
-                <th className={`${colHeadCls} text-left pb-1`}>Клиент</th>
-                <th className={`${colHeadCls} text-left pb-1`}>Услуга · мастер</th>
-                <th className={`${colHeadCls} text-right pb-1`}>Цена</th>
-                <th className={`${colHeadCls} text-right pb-1`}>Комиссия</th>
-                <th className={`${colHeadCls} text-right pb-1`}>Статус</th>
+                <th className={`${colHeadCls} text-left pb-1`}>Datum</th>
+                {isOwner && <th className={`${colHeadCls} text-left pb-1`}>Administrátorka</th>}
+                <th className={`${colHeadCls} text-left pb-1`}>Klient</th>
+                <th className={`${colHeadCls} text-left pb-1`}>Služba · master</th>
+                <th className={`${colHeadCls} text-right pb-1`}>Cena</th>
+                <th className={`${colHeadCls} text-right pb-1`}>Provize</th>
+                <th className={`${colHeadCls} text-right pb-1`}>Stav</th>
               </tr>
             </thead>
             <tbody>

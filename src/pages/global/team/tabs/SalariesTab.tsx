@@ -21,18 +21,18 @@ export default function SalariesTab() {
       </div>
 
       {/* Masters Section */}
-      <StatSection title={'Мастера'} id={'masters'} count={data.works.length} defaultOpen>
+      <StatSection title={'Masteři'} id={'masters'} count={data.works.length} defaultOpen>
         <Masters data={data.works} sumMasters={data.sumMasters} />
       </StatSection>
 
       {/* Administrators Section */}
-      <StatSection title={'Администраторы'} id={'admins'} count={data.admins.length} defaultOpen>
+      <StatSection title={'Administrátorky'} id={'admins'} count={data.admins.length} defaultOpen>
         <Administrators data={data.admins} sumAdmins={data.sumAdmins} />
       </StatSection>
 
       {/* Управляющие (s213): оклад + корректировки */}
       {data.managers.length > 0 && (
-        <StatSection title={'Управляющие'} id={'managers'} count={data.managers.length} defaultOpen>
+        <StatSection title={'Manažerky'} id={'managers'} count={data.managers.length} defaultOpen>
           <Managers data={data.managers} sumManagers={data.sumManagers} />
         </StatSection>
       )}
@@ -40,7 +40,7 @@ export default function SalariesTab() {
       {/* Combined (master + administrator) Section */}
       {data.combined.length > 0 && (
         <StatSection
-          title={'Совместители (мастер + админ)'}
+          title={'Kombinovaná role (master + administrátorka)'}
           id={'combined'}
           count={data.combined.length}
           defaultOpen

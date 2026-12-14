@@ -46,7 +46,7 @@ export function ResultPanel({ client, saving, onSave }: Props) {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 flex-wrap mb-2.5" role="radiogroup" aria-label="Причина">
+        <div className="flex items-center gap-2 flex-wrap mb-2.5" role="radiogroup" aria-label="Důvod">
           {RESULT_REASONS[editing].map((r) => (
             <button
               key={r.key}
@@ -64,11 +64,11 @@ export function ResultPanel({ client, saving, onSave }: Props) {
         <div className="flex items-center gap-2 flex-wrap">
           <input
             className={`${inputCls} !py-1.5 !text-[13px] flex-1 min-w-[200px]`}
-            placeholder={needComment ? 'Что случилось? (обязательно)' : 'Комментарий (необязательно)'}
+            placeholder={needComment ? 'Co se stalo? (povinné)' : 'Komentář (nepovinné)'}
             value={comment}
             maxLength={500}
             onChange={(e) => setComment(e.target.value)}
-            aria-label="Комментарий"
+            aria-label="Komentář"
           />
           <button
             type="button"
@@ -78,10 +78,10 @@ export function ResultPanel({ client, saving, onSave }: Props) {
               if (await onSave(client, editing, reason, comment.trim())) setEditing(null)
             }}
           >
-            {saving ? 'Сохраняю…' : 'Сохранить'}
+            {saving ? 'Ukládám…' : 'Uložit'}
           </button>
           <button type="button" className={`${btnNeutralCls} !py-1.5 !text-[12.5px]`} disabled={saving} onClick={() => setEditing(null)}>
-            Отмена
+            Zrušit
           </button>
         </div>
       </div>
@@ -94,7 +94,7 @@ export function ResultPanel({ client, saving, onSave }: Props) {
         <CheckIcon />
         <b>{OUTCOME_LABEL[result.outcome]}</b>
         {result.outcome === 'booked' && result.adminUsername && <span>· {result.adminUsername}</span>}
-        {result.outcome === 'site' && <span className="font-semibold">— предлагать не нужно</span>}
+        {result.outcome === 'site' && <span className="font-semibold">— nabízet není potřeba</span>}
       </div>
     )
   }
@@ -105,13 +105,13 @@ export function ResultPanel({ client, saving, onSave }: Props) {
       <div className={`${stripCls} bg-surface-input border-line-soft text-ink-body`} data-result={result.outcome}>
         <b className={declined ? 'text-neg' : 'text-warn'}>{OUTCOME_LABEL[result.outcome]}</b>
         <span className="text-ink">· {reasonLabel(result.outcome, result.reason)}</span>
-        {result.comment && <span className="text-ink-body">«{result.comment}»</span>}
+        {result.comment && <span className="text-ink-body">„{result.comment}“</span>}
         <span className={byCls}>
           {result.adminUsername}
           {result.updatedAt ? ` · ${fmtTimePrague(result.updatedAt)}` : ''}
         </span>
         <button type="button" className={`${btnNeutralCls} !py-1 !px-2.5 !text-[12px] ml-auto`} onClick={() => open(result.outcome as UpsellManualOutcome)}>
-          Изменить
+          Změnit
         </button>
       </div>
     )
@@ -119,9 +119,9 @@ export function ResultPanel({ client, saving, onSave }: Props) {
 
   return (
     <div className={`${stripCls} bg-warn-bg border-warn-line text-warn`} data-result="missing">
-      <b>Результат не отмечен</b>
+      <b>Výsledek není označen</b>
       <span className="text-ink-body">
-        {client.left ? 'клиент ушёл — отметьте, что было' : 'предложите дозапись и отметьте результат'}
+        {client.left ? 'klient odešel — označte, jak to dopadlo' : 'nabídněte dozápis a označte výsledek'}
       </span>
       <span className="ml-auto flex items-center gap-2">
         {MANUAL.map((o) => (

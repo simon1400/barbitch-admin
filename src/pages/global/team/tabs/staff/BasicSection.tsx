@@ -21,9 +21,9 @@ const POSITIONS = Object.keys(POSITION_LABEL) as Position[]
 
 /** Почему имя из карточки не меняется (null — можно). */
 const renameBlocker = (card: StaffCard): string | null => {
-  if (card.left) return 'Сотрудник завершил работу — имя не меняется.'
-  if (card.self) return 'Себя переименовать нельзя — сменится ваш логин.'
-  if (card.account?.role === 'owner') return 'Учётка владельца из карточки не меняется.'
+  if (card.left) return 'Zaměstnanec ukončil práci — jméno se nemění.'
+  if (card.self) return 'Sebe přejmenovat nelze — změnilo by se vaše přihlašovací jméno.'
+  if (card.account?.role === 'owner') return 'Účet majitele se z karty nemění.'
   return null
 }
 
@@ -85,7 +85,7 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
       const res = await patchStaff(card.documentId, 'basic', data, card.updatedAt)
       onCard(res)
       setEdit(false)
-      setOk(posChanged && res.account ? 'Сохранено. Роль входа сменилась — сотруднику нужно войти заново.' : 'Сохранено.')
+      setOk(posChanged && res.account ? 'Uloženo. Přihlašovací role se změnila — zaměstnanec se musí znovu přihlásit.' : 'Uloženo.')
     } catch (e) {
       setError((e as Error).message)
       setBookings(bookingsOf(e))
@@ -96,27 +96,26 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
 
   return (
     <SectionCard
-      title="Основное"
+      title="Základní údaje"
       testId="staff-basic"
       action={!edit && !card.left && <EditButton onClick={startEdit} />}
     >
       {!edit ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <Field label="Должность">{positionLabel(card.position)}</Field>
+            <Field label="Pozice">{positionLabel(card.position)}</Field>
             {canAlsoBeMaster(card.position) && (
-              <Field label="Принимает клиенток">{card.alsoMaster ? 'да — как мастер' : 'нет'}</Field>
+              <Field label="Přijímá klientky">{card.alsoMaster ? 'ano — jako master' : 'ne'}</Field>
             )}
-            {wasMaster && <Field label="Уровень">{card.tier === 'junior' ? 'junior (−20 %)' : 'senior'}</Field>}
-            <Field label="Работает с">{fmtCsDate(card.hiredAt)}</Field>
-            <Field label="Статус">
-              {card.left ? `Завершил(а) работу${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}` : 'Работает'}
+            {wasMaster && <Field label="Úroveň">{card.tier === 'junior' ? 'junior (−20 %)' : 'senior'}</Field>}
+            <Field label="Pracuje od">{fmtCsDate(card.hiredAt)}</Field>
+            <Field label="Stav">
+              {card.left ? `Ukončil(a) práci${card.leftAt ? ` ${fmtCsDate(card.leftAt)}` : ''}` : 'Pracuje'}
             </Field>
           </div>
           {dualMissing && (
             <div className="mt-2 text-[12.5px] font-semibold text-warn" data-testid="staff-dual-missing">
-              Администратор принимает клиенток — в «Оплате» отметьте «Совместитель (мастер + администратор)», иначе
-              штрафы и авансы вычтутся дважды.
+              Administrátorka přijímá klientky — v části „Odměňování“ zaškrtněte „Kombinovaná role (master + administrátorka)“, jinak se pokuty a zálohy odečtou dvakrát.
             </div>
           )}
           <OkLine text={ok} />
@@ -127,7 +126,7 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
         <div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <label className="block">
-              <span className={labelCls}>Должность</span>
+              <span className={labelCls}>Pozice</span>
               <select
                 name="position"
                 className={`${inputCls} w-full`}
@@ -135,7 +134,7 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
                 disabled={positionLocked}
                 onChange={(e) => setPosition(e.target.value as Position)}
               >
-                {!card.position && <option value="">— выберите —</option>}
+                {!card.position && <option value="">— vyberte —</option>}
                 {POSITIONS.map((p) => (
                   <option key={p} value={p}>
                     {POSITION_LABEL[p]}
@@ -152,20 +151,20 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
                   onChange={(e) => setAlsoMaster(e.target.checked)}
                   data-testid="staff-also-master"
                 />
-                Принимает клиенток как мастер
+                Přijímá klientky jako master
               </label>
             )}
             {willMaster && (
               <label className="block">
-                <span className={labelCls}>Уровень</span>
+                <span className={labelCls}>Úroveň</span>
                 <select name="tier" className={`${inputCls} w-full`} value={tier} onChange={(e) => setTier(e.target.value as Tier)}>
                   <option value="senior">senior</option>
-                  <option value="junior">junior (−20 % на сайте)</option>
+                  <option value="junior">junior (−20 % na webu)</option>
                 </select>
               </label>
             )}
             <label className="block">
-              <span className={labelCls}>Работает с</span>
+              <span className={labelCls}>Pracuje od</span>
               <input
                 name="hiredAt"
                 type="date"
@@ -177,28 +176,28 @@ export function BasicSection({ card, onCard }: { card: StaffCard; onCard: (c: St
           </div>
           {positionLocked && (
             <div className={`mt-2 ${hintCls}`}>
-              {card.self ? 'Свою должность менять нельзя — вместе с ней сменится ваша роль входа.' : 'Учётка владельца из карточки не меняется.'}
+              {card.self ? 'Vlastní pozici změnit nelze — změnila by se s ní i vaše přihlašovací role.' : 'Účet majitele se z karty nemění.'}
             </div>
           )}
           {(posChanged || masterChanged) && (
             <div className="mt-2 text-[12.5px] font-semibold text-warn" data-testid="staff-position-warning">
               {wasMaster && !willMaster
-                ? 'Мастер пропадёт из календаря и с сайта. Будущие брони сначала нужно перенести. '
+                ? 'Master zmizí z kalendáře i z webu. Budoucí rezervace je nejdřív potřeba přesunout. '
                 : ''}
               {!wasMaster && willMaster
-                ? 'Появится колонка в календаре; на сайте — после назначения услуг в Каталоге. Долю от услуг задайте в «Оплате». '
+                ? 'V kalendáři se objeví sloupec; na webu až po přiřazení služeb v Katalogu. Podíl ze služeb zadejte v části „Odměňování“. '
                 : ''}
-              {posChanged && card.account ? 'Роль входа сменится вместе с должностью — сотруднику нужно будет войти заново.' : ''}
+              {posChanged && card.account ? 'Přihlašovací role se změní spolu s pozicí — zaměstnanec se bude muset znovu přihlásit.' : ''}
             </div>
           )}
-          <ConflictList rows={bookings} title={`Будущие брони мастера (${bookings.length}) — перенесите их на других мастеров:`} />
+          <ConflictList rows={bookings} title={`Budoucí rezervace mastera (${bookings.length}) — přesuňte je k jiným masterům:`} />
           <ErrorLine text={error} />
           <div className="mt-4 flex gap-2">
             <button type="button" className={btnPinkCls} onClick={save} disabled={!dirty || saving}>
-              {saving ? 'Сохраняю…' : 'Сохранить'}
+              {saving ? 'Ukládám…' : 'Uložit'}
             </button>
             <button type="button" className={btnNeutralCls} onClick={() => setEdit(false)} disabled={saving}>
-              Отмена
+              Zrušit
             </button>
           </div>
         </div>
@@ -235,7 +234,7 @@ function RenameBlock({
       const res = await renameStaff(card.documentId, next, card.updatedAt)
       onCard(res)
       setOpen(false)
-      setOk(res.accountRenamed ? `Переименовано. Логин теперь «${res.name}» — сотруднику нужно войти заново.` : 'Переименовано.')
+      setOk(res.accountRenamed ? `Přejmenováno. Přihlašovací jméno je nyní „${res.name}“ — zaměstnanec se musí znovu přihlásit.` : 'Přejmenováno.')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -259,7 +258,7 @@ function RenameBlock({
             setOpen(true)
           }}
         >
-          Переименовать
+          Přejmenovat
         </button>
         {blocker && <span className={hintCls}>{blocker}</span>}
         <OkLine text={ok} />
@@ -269,20 +268,20 @@ function RenameBlock({
   return (
     <div className="mt-4 rounded-lg border border-line px-4 py-3" data-testid="staff-rename">
       <label className="block max-w-[420px]">
-        <span className={labelCls}>Новое имя</span>
+        <span className={labelCls}>Nové jméno</span>
         <input name="rename" className={`${inputCls} w-full`} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
       </label>
       <div className={`mt-2 ${hintCls}`}>
-        {card.account ? 'Логин входа сменится на новое имя — сотруднику нужно будет войти заново. ' : ''}
-        Прошлые месяцы зарплат в кэше покажут старое имя до «Обновить». Подписи в старых бронях не меняются.
+        {card.account ? 'Přihlašovací jméno se změní na nové jméno — zaměstnanec se bude muset znovu přihlásit. ' : ''}
+        Minulé měsíce mezd v mezipaměti ukážou staré jméno, dokud neklepnete na „Obnovit“. Popisky ve starých rezervacích se nemění.
       </div>
       <ErrorLine text={error} />
       <div className="mt-3 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Переименовать'}
+          {saving ? 'Ukládám…' : 'Přejmenovat'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={() => setOpen(false)} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>
@@ -308,7 +307,7 @@ function LeftAtBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard)
       const res = await patchStaff(card.documentId, 'basic', { leftAt: value }, card.updatedAt)
       onCard(res)
       setOpen(false)
-      setOk('Дата ухода сохранена.')
+      setOk('Datum odchodu uloženo.')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -321,7 +320,7 @@ function LeftAtBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard)
       <div className="mt-4 flex items-center gap-3 flex-wrap" data-testid="staff-leftat">
         {!card.leftAt && (
           <span className="text-[12.5px] font-semibold text-warn">
-            Дата ухода не указана — без неё не сработает напоминание о стирании личных данных через 3 года.
+            Datum odchodu není uvedeno — bez něj se neobjeví připomínka výmazu osobních údajů po 3 letech.
           </span>
         )}
         <button
@@ -334,7 +333,7 @@ function LeftAtBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard)
             setOpen(true)
           }}
         >
-          {card.leftAt ? 'Изменить дату ухода' : 'Указать дату ухода'}
+          {card.leftAt ? 'Změnit datum odchodu' : 'Uvést datum odchodu'}
         </button>
         <OkLine text={ok} />
       </div>
@@ -343,7 +342,7 @@ function LeftAtBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard)
   return (
     <div className="mt-4 rounded-lg border border-line px-4 py-3" data-testid="staff-leftat">
       <label className="block max-w-[240px]">
-        <span className={labelCls}>Дата ухода</span>
+        <span className={labelCls}>Datum odchodu</span>
         <input
           name="leftAt"
           type="date"
@@ -354,14 +353,14 @@ function LeftAtBlock({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard)
           onChange={(e) => setValue(e.target.value)}
         />
       </label>
-      <div className={`mt-2 ${hintCls}`}>Подсказка: дата последней услуги или смены. Ставки и учётка этим не меняются.</div>
+      <div className={`mt-2 ${hintCls}`}>Nápověda: datum poslední služby nebo směny. Sazby ani účet se tím nemění.</div>
       <ErrorLine text={error} />
       <div className="mt-3 flex gap-2">
         <button type="button" className={btnPinkCls} onClick={save} disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Сохранить'}
+          {saving ? 'Ukládám…' : 'Uložit'}
         </button>
         <button type="button" className={btnNeutralCls} onClick={() => setOpen(false)} disabled={saving}>
-          Отмена
+          Zrušit
         </button>
       </div>
     </div>

@@ -118,7 +118,7 @@ export const RemoveBtn = ({ onClick }: { onClick: () => void }) => (
   <button
     type="button"
     className="w-7 h-7 rounded-[7px] border-0 bg-transparent text-ink-icon text-[14px] cursor-pointer justify-self-center transition-colors hover:bg-brand-wash hover:text-brand-alert"
-    title="Удалить"
+    title="Smazat"
     onClick={onClick}
   >
     ✕

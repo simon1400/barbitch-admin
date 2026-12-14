@@ -394,22 +394,22 @@ export const computeEmployee = (
   }
 
   if (input.contract === 'dpp' && gross >= p.dppThreshold) {
-    warnings.push(`DPP nad limit ${kcNum(p.dppThreshold)} Kč → полные odvody`)
+    warnings.push(`DPP nad limit ${kcNum(p.dppThreshold)} Kč → plné odvody`)
   }
   if (input.contract === 'dpp' && !input.dppAboveLimit && dppAmbiguous(targetNetWork, input, p)) {
-    warnings.push('Ту же čistou даёт и вариант «nad limitem» — включи галку, если это он')
+    warnings.push('Stejnou čistou dává i varianta „nad limitem“ — zaškrtněte, pokud jde o ni')
   }
   if (input.contract === 'dpp' && !bd.odvodyApply && input.sickDays > 0) {
-    warnings.push('DPP под лимитом: náhrada за nemoc не положена (нет nemocenského pojištění)')
+    warnings.push('DPP pod limitem: náhrada za nemoc nenáleží (bez nemocenského pojištění)')
   }
   if (input.contract === 'osvc') {
     warnings.push('OSVČ: odvody a daň si platí sám — salon hradí jen fakturu')
   }
   if (bd.doplatek > 0) {
-    warnings.push('Hrubá ниже минималки → doplatek zdravotního (удержан с сотрудника)')
+    warnings.push('Hrubá je pod minimální mzdou → doplatek zdravotního (sražen zaměstnanci)')
   }
   if (input.sickDays + input.unpaidDays + input.vacationPaidDays > fondDays) {
-    warnings.push('Дней отсутствия больше, чем рабочих дней в месяце')
+    warnings.push('Dnů nepřítomnosti je víc než pracovních dnů v měsíci')
   }
 
   const employeeShare = bd.healthEmp + bd.doplatek + bd.socialEmp + bd.tax

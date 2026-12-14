@@ -18,8 +18,8 @@ import { badgePosCls, badgeWarnCls, cardCls, tabPillCls } from '../../../../ui/k
 // s335: блоки страницы разложены по вкладкам (была одна длинная лента), отписки
 // уехали в «Email kampaň» → «Odhlášení» — они общие для всех писем салона.
 const TABS = [
-  { key: 'dny', label: 'По дням' },
-  { key: 'pisma', label: 'Кому уходили письма' },
+  { key: 'dny', label: 'Podle dnů' },
+  { key: 'pisma', label: 'Komu odešly e-maily' },
 ] as const
 type TabKey = (typeof TABS)[number]['key']
 const UNSUB_PAGE = '/email-campaign?tab=odhlaseni'
@@ -66,7 +66,7 @@ const DayBars = ({ days }: { days: ComebackDay[] }) => {
           </div>
           <span className={'text-xs font-semibold text-ink w-8 text-right'}>{d.sent}</span>
           <span className={'text-xs text-pos w-20 text-right'}>
-            {d.converted ? `+${d.converted} зап.` : ''}
+            {d.converted ? `+${d.converted} rez.` : ''}
           </span>
         </div>
       ))}
@@ -85,14 +85,14 @@ const SendsTable = ({
   busyId: string | null
   onOptOut: (c: { documentId: string; name: string }) => void
 }) => (
-  <TableWrapper additionalInfo={`Показано ${rows.length} из ${total}`}>
+  <TableWrapper additionalInfo={`Zobrazeno ${rows.length} z ${total}`}>
     <table className={'w-full text-left min-w-[640px]'}>
       <thead>
         <tr>
-          <Cell title={'Письмо'} asHeader />
-          <Cell title={'Клиентка'} asHeader />
-          <Cell title={'Прошлый визит'} asHeader />
-          <Cell title={'Результат'} asHeader />
+          <Cell title={'E-mail'} asHeader />
+          <Cell title={'Klientka'} asHeader />
+          <Cell title={'Minulá návštěva'} asHeader />
+          <Cell title={'Výsledek'} asHeader />
           <Cell title={''} asHeader />
         </tr>
       </thead>
@@ -113,14 +113,14 @@ const SendsTable = ({
             </td>
             <td className={`${tdCls} whitespace-nowrap`}>
               {r.bookedDate ? (
-                <span className={badgePosCls}>✓ записалась на {fmtDay(r.bookedDate)}</span>
+                <span className={badgePosCls}>✓ objednala se na {fmtDay(r.bookedDate)}</span>
               ) : (
                 <span className={subCls}>—</span>
               )}
             </td>
             <td className={`${tdCls} text-right whitespace-nowrap`}>
               {r.optedOut ? (
-                <span className={badgeWarnCls}>отписана</span>
+                <span className={badgeWarnCls}>odhlášena</span>
               ) : (
                 <button
                   type={'button'}
@@ -130,7 +130,7 @@ const SendsTable = ({
                     'text-[12px] font-semibold px-2 py-1 rounded-md border border-line-btn text-ink-muted hover:bg-line-soft disabled:opacity-50'
                   }
                 >
-                  {busyId === r.clientDocId ? '…' : 'Отписать'}
+                  {busyId === r.clientDocId ? '…' : 'Odhlásit'}
                 </button>
               )}
             </td>
@@ -169,7 +169,7 @@ export default function ComebackTab() {
     try {
       setData(await getComebackReport(force))
     } catch {
-      setError('Не удалось загрузить лог напоминаний (проверь права токена на comeback-reminder-log)')
+      setError('Nepodařilo se načíst deník připomínek (zkontrolujte práva tokenu na comeback-reminder-log)')
     } finally {
       setLoading(false)
     }
@@ -192,16 +192,16 @@ export default function ComebackTab() {
   }, [data, search])
 
   const applyOptOut = async (clientDocId: string, name: string) => {
-    const question = `Отписать ${name || 'клиента'} от писем? Ей больше не уйдут напоминания, просьбы об отзыве и рассылки.`
+    const question = `Odhlásit ${name || 'klientku'} z e-mailů? Už nedostane připomínky, žádosti o recenzi ani kampaně.`
     if (!globalThis.confirm(question)) return
     setBusyId(clientDocId)
     setFlash(null)
     try {
       await setReminderOptOut(clientDocId, true)
-      setFlash(`✓ ${name || 'Клиент'} отписан(а)`)
+      setFlash(`✓ ${name || 'Klient'} — odhlášeno`)
       await load(true)
     } catch {
-      setFlash('Не удалось сохранить — проверь права токена на изменение клиента')
+      setFlash('Nepodařilo se uložit — zkontrolujte práva tokenu na úpravu klienta')
     } finally {
       setBusyId(null)
     }
@@ -224,21 +224,21 @@ export default function ComebackTab() {
       )}
 
       <div className={'flex gap-4 flex-wrap mb-6'}>
-        <Card label={'Писем всего'} value={String(t.sent)} hint={`клиентов: ${t.clients}`} />
-        <Card label={'За 7 дней'} value={String(t.last7)} />
+        <Card label={'E-mailů celkem'} value={String(t.sent)} hint={`klientů: ${t.clients}`} />
+        <Card label={'Za 7 dní'} value={String(t.last7)} />
         <Card
-          label={'Записались после письма'}
+          label={'Objednaly se po e-mailu'}
           value={String(t.converted)}
-          hint={`${t.convRate}% получателей`}
+          hint={`${t.convRate}% příjemkyň`}
           accent={'text-pos'}
         />
         <Card
-          label={'Отписано всего'}
+          label={'Odhlášeno celkem'}
           value={String(t.optOut)}
           accent={'text-warn'}
           hint={
             <Link to={UNSUB_PAGE} className={'underline'}>
-              подробно →
+              podrobně →
             </Link>
           }
         />
@@ -262,18 +262,18 @@ export default function ComebackTab() {
 
       {tab === 'dny' && (
         <section className={tabCardCls}>
-          <h2 className={'m-0 mb-3.5 text-[15px] font-extrabold text-ink'}>Отправки по дням</h2>
+          <h2 className={'m-0 mb-3.5 text-[15px] font-extrabold text-ink'}>Odeslání podle dnů</h2>
           {data.byDay.length ? (
             <DayBars days={[...data.byDay].reverse()} />
           ) : (
-            <p className={'text-sm text-ink-faint'}>Пока ни одного письма</p>
+            <p className={'text-sm text-ink-faint'}>Zatím žádný e-mail</p>
           )}
         </section>
       )}
 
       {tab === 'pisma' && (
         <section className={tabCardCls}>
-          <h2 className={'m-0 mb-3.5 text-[15px] font-extrabold text-ink'}>Кому уходили письма</h2>
+          <h2 className={'m-0 mb-3.5 text-[15px] font-extrabold text-ink'}>Komu odešly e-maily</h2>
           <div className={'mb-3'}>
             <input
               type={'text'}
@@ -282,7 +282,7 @@ export default function ComebackTab() {
                 setSearch(e.target.value)
                 setLimit(PAGE)
               }}
-              placeholder={'Поиск: имя, e-mail, услуга'}
+              placeholder={'Hledat: jméno, e-mail, služba'}
               className={'w-full md:w-80 px-3 py-2 border border-line-btn rounded-lg text-sm'}
             />
           </div>
@@ -300,12 +300,11 @@ export default function ComebackTab() {
                 'mt-3 px-3 py-2 rounded-lg text-sm font-semibold border border-line-btn bg-white shadow-sm hover:bg-surface-hover'
               }
             >
-              Показать ещё {Math.min(PAGE, filtered.length - limit)}
+              Zobrazit další {Math.min(PAGE, filtered.length - limit)}
             </button>
           )}
           <p className={'mt-3 text-xs text-ink-faint'}>
-            «Записалась» = у клиента появилась активная бронь, созданная после письма. Атрибуция
-            приблизительная — считается любая новая бронь, независимо от канала.
+            „Objednala se“ = klientka má aktivní rezervaci vytvořenou po e-mailu. Přiřazení je přibližné — počítá se každá nová rezervace bez ohledu na kanál.
           </p>
         </section>
       )}

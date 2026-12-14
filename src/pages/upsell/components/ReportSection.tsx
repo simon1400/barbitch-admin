@@ -22,7 +22,7 @@ import {
   tileValueCls,
   tileValueNegCls,
 } from '../../../ui/kit'
-import { DOW_RU_SHORT, dowOfYmd, fmtCsDate, monthLabelRu } from '../../../utils/date'
+import { WEEKDAYS_CS, dowOfYmd, fmtCsDate, monthLabelCs } from '../../../utils/date'
 import type { UpsellReport, UpsellReportOutcome } from '../fetch/upsellApi'
 import { OUTCOME_LABEL, reasonLabel } from '../labels'
 
@@ -61,67 +61,67 @@ export function ReportSection({ month, data, loading, error }: Props) {
   return (
     <section className={`${cardCls} px-5 pt-[18px] pb-4 mt-4`} data-report>
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
-        <h2 className={cardTitleCls}>Контроль предложений · {monthLabelRu(month)}</h2>
-        <span className={mutedCls}>по клиентам, которые были в салоне</span>
+        <h2 className={cardTitleCls}>Kontrola nabídek · {monthLabelCs(month)}</h2>
+        <span className={mutedCls}>podle klientů, kteří byli v salonu</span>
       </div>
       {error && <div className={`${hintCls} text-neg mb-2`}>{error}</div>}
-      {loading && !data && <div className={mutedCls}>Загрузка…</div>}
+      {loading && !data && <div className={mutedCls}>Načítání…</div>}
 
       {t && (
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-4">
           <div className={tileCls} data-tile="visited">
-            <div className={tileLabelCls}>Были в салоне</div>
+            <div className={tileLabelCls}>Byli v salonu</div>
             <div className={tileValueCls}>{t.visited}</div>
-            <div className={tileSubCls}>{t.site > 0 ? `из них ${t.site} дозаписались на сайте` : 'клиентов за месяц'}</div>
+            <div className={tileSubCls}>{t.site > 0 ? `z toho ${t.site} si přidali dozápis na webu` : 'klientů za měsíc'}</div>
           </div>
           <div className={tileCls} data-tile="coverage">
-            <div className={tileLabelCls}>Отмечено</div>
+            <div className={tileLabelCls}>Označeno</div>
             <div className={tileValueCls}>{t.coveragePct != null ? `${t.coveragePct} %` : '—'}</div>
             <div className={tileSubCls}>
-              {t.marked} из {t.required}
+              {t.marked} z {t.required}
             </div>
           </div>
           <div className={tileCls} data-tile="booked">
-            <div className={tileLabelCls}>Дозаписались</div>
+            <div className={tileLabelCls}>Dozapsali se</div>
             <div className={`${tileValueCls} !text-pos`}>{t.booked}</div>
-            <div className={tileSubCls}>{t.conversionPct != null ? `${t.conversionPct} % от предложенных` : 'предложений не было'}</div>
+            <div className={tileSubCls}>{t.conversionPct != null ? `${t.conversionPct} % z nabídnutých` : 'žádné nabídky'}</div>
           </div>
           <div className={tileCls} data-tile="declined">
-            <div className={tileLabelCls}>Отказались</div>
+            <div className={tileLabelCls}>Odmítli</div>
             <div className={tileValueCls}>{t.declined}</div>
-            <div className={tileSubCls}>предложили — не захотели</div>
+            <div className={tileSubCls}>nabídli jsme — nechtěli</div>
           </div>
           <div className={tileCls} data-tile="not-offered">
-            <div className={tileLabelCls}>Не предлагали</div>
+            <div className={tileLabelCls}>Nenabídnuto</div>
             <div className={tileValueCls}>{t.notOffered}</div>
-            <div className={tileSubCls}>с причиной</div>
+            <div className={tileSubCls}>s důvodem</div>
           </div>
           <div className={tileCls} data-tile="missing">
-            <div className={tileLabelCls}>Не отмечено</div>
+            <div className={tileLabelCls}>Neoznačeno</div>
             <div className={t.missing > 0 ? tileValueNegCls : tileValueCls}>{t.missing}</div>
-            <div className={tileSubCls}>никто не закрыл</div>
+            <div className={tileSubCls}>nikdo neuzavřel</div>
           </div>
         </div>
       )}
 
-      {data && data.rows.length === 0 && <div className={`${hintCls} pb-1`}>В этом месяце данных нет.</div>}
+      {data && data.rows.length === 0 && <div className={`${hintCls} pb-1`}>V tomto měsíci nejsou žádná data.</div>}
 
       {data && data.rows.length > 0 && (
         <>
           <div className="grid md:grid-cols-2 gap-5 mb-5">
             <div>
-              <div className={subTitleCls}>По администраторам</div>
+              <div className={subTitleCls}>Podle administrátorek</div>
               {data.byAdmin.length === 0 ? (
-                <div className={hintCls}>Отметок пока нет.</div>
+                <div className={hintCls}>Zatím žádná označení.</div>
               ) : (
                 <table className="w-full" data-table="report-admins">
                   <thead>
                     <tr>
-                      <th className={`${colHeadCls} text-left pb-1`}>Кто</th>
-                      <th className={`${colHeadCls} text-right pb-1`}>Дозапись</th>
-                      <th className={`${colHeadCls} text-right pb-1`}>Отказ</th>
-                      <th className={`${colHeadCls} text-right pb-1`}>Не предл.</th>
-                      <th className={`${colHeadCls} text-right pb-1`}>Конверсия</th>
+                      <th className={`${colHeadCls} text-left pb-1`}>Kdo</th>
+                      <th className={`${colHeadCls} text-right pb-1`}>Dozápis</th>
+                      <th className={`${colHeadCls} text-right pb-1`}>Odmítnuto</th>
+                      <th className={`${colHeadCls} text-right pb-1`}>Nenab.</th>
+                      <th className={`${colHeadCls} text-right pb-1`}>Konverze</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -139,9 +139,9 @@ export function ReportSection({ month, data, loading, error }: Props) {
               )}
             </div>
             <div>
-              <div className={subTitleCls}>Причины</div>
+              <div className={subTitleCls}>Důvody</div>
               {data.reasons.length === 0 ? (
-                <div className={hintCls}>Причин пока нет.</div>
+                <div className={hintCls}>Zatím žádné důvody.</div>
               ) : (
                 <div className="flex flex-col gap-1.5" data-table="report-reasons">
                   {data.reasons.map((r) => {
@@ -172,25 +172,25 @@ export function ReportSection({ month, data, loading, error }: Props) {
             </div>
           </div>
 
-          <div className={subTitleCls}>По дням</div>
+          <div className={subTitleCls}>Podle dnů</div>
           <div className="overflow-x-auto mb-5">
             <table className="w-full min-w-[560px]" data-table="report-days">
               <thead>
                 <tr>
-                  <th className={`${colHeadCls} text-left pb-1`}>День</th>
-                  <th className={`${colHeadCls} text-left pb-1`}>По графику</th>
-                  <th className={`${colHeadCls} text-right pb-1`}>Были</th>
-                  <th className={`${colHeadCls} text-right pb-1`}>Дозапись</th>
-                  <th className={`${colHeadCls} text-right pb-1`}>Отказ</th>
-                  <th className={`${colHeadCls} text-right pb-1`}>Не предл.</th>
-                  <th className={`${colHeadCls} text-right pb-1`}>Не отмечено</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Den</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Podle rozpisu</th>
+                  <th className={`${colHeadCls} text-right pb-1`}>Byli</th>
+                  <th className={`${colHeadCls} text-right pb-1`}>Dozápis</th>
+                  <th className={`${colHeadCls} text-right pb-1`}>Odmítnuto</th>
+                  <th className={`${colHeadCls} text-right pb-1`}>Nenab.</th>
+                  <th className={`${colHeadCls} text-right pb-1`}>Neoznačeno</th>
                 </tr>
               </thead>
               <tbody>
                 {data.days.map((d) => (
                   <tr key={d.date} className="border-t border-line-soft">
                     <td className={`${cellCls} whitespace-nowrap`}>
-                      <span className="text-ink-muted">{DOW_RU_SHORT[dowOfYmd(d.date)]}</span> <b className="text-ink">{fmtCsDate(d.date)}</b>
+                      <span className="text-ink-muted">{WEEKDAYS_CS[dowOfYmd(d.date)]}</span> <b className="text-ink">{fmtCsDate(d.date)}</b>
                     </td>
                     <td className={cellCls}>{d.duty || <span className="text-ink-muted">—</span>}</td>
                     <td className={numCls}>{d.visited}</td>
@@ -205,7 +205,7 @@ export function ReportSection({ month, data, loading, error }: Props) {
           </div>
 
           <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-            <div className={`${subTitleCls} !mb-0`}>Клиенты</div>
+            <div className={`${subTitleCls} !mb-0`}>Klienti</div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {FILTERS.map((f) => {
                 const n = f === 'all' ? data.rows.length : data.rows.filter((r) => r.outcome === f).length
@@ -220,7 +220,7 @@ export function ReportSection({ month, data, loading, error }: Props) {
                     }}
                     data-filter={f}
                   >
-                    {f === 'all' ? 'Все' : OUTCOME_LABEL[f]} {n}
+                    {f === 'all' ? 'Všichni' : OUTCOME_LABEL[f]} {n}
                   </button>
                 )
               })}
@@ -230,11 +230,11 @@ export function ReportSection({ month, data, loading, error }: Props) {
             <table className="w-full min-w-[680px]" data-table="report-rows">
               <thead>
                 <tr>
-                  <th className={`${colHeadCls} text-left pb-1`}>Дата</th>
-                  <th className={`${colHeadCls} text-left pb-1`}>Клиент</th>
-                  <th className={`${colHeadCls} text-left pb-1`}>Визит</th>
-                  <th className={`${colHeadCls} text-left pb-1`}>Результат</th>
-                  <th className={`${colHeadCls} text-left pb-1`}>Кто</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Datum</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Klient</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Návštěva</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Výsledek</th>
+                  <th className={`${colHeadCls} text-left pb-1`}>Kdo</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,18 +251,18 @@ export function ReportSection({ month, data, loading, error }: Props) {
                     <td className={cellCls}>
                       <span className={OUTCOME_CLS[r.outcome]}>{OUTCOME_LABEL[r.outcome]}</span>
                       {r.reason && <span className="text-ink"> {reasonLabel(r.outcome, r.reason)}</span>}
-                      {r.comment && <div className="text-ink-muted mt-0.5">«{r.comment}»</div>}
+                      {r.comment && <div className="text-ink-muted mt-0.5">„{r.comment}“</div>}
                     </td>
                     <td className={`${cellCls} whitespace-nowrap`}>
-                      {r.adminUsername || (r.outcome === 'missing' && r.duty ? <span className="text-ink-muted">смена: {r.duty}</span> : '—')}
+                      {r.adminUsername || (r.outcome === 'missing' && r.duty ? <span className="text-ink-muted">směna: {r.duty}</span> : '—')}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div className={`${hintCls} pt-2`}>Таких клиентов нет.</div>}
-          <Pagination page={page} total={rows.length} pageSize={PAGE_SIZE} onPage={setPage} unit="клиентов" />
+          {rows.length === 0 && <div className={`${hintCls} pt-2`}>Žádní takoví klienti.</div>}
+          <Pagination page={page} total={rows.length} pageSize={PAGE_SIZE} onPage={setPage} unit="klientů" />
         </>
       )}
     </section>

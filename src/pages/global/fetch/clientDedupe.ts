@@ -7,19 +7,19 @@
 import { makeApiFetch } from '../../../lib/apiFetch'
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Доступ только для владельца — войдите заново.',
-  primary_required: 'Не выбрана главная карточка.',
-  nothing_to_merge: 'Не выбраны карточки для слияния.',
-  nothing_selected: 'Ничего не выбрано.',
-  client_not_found: 'Карточка клиента не найдена (возможно, уже слита).',
-  name_required: 'Имя не может быть пустым.',
-  bad_email: 'Некорректный e-mail.',
-  bad_phone: 'Некорректный телефон — нужно минимум 9 цифр.',
-  reason_required: 'Укажите причину блокировки.',
-  comment_required: 'Для причины «Jiné» нужен комментарий.',
+  unauthorized: 'Přístup jen pro majitele — přihlaste se znovu.',
+  primary_required: 'Není vybrána hlavní karta.',
+  nothing_to_merge: 'Nejsou vybrány karty ke sloučení.',
+  nothing_selected: 'Nic není vybráno.',
+  client_not_found: 'Karta klienta nenalezena (možná už byla sloučena).',
+  name_required: 'Jméno nesmí být prázdné.',
+  bad_email: 'Neplatný e-mail.',
+  bad_phone: 'Neplatný telefon — je potřeba alespoň 9 číslic.',
+  reason_required: 'Uveďte důvod blokace.',
+  comment_required: 'U důvodu „Jiné“ je potřeba komentář.',
 }
 
-const api = makeApiFetch('/api/client-dedupe', CODE_MESSAGES, (status) => `Ошибка ${status}`)
+const api = makeApiFetch('/api/client-dedupe', CODE_MESSAGES, (status) => `Chyba ${status}`)
 
 export interface DupClient {
   id: number

@@ -116,30 +116,30 @@ export interface PlanRequest {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Сессия истекла — войдите снова.',
-  owner_only: 'Это действие — только для руководства салона.',
-  management_only: 'Это действие — только для руководства салона.',
-  master_not_found: 'Мастер не найден или больше не работает в календаре.',
-  bad_month: 'Неверный месяц.',
-  bad_state: 'Выберите: выходной, весь день или часы.',
-  bad_hours: 'Проверьте часы: шаг 15 минут, конец позже начала.',
-  bad_template: 'Заполните все 7 дней шаблона.',
-  bad_date: 'Неверная дата.',
-  date_in_past: 'Прошедшие дни не меняются.',
-  date_too_far: 'Дата слишком далеко в будущем.',
-  duplicate_date: 'Дата выбрана дважды.',
-  no_changes: 'Не выбрано ни одного дня.',
-  too_many_changes: 'Слишком много дней за раз — разбейте на части.',
-  note_too_long: 'Заметка слишком длинная.',
-  schedule_changed: 'План этого мастера только что изменили в другом окне — нажмите «Обновить».',
-  request_not_found: 'Предложения на этот день уже нет — обновите страницу.',
-  request_expired: 'День уже прошёл — предложение можно только отклонить.',
-  bad_status: 'Неверное решение.',
-  legacy_not_covered: 'Серия не покрыта планом или уже удалена — обновите список.',
-  no_keys: 'Не выбрано ни одной серии.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  owner_only: 'Tato akce je jen pro vedení salonu.',
+  management_only: 'Tato akce je jen pro vedení salonu.',
+  master_not_found: 'Master nenalezen nebo už v kalendáři nepracuje.',
+  bad_month: 'Neplatný měsíc.',
+  bad_state: 'Vyberte: volný den, celý den nebo hodiny.',
+  bad_hours: 'Zkontrolujte hodiny: krok 15 minut, konec po začátku.',
+  bad_template: 'Vyplňte všech 7 dní šablony.',
+  bad_date: 'Neplatné datum.',
+  date_in_past: 'Uplynulé dny se nemění.',
+  date_too_far: 'Datum je příliš daleko v budoucnosti.',
+  duplicate_date: 'Datum je vybráno dvakrát.',
+  no_changes: 'Není vybrán žádný den.',
+  too_many_changes: 'Příliš mnoho dní najednou — rozdělte je na části.',
+  note_too_long: 'Poznámka je příliš dlouhá.',
+  schedule_changed: 'Plán tohoto mastera byl právě změněn v jiném okně — klikněte na „Obnovit“.',
+  request_not_found: 'Návrh na tento den už neexistuje — obnovte stránku.',
+  request_expired: 'Den už uplynul — návrh lze jen zamítnout.',
+  bad_status: 'Neplatné rozhodnutí.',
+  legacy_not_covered: 'Série není pokrytá plánem nebo už je smazaná — obnovte seznam.',
+  no_keys: 'Není vybrána žádná série.',
 }
 
-const scheduleFetch = makeApiFetch('/api/engine/admin/schedule', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const scheduleFetch = makeApiFetch('/api/engine/admin/schedule', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 export const fetchScheduleGrid = (month: string) =>
   scheduleFetch<ScheduleGrid>('GET', `?month=${encodeURIComponent(month)}`)
@@ -199,19 +199,19 @@ export const cellText = (d: { state: DayState | 'template'; from?: number | null
 
 /** Подпись дня словами. */
 export const dayWords = (d: { state: DayState | 'template'; from?: number | null; to?: number | null }): string => {
-  if (d.state === 'off') return 'выходной'
-  if (d.state === 'template') return 'как в шаблоне'
+  if (d.state === 'off') return 'volný den'
+  if (d.state === 'template') return 'jako v šabloně'
   if (d.state === 'hours' && d.from != null && d.to != null) return `${hm(d.from)}–${hm(d.to)}`
-  return 'весь день'
+  return 'celý den'
 }
 
 /** Варианты часов в выпадающем списке: 08:00 … 22:00, шаг 15 минут. */
 export const HOUR_OPTIONS: number[] = Array.from({ length: (22 - 8) * 4 + 1 }, (_, i) => 8 * 60 + i * 15)
 export { hm as fmtMin }
 
-export const TIME_OFF_SHORT: Record<string, string> = { sick: 'Б', vacation: 'О', personal: 'Л' }
-export const TIME_OFF_WORDS: Record<string, string> = { sick: 'больничный', vacation: 'отпуск', personal: 'личное' }
+export const TIME_OFF_SHORT: Record<string, string> = { sick: 'N', vacation: 'D', personal: 'V' }
+export const TIME_OFF_WORDS: Record<string, string> = { sick: 'nemoc', vacation: 'dovolená', personal: 'volno' }
 
 /** Порядок дней в шаблоне: Пн … Вс; ключ — как getUTCDay (0 = Вс). */
 export const WEEK_ORDER = ['1', '2', '3', '4', '5', '6', '0'] as const
-export const DOW_SHORT: Record<string, string> = { '0': 'Вс', '1': 'Пн', '2': 'Вт', '3': 'Ср', '4': 'Чт', '5': 'Пт', '6': 'Сб' }
+export const DOW_SHORT: Record<string, string> = { '0': 'Ne', '1': 'Po', '2': 'Út', '3': 'St', '4': 'Čt', '5': 'Pá', '6': 'So' }

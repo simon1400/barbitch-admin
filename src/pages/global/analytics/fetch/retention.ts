@@ -118,7 +118,7 @@ export const getRetention = async (force = false): Promise<RetentionResult> => {
     .filter((r) => r.newClients >= 3) // меньше — статистически шум
     .sort((a, b) => b.newClients - a.newClients)
 
-  const total = toRow('total', 'Весь салон', totalAcc)
+  const total = toRow('total', 'Celý salon', totalAcc)
   // у total окна могут быть пустыми, защитимся
   if (!rows.length) {
     return { rows: [], total: { ...total, r30: emptyWindow(), r60: emptyWindow(), r90: emptyWindow(), same90: emptyWindow(), newClients: 0 } }

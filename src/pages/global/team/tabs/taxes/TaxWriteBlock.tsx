@@ -31,20 +31,20 @@ export function TaxWriteBlock({
       <div className="min-w-0">
         {existing.length > 0 ? (
           <div className="text-[12.5px] font-semibold text-ink-soft" data-tax-written={existing.length}>
-            <span className={`${badgePosCls} mr-1.5`}>записано {periodLabel(period)}</span>
+            <span className={`${badgePosCls} mr-1.5`}>zapsáno {periodLabel(period)}</span>
             {existing.map((r) => `${TAX_TYPE_LABELS[r.taxType ?? 'all']} ${kc(r.sum)}`).join(' · ')} ={' '}
             <b className="text-ink">{kc(written)}</b> ·{' '}
             <Link to="/global/team/corrections" className="underline text-brand-dark">
-              корректировки
+              úpravy mezd
             </Link>
           </div>
         ) : (
           <span className={hintCls}>
             {!personDocId
-              ? 'Чтобы записать налоги, выберите сотрудника из списка.'
+              ? 'Pro zápis daní vyberte zaměstnance ze seznamu.'
               : entries.length === 0
-                ? 'Налогов к записи нет (нули).'
-                : `Запишет в «Корректировки» ${periodLabel(period)}, датой сегодня: ${entries
+                ? 'Žádné daně k zápisu (nuly).'
+                : `Zapíše do „Úprav mezd“ ${periodLabel(period)}, s dnešním datem: ${entries
                     .map((e) => `${e.label} ${kc(e.sum)}`)
                     .join(' · ')}.`}
           </span>
@@ -57,7 +57,7 @@ export function TaxWriteBlock({
         onClick={onWrite}
         data-tax-write-btn={personDocId ?? ''}
       >
-        {busy ? 'Записываю…' : existing.length > 0 ? 'Записать ещё раз' : 'Записать налоги'}
+        {busy ? 'Zapisuji…' : existing.length > 0 ? 'Zapsat ještě jednou' : 'Zapsat daně'}
       </button>
       <span data-tax-write-end="true"></span>
     </div>

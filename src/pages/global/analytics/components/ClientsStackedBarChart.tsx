@@ -51,14 +51,14 @@ export const ClientsStackedBarChart = ({ data, title }: Props) => (
           <Bar
             dataKey={'newClients'}
             stackId={'clients'}
-            name={'Новые'}
+            name={'Noví'}
             fill={CHART.brand}
             radius={[0, 0, 0, 0]}
           />
           <Bar
             dataKey={'returning'}
             stackId={'clients'}
-            name={'Повторные'}
+            name={'Opakovaní'}
             fill={CHART.positive}
             radius={[8, 8, 0, 0]}
           />

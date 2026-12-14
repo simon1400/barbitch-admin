@@ -26,7 +26,7 @@ export const TableWrapper = ({ children, totalSum, totalLabel, additionalInfo }:
       {totalSum && (
         <div className={totalRowCls}>
           <span className={bodyBoldCls}>
-            {totalLabel || 'Общая сумма'}
+            {totalLabel || 'Celková částka'}
           </span>
           <span className={totalValueCls}>
             {totalSum}

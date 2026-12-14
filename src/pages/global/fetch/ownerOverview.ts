@@ -33,10 +33,10 @@ export interface OwnerOverview {
 }
 
 const CODE_MESSAGES: Record<string, string> = {
-  unauthorized: 'Сессия истекла — войдите заново.',
-  owner_only: 'Доступно только владельцу.',
+  unauthorized: 'Přihlášení vypršelo — přihlaste se znovu.',
+  owner_only: 'Dostupné jen majiteli.',
 }
 
-const overviewFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Ошибка ${s}`)
+const overviewFetch = makeApiFetch('/api/engine/admin', CODE_MESSAGES, (s) => `Chyba ${s}`)
 
 export const fetchOwnerOverview = () => overviewFetch<OwnerOverview>('GET', '/overview')

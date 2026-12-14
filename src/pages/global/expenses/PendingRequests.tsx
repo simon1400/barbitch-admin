@@ -12,25 +12,26 @@ import {
   type CostPayment,
   type CostRequest,
   type CostRequestAction,
+  categoryLabel,
 } from '../fetch/expenses'
 import { openReceipt } from './receiptFiles'
 import { StockCostRequests } from './StockCostRequests'
 
 const ACTION_TITLES: Record<CostRequestAction, string> = {
-  edit: 'Изменить',
-  delete: 'Удалить',
-  file_delete: 'Удалить чек',
-  create: 'Новая затрата',
+  edit: 'Změnit',
+  delete: 'Smazat',
+  file_delete: 'Smazat účtenku',
+  create: 'Nový náklad',
 }
 
 const FIELD_LABELS: Record<keyof CostFields, string> = {
-  date: 'дата',
-  name: 'название',
-  category: 'категория',
-  sum: 'сумма',
-  noDph: 'без DPH',
-  payment: 'оплата',
-  comment: 'комментарий',
+  date: 'datum',
+  name: 'název',
+  category: 'kategorie',
+  sum: 'částka',
+  noDph: 'bez DPH',
+  payment: 'platba',
+  comment: 'komentář',
 }
 const FIELD_ORDER = Object.keys(FIELD_LABELS) as (keyof CostFields)[]
 
@@ -38,6 +39,7 @@ const fieldText = (k: keyof CostFields, v: unknown): string => {
   if (v === null || v === undefined || v === '') return '—'
   if (k === 'date') return fmtCsDate(String(v))
   if (k === 'sum' || k === 'noDph') return kc(Number(v))
+  if (k === 'category') return categoryLabel(String(v))
   if (k === 'payment') return PAYMENT_LABELS[v as keyof typeof PAYMENT_LABELS] ?? String(v)
   return String(v)
 }
@@ -102,12 +104,12 @@ export function PendingRequests({
       {stock}
       <section className={`${formCardCls} mb-3.5`} data-testid="pending-requests">
         <h2 className={`${cardTitleCls} mb-1`}>
-          {isOwner ? 'Ждут одобрения' : 'Мои запросы владельцу'} ({pending.length})
+          {isOwner ? 'Čekají na schválení' : 'Moje žádosti majiteli'} ({pending.length})
         </h2>
         <p className={`${hintCls} mt-0 mb-3`}>
           {isOwner
-            ? 'Управляющая просит изменить или удалить затрату. До решения в итогах месяца — старые суммы.'
-            : 'Изменения применятся после одобрения владельца. Пока запрос ждёт, его можно отозвать.'}
+            ? 'Manažerka žádá o změnu nebo smazání nákladu. Do rozhodnutí jsou ve výsledcích měsíce původní částky.'
+            : 'Změny se projeví po schválení majitelem. Dokud žádost čeká, lze ji stáhnout.'}
         </p>
         {error && (
           <div role="alert" className="mb-3 text-[12px] font-semibold text-neg">
@@ -122,12 +124,12 @@ export function PendingRequests({
             return (
               <li key={r.id} data-request={r.id} className="border border-line-soft rounded-lg px-4 py-3">
                 <div className="text-[14px] font-bold text-ink">
-                  {ACTION_TITLES[r.action]}: «{cost?.name ?? '—'}»{' '}
+                  {ACTION_TITLES[r.action]}: „{cost?.name ?? '—'}“{' '}
                   {cost ? `${kc(cost.sum)} · ${fmtCsDate(cost.date)}` : ''}
                 </div>
                 <div className={`${hintCls} mt-0.5`}>
                   {r.requestedBy ?? '—'} · {createdText(r.createdAt)}
-                  {!r.cost && ' · затраты уже нет'}
+                  {!r.cost && ' · náklad už neexistuje'}
                 </div>
                 {r.action === 'file_delete' && (
                   <div className="mt-2 text-[13px] font-semibold text-ink-body">
@@ -143,7 +145,7 @@ export function PendingRequests({
                         📎 {file.fileName}
                       </button>
                     ) : (
-                      'чека уже нет'
+                      'účtenka už neexistuje'
                     )}
                   </div>
                 )}
@@ -160,7 +162,7 @@ export function PendingRequests({
                     <input
                       name="rejectNote"
                       className={`${inputCls} flex-1 min-w-[200px]`}
-                      placeholder="Причина (необязательно)"
+                      placeholder="Důvod (nepovinné)"
                       value={note}
                       maxLength={500}
                       onChange={(e) => setNote(e.target.value)}
@@ -172,14 +174,14 @@ export function PendingRequests({
                       onClick={() =>
                         run(r.id, async () => {
                           await rejectCostRequest(r.id, note.trim())
-                          return 'Запрос отклонён.'
+                          return 'Žádost zamítnuta.'
                         })
                       }
                     >
-                      Отклонить
+                      Zamítnout
                     </button>
                     <button type="button" className={btnNeutralCls} onClick={() => setRejecting(null)}>
-                      Отмена
+                      Zrušit
                     </button>
                   </div>
                 ) : (
@@ -193,11 +195,11 @@ export function PendingRequests({
                           onClick={() =>
                             run(r.id, async () => {
                               const res = await approveCostRequest(r.id)
-                              return res.deleted ? 'Затрата удалена.' : r.action === 'file_delete' ? 'Чек удалён.' : 'Изменение применено.'
+                              return res.deleted ? 'Náklad smazán.' : r.action === 'file_delete' ? 'Účtenka smazána.' : 'Změna provedena.'
                             })
                           }
                         >
-                          {busy === r.id ? '…' : r.action === 'edit' ? 'Одобрить' : 'Одобрить удаление'}
+                          {busy === r.id ? '…' : r.action === 'edit' ? 'Schválit' : 'Schválit smazání'}
                         </button>
                         <button
                           type="button"
@@ -208,7 +210,7 @@ export function PendingRequests({
                             setNote('')
                           }}
                         >
-                          Отклонить…
+                          Zamítnout…
                         </button>
                       </>
                     ) : (
@@ -219,11 +221,11 @@ export function PendingRequests({
                         onClick={() =>
                           run(r.id, async () => {
                             await cancelCostRequest(r.id)
-                            return 'Запрос отозван.'
+                            return 'Žádost stažena.'
                           })
                         }
                       >
-                        {busy === r.id ? '…' : 'Отозвать'}
+                        {busy === r.id ? '…' : 'Stáhnout žádost'}
                       </button>
                     )}
                   </div>
