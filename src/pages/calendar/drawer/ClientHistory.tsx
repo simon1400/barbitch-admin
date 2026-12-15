@@ -7,6 +7,7 @@
 import { fetchClientHistory, todayStrPrague } from '../fetch/calendarDay'
 import type { CalendarBooking, ClientHistoryItem } from '../fetch/calendarDay'
 import { STATUS_META } from '../utils'
+import { fmtCsDayMonthSmart } from '../../../utils/date'
 import { useEffect, useState } from 'react'
 
 export const HistoryRow = ({ r, onOpen }: { r: ClientHistoryItem; onOpen: (r: ClientHistoryItem) => void }) => {
@@ -15,7 +16,7 @@ export const HistoryRow = ({ r, onOpen }: { r: ClientHistoryItem; onOpen: (r: Cl
     .map((s) => s.title)
     .filter(Boolean)
     .join(' + ')
-  const d = `${r.date.split('-').reverse().slice(0, 2).join('. ')}.`
+  const d = fmtCsDayMonthSmart(r.date, todayStrPrague())
   return (
     <button
       type="button"

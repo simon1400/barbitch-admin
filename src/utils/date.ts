@@ -159,6 +159,20 @@ export const fmtCsDate = (d: string | null | undefined): string => {
   return `${day}.${m}.${y}`
 }
 
+/**
+ * 'YYYY-MM-DD' → 'DD. MM.' или 'DD. MM. YYYY'. Год пишется, только если без него
+ * дату можно спутать: она дальше года от `today` (в любую сторону). Так 24.10
+ * в январе понятно — это прошлый октябрь, а 24.10.2025 в декабре 2026 — уже нет.
+ */
+export const fmtCsDayMonthSmart = (d: string, today: string): string => {
+  const [y, m, day] = d.split('-')
+  const ty = Number(today.slice(0, 4))
+  const yearAgo = `${ty - 1}${today.slice(4)}`
+  const yearAhead = `${ty + 1}${today.slice(4)}`
+  const withYear = d <= yearAgo || d >= yearAhead
+  return withYear ? `${day}. ${m}. ${y}` : `${day}. ${m}.`
+}
+
 /** Date → 'DD.MM' (подписи недель). */
 export const fmtCsShort = (d: Date): string => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`
 

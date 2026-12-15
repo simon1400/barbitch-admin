@@ -2,6 +2,7 @@
 // общие для всех писем салона (напоминания, просьбы об отзыве, рассылки), поэтому
 // переехали сюда из аналитики «Напоминания о визите». Данные — lib/unsubscribes.ts.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Pagination } from '../../components/Pagination'
 import { RefreshButton } from '../../components/RefreshButton'
 import { errMsg } from '../../lib/errMsg'
 import { Cell } from '../dashboard/components/Cell'
@@ -37,6 +38,7 @@ import {
   tileValueCls,
 } from '../../ui/kit'
 import { fmtCsDate, fmtTimePrague, ymdPrague } from '../../utils/date'
+import { fetchLastVisits, type LastVisit } from './lastVisits'
 
 const SUB_TABS = [
   { key: 'reasons', label: 'Důvody' },
@@ -52,6 +54,16 @@ const subCls = 'block text-[12px] font-medium text-ink-faint'
 const smallBtnCls =
   'text-[12px] font-semibold px-2 py-1 rounded-md border border-line-btn bg-white text-ink-muted hover:bg-line-soft disabled:opacity-50 whitespace-nowrap'
 const DAY_MS = 86400000
+const PAGE_SIZE = 20
+
+/** Страница списка: номер сам поджимается, если строк стало меньше (обновили, вернули e-maily). */
+function usePaged<T>(rows: T[]) {
+  const [page, setPage] = useState(1)
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const current = Math.min(page, pageCount)
+  const pageRows = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  return { page: current, setPage, pageRows }
+}
 
 // метка причины: «ушла к другим / не просила» — красным, «много писем» — жёлтым, остальное спокойно
 const REASON_BADGE: Record<UnsubscribeReason, string> = {
@@ -69,6 +81,23 @@ function ReasonBadge({ log }: { log: UnsubscribeLog | null | undefined }) {
   if (!log.reason) return <span className={badgeFaintCls}>bez důvodu</span>
   return (
     <span className={`${REASON_BADGE[log.reason]} whitespace-nowrap`}>{UNSUB_REASON_LABELS[log.reason]}</span>
+  )
+}
+
+/** null — ещё грузится, 'error' — историю визитов прочитать не удалось. */
+type Visits = Map<string, LastVisit> | null | 'error'
+
+/** Последний визит клиентки: дата и мастер. */
+function LastVisitCell({ visits, docId }: { visits: Visits; docId: string }) {
+  if (visits === null) return <span className={subCls}>…</span>
+  if (visits === 'error') return <span className={subCls}>—</span>
+  const v = visits.get(docId)
+  if (!v) return <span className={subCls}>zatím nebyla</span>
+  return (
+    <>
+      <span className={`${mainCls} whitespace-nowrap`}>{fmtCsDate(v.date)}</span>
+      <span className={subCls}>{v.master || '—'}</span>
+    </>
   )
 }
 
@@ -123,23 +152,25 @@ function Reasons({ logs }: { logs: UnsubscribeLog[] }) {
   )
 }
 
-function History({ logs }: { logs: UnsubscribeLog[] }) {
+function History({ logs, visits }: { logs: UnsubscribeLog[]; visits: Visits }) {
+  const { page, setPage, pageRows } = usePaged(logs)
   if (!logs.length) return <div className={hintCls}>Přes odkaz v e-mailu se zatím nikdo neodhlásil.</div>
   return (
     <div className={formCardCls}>
       <TableWrapper additionalInfo={`Záznamů: ${logs.length}`}>
-        <table className="w-full text-left min-w-[720px]" data-testid="unsub-history">
+        <table className="w-full text-left min-w-[860px]" data-testid="unsub-history">
           <thead>
             <tr>
               <Cell title="Kdy" asHeader />
               <Cell title="Klientka" asHeader />
+              <Cell title="Poslední návštěva" asHeader />
               <Cell title="Co" asHeader />
               <Cell title="Důvod" asHeader />
               <Cell title="Komentář" asHeader />
             </tr>
           </thead>
           <tbody>
-            {logs.map((l) => (
+            {pageRows.map((l) => (
               <tr key={l.documentId} className="hover:bg-surface-hover">
                 <td className={`${tdCls} whitespace-nowrap`}>
                   <span className={mainCls}>{fmtCsDate(ymdPrague(l.createdAt))}</span>
@@ -148,6 +179,9 @@ function History({ logs }: { logs: UnsubscribeLog[] }) {
                 <td className={tdCls}>
                   <span className={mainCls}>{l.clientName || '—'}</span>
                   <span className={subCls}>{l.email || ''}</span>
+                </td>
+                <td className={tdCls}>
+                  <LastVisitCell visits={visits} docId={l.clientDocId} />
                 </td>
                 <td className={`${tdCls} whitespace-nowrap`}>
                   <span className={l.action === 'unsubscribe' ? badgeWarnCls : badgePosCls}>
@@ -170,6 +204,7 @@ function History({ logs }: { logs: UnsubscribeLog[] }) {
           </tbody>
         </table>
       </TableWrapper>
+      <Pagination page={page} total={logs.length} pageSize={PAGE_SIZE} onPage={setPage} unit="záznamů" />
     </div>
   )
 }
@@ -177,11 +212,13 @@ function History({ logs }: { logs: UnsubscribeLog[] }) {
 function AllOptOuts({
   list,
   logs,
+  visits,
   busyId,
   onChange,
 }: {
   list: ClientBrief[]
   logs: UnsubscribeLog[]
+  visits: Visits
   busyId: string | null
   onChange: (c: ClientBrief, optOut: boolean) => Promise<boolean>
 }) {
@@ -227,6 +264,7 @@ function AllOptOuts({
         (c.phone || '').includes(q),
     )
   }, [list, filter])
+  const { page, setPage, pageRows } = usePaged(shown)
 
   return (
     <>
@@ -301,7 +339,10 @@ function AllOptOuts({
           <input
             type="text"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(e) => {
+              setFilter(e.target.value)
+              setPage(1)
+            }}
             placeholder="Filtr: jméno, e-mail, telefon"
             className={`${inputCls} w-full md:w-72`}
           />
@@ -309,50 +350,57 @@ function AllOptOuts({
         {shown.length === 0 ? (
           <div className={hintCls}>{list.length ? 'Nic nenalezeno.' : 'Zatím se nikdo neodhlásil.'}</div>
         ) : (
-          <TableWrapper>
-            <table className="w-full text-left min-w-[620px]" data-testid="unsub-all">
-              <thead>
-                <tr>
-                  <Cell title="Klientka" asHeader />
-                  <Cell title="Telefon" asHeader />
-                  <Cell title="Proč" asHeader />
-                  <Cell title="" asHeader />
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((c) => {
-                  const log = lastLog(c)
-                  return (
-                    <tr key={c.documentId} className="hover:bg-surface-hover">
-                      <td className={tdCls}>
-                        <span className={mainCls}>{c.name}</span>
-                        <span className={subCls}>{c.email || ''}</span>
-                      </td>
-                      <td className={`${tdCls} whitespace-nowrap`}>
-                        <span className={`${mainCls} text-ink-muted`}>{c.phone || '—'}</span>
-                      </td>
-                      <td className={tdCls}>
-                        <ReasonBadge log={log?.action === 'unsubscribe' ? log : null} />
-                        {log?.action === 'unsubscribe' && (
-                          <span className={`${subCls} mt-1`}>{fmtCsDate(ymdPrague(log.createdAt))}</span>
-                        )}
-                      </td>
-                      <td className={`${tdCls} text-right`}>
-                        <button
-                          type="button"
-                          disabled={busyId === c.documentId}
-                          onClick={() => void onChange(c, false)}
-                          className={smallBtnCls}
-                        >
-                          {busyId === c.documentId ? '…' : 'Vrátit e-maily'}
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </TableWrapper>
+          <>
+            <TableWrapper>
+              <table className="w-full text-left min-w-[760px]" data-testid="unsub-all">
+                <thead>
+                  <tr>
+                    <Cell title="Klientka" asHeader />
+                    <Cell title="Poslední návštěva" asHeader />
+                    <Cell title="Telefon" asHeader />
+                    <Cell title="Proč" asHeader />
+                    <Cell title="" asHeader />
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.map((c) => {
+                    const log = lastLog(c)
+                    return (
+                      <tr key={c.documentId} className="hover:bg-surface-hover">
+                        <td className={tdCls}>
+                          <span className={mainCls}>{c.name}</span>
+                          <span className={subCls}>{c.email || ''}</span>
+                        </td>
+                        <td className={tdCls}>
+                          <LastVisitCell visits={visits} docId={c.documentId} />
+                        </td>
+                        <td className={`${tdCls} whitespace-nowrap`}>
+                          <span className={`${mainCls} text-ink-muted`}>{c.phone || '—'}</span>
+                        </td>
+                        <td className={tdCls}>
+                          <ReasonBadge log={log?.action === 'unsubscribe' ? log : null} />
+                          {log?.action === 'unsubscribe' && (
+                            <span className={`${subCls} mt-1`}>{fmtCsDate(ymdPrague(log.createdAt))}</span>
+                          )}
+                        </td>
+                        <td className={`${tdCls} text-right`}>
+                          <button
+                            type="button"
+                            disabled={busyId === c.documentId}
+                            onClick={() => void onChange(c, false)}
+                            className={smallBtnCls}
+                          >
+                            {busyId === c.documentId ? '…' : 'Vrátit e-maily'}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </TableWrapper>
+            <Pagination page={page} total={shown.length} pageSize={PAGE_SIZE} onPage={setPage} unit="klientek" />
+          </>
         )}
       </div>
     </>
@@ -363,6 +411,7 @@ export function Unsubscribes() {
   const [sub, setSub] = useState<SubTab>('reasons')
   const [logs, setLogs] = useState<UnsubscribeLog[]>([])
   const [optOuts, setOptOuts] = useState<ClientBrief[]>([])
+  const [visits, setVisits] = useState<Visits>(null)
   const [loading, setLoading] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -377,6 +426,10 @@ export function Unsubscribes() {
       const [l, o] = await Promise.all([fetchUnsubscribeLogs(), fetchOptOuts()])
       setLogs(l)
       setOptOuts(o)
+      // история визитов тяжёлая (вся база броней) — таблицы показываем сразу, колонка дорисуется
+      void fetchLastVisits([...l.map((x) => x.clientDocId), ...o.map((x) => x.documentId)])
+        .then(setVisits)
+        .catch(() => setVisits('error'))
       setUpdatedAt(Date.now())
       setLoaded(true)
     } catch (e) {
@@ -473,8 +526,8 @@ export function Unsubscribes() {
           </div>
 
           {sub === 'reasons' && <Reasons logs={logs} />}
-          {sub === 'history' && <History logs={logs} />}
-          {sub === 'all' && <AllOptOuts list={optOuts} logs={logs} busyId={busyId} onChange={change} />}
+          {sub === 'history' && <History logs={logs} visits={visits} />}
+          {sub === 'all' && <AllOptOuts list={optOuts} logs={logs} visits={visits} busyId={busyId} onChange={change} />}
         </>
       )}
     </div>
