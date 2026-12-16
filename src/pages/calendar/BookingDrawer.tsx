@@ -9,7 +9,7 @@ import { ClientHistory } from './drawer/ClientHistory'
 import { ClientNoteCard } from './drawer/ClientNoteCard'
 import { LoyaltyCard } from './drawer/LoyaltyCard'
 import { RebookDiscountCard } from './drawer/RebookDiscountCard'
-import { bookingCreatedLabel, bookingSourceLabel, dateLabelCs } from './drawer/labels'
+import { bookingCancelledLabel, bookingCreatedLabel, bookingSourceLabel, dateLabelCs } from './drawer/labels'
 import { isInternalBooking } from './fetch/calendarDay'
 import { InternalOdpisCard } from './drawer/InternalOdpisCard'
 import { ContactCard } from './drawer/ContactCard'
@@ -327,6 +327,13 @@ export const BookingDrawer = ({
           <div className="mt-3 rounded-lg bg-gray-50 px-3 py-2 dark:bg-[#252523] text-xs text-gray-500 dark:text-gray-400">
             <span className="font-semibold text-gray-600 dark:text-gray-300">Vytvořeno:</span>{' '}
             {[bookingCreatedLabel(b), bookingSourceLabel(b)].filter(Boolean).join(' · ')}
+            {/* s345: когда и кто отменил */}
+            {b.status === 'cancelled' && (
+              <div className="mt-1">
+                <span className="font-semibold text-gray-600 dark:text-gray-300">Zrušeno:</span>{' '}
+                {bookingCancelledLabel(b) ?? 'čas zrušení není známý (zrušeno před 16. 12. 2026)'}
+              </div>
+            )}
           </div>
         )}
 

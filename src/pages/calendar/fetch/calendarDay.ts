@@ -55,6 +55,10 @@ export interface CalendarBooking {
   // момент создания: noonaCreatedAt у зеркальных, createdAt (Strapi) у движковых
   createdAt: string | null
   noonaCreatedAt: string | null
+  // s345: когда и кто отменил (администратор — логин, клиентка — «klientka — kabinet / odkaz z e-mailu»);
+  // у отмен клиенткой до 16.12.2026 времени нет
+  cancelledAt?: string | null
+  cancelledBy?: string | null
   // клиент (populate) — documentId для истории, email для дефолта чекбокса
   // уведомления, phone+email показываются в drawer (контакт для администратора),
   // blacklisted — статус/toggle блэклиста в карточке Kontakt

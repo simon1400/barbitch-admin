@@ -21,9 +21,7 @@ export const bookingSourceLabel = (b: CalendarBooking): string | null => {
   return ch ? (CHANNEL_LABELS[ch] ?? ch) : null
 }
 
-// Момент создания брони: зеркальные несут noonaCreatedAt, движковые — createdAt
-export const bookingCreatedLabel = (b: CalendarBooking): string | null => {
-  const iso = b.noonaCreatedAt || b.createdAt
+const stampCs = (iso: string | null | undefined): string | null => {
   if (!iso) return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
@@ -34,6 +32,15 @@ export const bookingCreatedLabel = (b: CalendarBooking): string | null => {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+// Момент создания брони: зеркальные несут noonaCreatedAt, движковые — createdAt
+export const bookingCreatedLabel = (b: CalendarBooking): string | null => stampCs(b.noonaCreatedAt || b.createdAt)
+
+// s345: когда и кто отменил — только у отменённой брони; кто — `cancelledBy` с сервера
+export const bookingCancelledLabel = (b: CalendarBooking): string | null => {
+  if (b.status !== 'cancelled') return null
+  return [stampCs(b.cancelledAt), b.cancelledBy || null].filter(Boolean).join(' · ') || null
 }
 
 // «Ne 19. 7. 2026» — дата брони с днём недели (сразу видно, о каком дне речь)
