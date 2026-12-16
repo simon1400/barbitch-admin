@@ -235,6 +235,10 @@ export function TaskCard({
         : mineToDo
           ? '„Hotovo“ úkol uzavře — kolegyně uvidí, že je splněno.'
           : 'Úkol plní kolegyně — až ho označí jako hotový, přijde vám upozornění.'
+      : task.auto && task.status === 'open'
+      ? role === 'administrator'
+        ? '„Hotovo“ úkol uzavře. Uzavře se i sám, když voucher ve „Vouchery“ označíte jako vytištěný.'
+        : 'Automatický úkol — uzavře se sám, až administrátorka voucher ve frontě označí jako vytištěný.'
       : task.status === 'open' && mineToDo && role === 'administrator'
       ? `„Hotovo“ pošle úkol ${creatorLabel} k převzetí.`
       : task.status === 'done' && actions.includes('undone') && role === 'administrator'

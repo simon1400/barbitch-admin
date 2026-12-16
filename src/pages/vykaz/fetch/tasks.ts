@@ -71,6 +71,8 @@ export interface Task {
   createdByRole?: TaskSide
   /** s262: задача всем администраторкам (без карточки) */
   allAdmins?: boolean
+  /** s345: поставил сервер (напр. оплачен бумажный ваучер — распечатать и упаковать); закрывается по «Hotovo» без принятия */
+  auto?: boolean
   /** s265, только администраторке: задача на мне / поставила я (задача коллеге) */
   forMe?: boolean
   byMe?: boolean
@@ -261,7 +263,7 @@ export const EVENT_LABEL: Record<TaskEvent['kind'], string> = {
   handover: 'předáno',
 }
 
-type Sided = Pick<Task, 'status' | 'assignee' | 'createdByRole'> & Partial<Pick<Task, 'forMe' | 'byMe' | 'personal' | 'allAdmins'>>
+type Sided = Pick<Task, 'status' | 'assignee' | 'createdByRole'> & Partial<Pick<Task, 'forMe' | 'byMe' | 'personal' | 'allAdmins' | 'auto'>>
 
 /** Исполнитель и постановщик; у старых строк — поручение владельца управляющей. */
 export const assigneeOf = (t: Pick<Task, 'assignee'>): TaskSide =>
@@ -279,9 +281,9 @@ export const sidesOf = (task: Sided, role: TaskSide) => {
   }
   return { isAssignee: assigneeOf(task) === role, isCreator: creatorOf(task) === role }
 }
-/** Закрывается сразу по «hotovo»: задача себе или задача владельцу (s246). */
-export const closesOnDone = (t: Pick<Task, 'assignee' | 'createdByRole'>): boolean =>
-  assigneeOf(t) === 'owner' || assigneeOf(t) === creatorOf(t)
+/** Закрывается сразу по «hotovo»: задача себе или задача владельцу (s246); s345 — системная задача. */
+export const closesOnDone = (t: Pick<Task, 'assignee' | 'createdByRole'> & Partial<Pick<Task, 'auto'>>): boolean =>
+  assigneeOf(t) === 'owner' || assigneeOf(t) === creatorOf(t) || !!t.auto
 
 /**
  * Кнопки смены статуса — те же правила, что на сервере (`transitionsFor`): исполнитель —
@@ -345,7 +347,9 @@ export const statusLabel = (task: Sided, role: TaskSide): string => {
 }
 
 /** Откуда задача — для того, кто смотрит (s246); у поручения владельца в его же списке — нет. */
-export const originLabel = (task: Pick<Task, 'assignee' | 'createdByRole'> & Partial<Pick<Task, 'forMe' | 'byMe'>>, role: TaskSide): string | null => {
+export const originLabel = (task: Pick<Task, 'assignee' | 'createdByRole'> & Partial<Pick<Task, 'forMe' | 'byMe' | 'auto'>>, role: TaskSide): string | null => {
+  // s345: поставил сервер (бумажный ваучер к печати)
+  if (task.auto) return 'automaticky'
   const a = assigneeOf(task)
   const c = creatorOf(task)
   // s265: задача администраторки коллеге — ей «od kolegyně», автору «pro kolegyni», руководству «od administrátorky»
