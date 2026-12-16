@@ -133,7 +133,8 @@ export interface PickupPoint {
 export interface PaperHistoryEntry {
   at: string
   by: string
-  action: FulfillmentAction
+  /** s347: 'tracking' = číslo zásilky doplněné po „Odesláno“ */
+  action: FulfillmentAction | 'tracking'
   tracking?: string
   note?: string
 }
@@ -207,8 +208,13 @@ export const paperVoucherAction = async (
 ): Promise<PaperVoucher> =>
   paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/${action}`, { trackingNumber, note })
 
-export const resendPaperMail = async (documentId: string, kind: FulfillmentMailKind): Promise<PaperVoucher> =>
-  paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/mail`, { kind })
+/** s347: u „odesláno“ jde poslat i číslo zásilky (doplní / opraví ho, než e-mail odejde). */
+export const resendPaperMail = async (
+  documentId: string,
+  kind: FulfillmentMailKind,
+  trackingNumber?: string,
+): Promise<PaperVoucher> =>
+  paperApi<PaperVoucher>('POST', `/paper/${encodeURIComponent(documentId)}/mail`, { kind, trackingNumber })
 
 /**
  * PDF A4 k tisku do nové karty. Okno se otevírá hned při kliknutí (`win` z `window.open('')`),

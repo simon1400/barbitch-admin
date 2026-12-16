@@ -87,12 +87,13 @@ const POST_TIP: Record<string, string> = {
   post_registered: 'Doporučené psaní: podat na poště (prioritně), podací číslo z lístku vepište níže.',
 }
 
-const ACTION_LABEL: Record<FulfillmentAction, string> = {
+const ACTION_LABEL: Record<PaperHistoryEntry['action'], string> = {
   printed: 'vytištěno',
   ready: 'připraveno',
   shipped: 'odesláno',
   done: 'vyřízeno',
   resend: 'nedorazilo – poslat znovu',
+  tracking: 'doplněno číslo zásilky',
 }
 
 const stamp = (iso: string) => {
@@ -137,9 +138,11 @@ const Row = ({
   busy: boolean
   onAction: (v: PaperVoucher, action: FulfillmentAction, tracking?: string, note?: string) => void
   onPrint: (v: PaperVoucher) => void
-  onMail: (v: PaperVoucher, kind: FulfillmentMailKind) => void
+  onMail: (v: PaperVoucher, kind: FulfillmentMailKind, tracking?: string) => void
 }) => {
   const [tracking, setTracking] = useState('')
+  // s347: číslo zásilky k e-mailu „odesláno“, který neodešel („Odesláno“ kliknuto dřív, než bylo číslo)
+  const [mailTracking, setMailTracking] = useState(v.trackingNumber || '')
   const [copied, setCopied] = useState(false)
   const open = OPEN.includes(v.status)
   const wait = daysSince(v.datePay)
@@ -156,6 +159,7 @@ const Row = ({
   }
   const postal = isPostal(v.delivery)
   const tracked = isTracked(v.delivery)
+  const mailWithTracking = mail === 'shipped' && (tracked || v.delivery === 'alzabox')
   const resend = () => {
     const note = window.prompt(
       `Obyčejné psaní s voucherem #${v.idVoucher} nedorazilo?\n\nZakázka se vrátí do „vytištěno“ — vytiskněte voucher znovu a pošlete ho (zdarma). Při dalším „Odesláno“ odejde zákaznici nový e-mail.\n\nPoznámka do historie (nepovinné):`,
@@ -221,7 +225,21 @@ const Row = ({
           <span>
             E-mail {MAIL_LABEL[mail]} neodešel{v.mailError ? ` (${v.mailError})` : ''}.
           </span>
-          <button type="button" className={btnNeutralCls} disabled={busy} onClick={() => onMail(v, mail)}>
+          {mailWithTracking && (
+            <input
+              value={mailTracking}
+              onChange={(e) => setMailTracking(e.target.value)}
+              placeholder={v.delivery === 'post_registered' ? 'Podací číslo (RR …CZ)' : 'Číslo zásilky (nepovinné)'}
+              aria-label={v.delivery === 'post_registered' ? 'Podací číslo' : 'Číslo zásilky'}
+              className={`${inputCls} !w-[190px]`}
+            />
+          )}
+          <button
+            type="button"
+            className={btnNeutralCls}
+            disabled={busy || (mailWithTracking && tracked && mailTracking.trim().length < 6)}
+            onClick={() => onMail(v, mail, mailWithTracking && mailTracking.trim() ? mailTracking : undefined)}
+          >
             Poslat znovu
           </button>
         </div>
@@ -359,7 +377,8 @@ export const PaperQueueCard = () => {
     void run(v, () => openVoucherPrint(v.documentId, win))
   }
 
-  const onMail = (v: PaperVoucher, kind: FulfillmentMailKind) => void run(v, () => resendPaperMail(v.documentId, kind))
+  const onMail = (v: PaperVoucher, kind: FulfillmentMailKind, tracking?: string) =>
+    void run(v, () => resendPaperMail(v.documentId, kind, tracking))
 
   const all = items || []
   const openItems = all.filter((v) => OPEN.includes(v.status))
