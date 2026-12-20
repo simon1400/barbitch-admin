@@ -215,7 +215,9 @@ export const CalendarGrid = ({ day, onSelect, highlightId, zoomFactor, onSelectM
   // докручиваем к ней, как только день загружен и карточка отрисована.
   useEffect(() => {
     if (!highlightId || !day) return
-    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-booking-id="${highlightId}"]`)
+    const el = scrollRef.current?.querySelector<HTMLElement>(
+      `[data-booking-id="${highlightId}"], [data-block-id="${highlightId}"]`,
+    )
     el?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
   }, [highlightId, day])
 
@@ -384,8 +386,11 @@ export const CalendarGrid = ({ day, onSelect, highlightId, zoomFactor, onSelectM
                 {col.blocks.map((bl, i) => (
                   <div
                     key={bl.documentId || i}
+                    data-block-id={bl.documentId || undefined}
                     role={onSelectBlock && bl.documentId ? 'button' : undefined}
                     className={`absolute left-0.5 right-0.5 rounded-md border ${
+                      highlightId && bl.documentId === highlightId ? 'z-[25] animate-pulse ring-4 ring-[#e71e6e] ring-offset-1' : ''
+                    } ${
                       bl.approval === 'pending'
                         ? 'border-dashed border-amber-500 bg-amber-400/25 dark:bg-amber-400/15'
                         : bl.approval === 'rejected'

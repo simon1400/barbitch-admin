@@ -16,11 +16,15 @@ interface PendingBlocksProps {
   onClose: () => void
   // после подтверждения/отклонения — перечитать календарь (занятость изменилась)
   onChanged: () => void
+  // клик по карточке — открыть день блока в календаре и подсветить его
+  // (у серии — самый ранний день)
+  onOpen?: (b: PendingBlock) => void
 }
 
 interface PendingGroup {
   key: string
   head: PendingBlock // первый блок серии — им и оперируем (сервер сам разложит на серию)
+  first: PendingBlock // самый ранний блок серии — на его день ведёт клик по карточке
   count: number
   lastDate: string
 }
@@ -41,14 +45,15 @@ const groupBySeries = (items: PendingBlock[]): PendingGroup[] => {
     if (g) {
       g.count += 1
       if (b.date > g.lastDate) g.lastDate = b.date
+      if (b.date < g.first.date || (b.date === g.first.date && (b.startMin ?? 0) < (g.first.startMin ?? 0))) g.first = b
     } else {
-      map.set(key, { key, head: b, count: 1, lastDate: b.date })
+      map.set(key, { key, head: b, first: b, count: 1, lastDate: b.date })
     }
   }
   return [...map.values()]
 }
 
-export const PendingBlocksModal = ({ onClose, onChanged }: PendingBlocksProps) => {
+export const PendingBlocksModal = ({ onClose, onChanged, onOpen }: PendingBlocksProps) => {
   const [groups, setGroups] = useState<PendingGroup[]>([])
   const [plan, setPlan] = useState<PlanRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -143,9 +148,26 @@ export const PendingBlocksModal = ({ onClose, onChanged }: PendingBlocksProps) =
             className="rounded-lg border border-gray-200 dark:border-[#3f3f3d] bg-white dark:bg-[#252523] px-3 py-2"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
+              <div
+                className={`min-w-0 ${onOpen ? '-mx-1 -my-0.5 cursor-pointer rounded-md px-1 py-0.5 hover:bg-gray-100 dark:hover:bg-[#2e2e2c]' : ''}`}
+                role={onOpen ? 'button' : undefined}
+                tabIndex={onOpen ? 0 : undefined}
+                title={onOpen ? (g.count > 1 ? 'Ukázat první den série v kalendáři' : 'Ukázat v kalendáři') : undefined}
+                data-testid="pending-open"
+                onClick={onOpen ? () => onOpen(g.first) : undefined}
+                onKeyDown={
+                  onOpen
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onOpen(g.first)
+                        }
+                      }
+                    : undefined
+                }
+              >
                 <p className="text-sm font-bold text-gray-800 dark:text-gray-200">
-                  {g.head.employeeName || '—'} · {dayLabel(g.head.date)}
+                  {g.head.employeeName || '—'} · {dayLabel(g.first.date)}
                   {g.count > 1 && ` – ${dayLabel(g.lastDate)}`}
                 </p>
                 {g.head.kind === 'change' ? (
@@ -166,6 +188,11 @@ export const PendingBlocksModal = ({ onClose, onChanged }: PendingBlocksProps) =
                 )}
                 {g.head.kind !== 'change' && g.head.createdByName && (
                   <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">zadal/a: {g.head.createdByName}</p>
+                )}
+                {onOpen && (
+                  <p className="mt-0.5 text-xs font-semibold text-[#e71e6e]">
+                    {g.count > 1 ? 'Ukázat první den v kalendáři →' : 'Ukázat v kalendáři →'}
+                  </p>
                 )}
               </div>
               <div className="flex shrink-0 gap-2">

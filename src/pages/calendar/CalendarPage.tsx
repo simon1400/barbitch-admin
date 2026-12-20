@@ -1360,6 +1360,16 @@ export default function CalendarPage() {
             reload()
             reloadPending()
           }}
+          onOpen={(b) => {
+            // открыть день блока (у серии — первый) в дневном виде и мигнуть блоком 6 с
+            setShowPending(false)
+            reloadPending()
+            if (!isMaster) setMode('day')
+            setDate(b.date)
+            setHighlightId(b.documentId)
+            if (highlightTimer.current) clearTimeout(highlightTimer.current)
+            highlightTimer.current = setTimeout(() => setHighlightId(null), 6000)
+          }}
         />
       )}
       {editBlock && (
