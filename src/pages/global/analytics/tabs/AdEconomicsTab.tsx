@@ -54,6 +54,23 @@ const presetRange = (p: Exclude<Preset, 'custom'>): { from: string; to: string }
   return { from: addDaysYmd(today, -29), to: today }
 }
 
+/** s351: один столбец «Vouchery koupené na webu» — по первому или по последнему заходу. */
+function VoucherSources({ title, rows }: { title: string; rows: AdEconomics['vouchers'] }) {
+  return (
+    <div>
+      <div className={`${hintCls} font-bold mb-1`}>{title}</div>
+      {rows.map((v) => (
+        <div key={v.label} className="flex justify-between gap-3 text-[13.5px] font-semibold text-ink-body py-0.5">
+          <span>{v.label}</span>
+          <span className="whitespace-nowrap">
+            {v.count} · <b className="text-ink">{kc(v.sum)}</b>
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function AdEconomicsTab() {
   const [preset, setPreset] = useState<Preset>('30')
   const [range, setRange] = useState(() => presetRange('30'))
@@ -217,15 +234,14 @@ export default function AdEconomicsTab() {
           {data.vouchers.length > 0 && (
             <section className={`${cardCls} px-4 md:px-5 pt-[18px] pb-4 mb-3.5`} data-card="vouchers">
               <h2 className={`${cardTitleCls} mb-2.5`}>Vouchery koupené na webu</h2>
-              {data.vouchers.map((v) => (
-                <div key={v.label} className="flex justify-between gap-3 text-[13.5px] font-semibold text-ink-body py-0.5">
-                  <span>{v.label}</span>
-                  <span className="whitespace-nowrap">
-                    {v.count} · <b className="text-ink">{kc(v.sum)}</b>
-                  </span>
-                </div>
-              ))}
-              <div className={`${hintCls} mt-2`}>Do návratnosti se nepočítají: tržby vzniknou, až bude voucher uplatněn.</div>
+              <div className={`grid gap-x-8 gap-y-3 ${data.vouchersLast ? 'md:grid-cols-2' : ''}`}>
+                <VoucherSources title="Podle prvního vstupu" rows={data.vouchers} />
+                {data.vouchersLast && <VoucherSources title="Podle posledního vstupu" rows={data.vouchersLast} />}
+              </div>
+              <div className={`${hintCls} mt-2`}>
+                Do návratnosti se nepočítají: tržby vzniknou, až bude voucher uplatněn. Návrat z platební brány se za vstup
+                nepovažuje (dřívější nákupy s ním jsou vedeny jako přímý vstup).
+              </div>
             </section>
           )}
 

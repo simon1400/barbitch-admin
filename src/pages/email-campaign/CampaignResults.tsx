@@ -3,6 +3,7 @@
 // попали в цифры (по ссылке из письма и/или от получательниц в течение 7 дней):
 // кто, к кому, на когда, сколько. Данные — та же ручка owner-only
 // GET /api/campaign/scheduled (stats.items).
+// s351: рядом плитки с покупками ваучеров (stats.vouchers) — штуки и номинал.
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshButton } from '../../components/RefreshButton'
 import { errMsg } from '../../lib/errMsg'
@@ -42,7 +43,7 @@ function CampaignCard({ c }: { c: ScheduledCampaign }) {
       </div>
       <div className={`${hintCls} mb-3`}>Předmět: {c.subject}</div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 mb-4">
         <div className={tileCls}>
           <div className={tileLabelCls}>Odesláno</div>
           <div className={tileValueCls}>{c.result.sent}</div>
@@ -63,6 +64,20 @@ function CampaignCard({ c }: { c: ScheduledCampaign }) {
             rezervací {s.after7d.count} · {czk(s.after7d.sum)}
           </div>
         </div>
+        {s.vouchers && (
+          <>
+            <div className={tileCls} data-testid="campaign-vouchers-link">
+              <div className={tileLabelCls}>Vouchery přes odkaz z e-mailu</div>
+              <div className={tileValueCls}>{s.vouchers.byLink.count}</div>
+              <div className={tileSubCls}>{czk(s.vouchers.byLink.sum)}</div>
+            </div>
+            <div className={tileCls} data-testid="campaign-vouchers-after">
+              <div className={tileLabelCls}>Vouchery — příjemkyně do 7 dní</div>
+              <div className={tileValueCls}>{s.vouchers.after7d.count}</div>
+              <div className={tileSubCls}>{czk(s.vouchers.after7d.sum)}</div>
+            </div>
+          </>
+        )}
         <div className={tileCls}>
           <div className={tileLabelCls}>Okno 7 dní</div>
           <div className={tileValueCls}>{s.windowClosed ? 'uzavřeno' : 'běží'}</div>
@@ -151,6 +166,8 @@ export function CampaignResults() {
       <div className="flex items-center justify-between gap-3 mb-2">
         <p className={`m-0 ${hintCls}`}>
           Rezervace přes odkaz z e-mailu a rezervace příjemkyň do 7 dní po odeslání (jakkoli). Zrušené se nepočítají.
+          Vouchery: „přes odkaz“ — poslední vstup na web byl z odkazu v e-mailu; „příjemkyně“ — koupila adresátka
+          (podle e-mailu kupující, i v salonu). Částka = hodnota voucheru bez doplatku za tisk a dopravu.
         </p>
         <RefreshButton onClick={() => void load()} loading={loading} updatedAt={updatedAt} />
       </div>

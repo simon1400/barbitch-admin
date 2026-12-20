@@ -113,7 +113,10 @@ export interface AdEconomics {
   platforms: Record<AdPlatform, AdFigures>
   totals: AdTotals
   weeks: AdWeek[]
+  /** покупки ваучеров по первому заходу (как окупаемость) */
   vouchers: { label: string; count: number; sum: number }[]
+  /** s351: те же покупки по последнему заходу; нет у старого Strapi */
+  vouchersLast?: { label: string; count: number; sum: number }[]
   averages: { from: string; to: string; materials: number; cardShare: number; avgRate: number }
   fees: { total: number; items: { date: string; name: string; sum: number }[] }
   prev: { from: string; to: string; totals: AdTotals } | null

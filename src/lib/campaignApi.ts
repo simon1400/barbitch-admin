@@ -160,6 +160,8 @@ export interface ScheduledCampaign {
   stats: {
     byLink: { count: number; sum: number }
     after7d: { count: number; sum: number; clients: number }
+    /** s351: покупки ваучеров (номинал): по ссылке из письма и получательницами за 7 дней; нет у старого Strapi */
+    vouchers?: { byLink: { count: number; sum: number }; after7d: { count: number; sum: number } }
     windowClosed: boolean
     /** s326: брони, попавшие в цифры (по ссылке и/или от получательниц за 7 дней), новые сверху */
     items?: ScheduledBookingItem[]
