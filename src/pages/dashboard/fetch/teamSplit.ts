@@ -158,6 +158,15 @@ export function splitTeam(
   const dual = dualRoleNames(groups, periodStart)
   const masterByName = new Map(works.map((w) => [w.name, w]))
   const adminByName = new Map(admins.map((a) => [a.name, a]))
+  // s349: кто в периоде есть В ОБЕИХ сводках (услуги как мастер И часы администратора) —
+  // совместитель, даже без отметки в карточке или после её `dualRoleUntil`. Иначе его
+  // корректировки (они по человеку, не по роли) вычлись бы дважды: так было в 12.2026
+  // у Mariia Medvedeva (dualRoleUntil 2026-06, а в декабре снова 5,5 ч смены).
+  // Строки в сводках есть только у тех, у кого есть услуги/часы (summarizeGeneric
+  // строк не заводит), поэтому «чистого» мастера со штрафом сюда не затянет.
+  for (const name of masterByName.keys()) {
+    if (adminByName.has(name) && !managerNames.has(name)) dual.add(name)
+  }
 
   const masters = works.filter((w) => !dual.has(w.name) && !managerNames.has(w.name))
   const pureAdmins = admins.filter((a) => !dual.has(a.name) && !managerNames.has(a.name))
