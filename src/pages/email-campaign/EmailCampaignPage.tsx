@@ -55,6 +55,13 @@ const templates: Record<string, TemplateConfig> = {
     variables: [],
     exampleJson: NO_VARS_EXAMPLE,
   },
+  'pf-2027': {
+    name: 'PF 2027: poděkování',
+    title: 'Díky za rok 2026! Volné termíny máme ještě letos',
+    subject: 'Díky za rok 2026! Volné termíny máme ještě letos',
+    variables: [],
+    exampleJson: NO_VARS_EXAMPLE,
+  },
   'birthday-discount': {
     name: 'Narozeninová sleva',
     title: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
