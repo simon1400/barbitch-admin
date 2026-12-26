@@ -1,5 +1,7 @@
 // CRUD наград. Перенесено из LoyaltyPage.tsx (этап 6) дословно.
 import { useState } from 'react'
+import { BASE_STAMP_KC, stampKcFor, thresholdFor } from '../../../lib/loyaltyRules'
+import { num } from '../../../utils/money'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
 import type { Reward, RewardInput } from '../fetch/loyalty'
@@ -19,7 +21,15 @@ const EMPTY_REWARD: RewardInput = {
 
 // ── CRUD наград ──
 
-export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onChanged: () => void }) {
+export function RewardsSection({
+  cardYear,
+  rewards,
+  onChanged,
+}: {
+  cardYear: number
+  rewards: Reward[]
+  onChanged: () => void
+}) {
   const [draft, setDraft] = useState<RewardInput>(EMPTY_REWARD)
   const [busy, setBusy] = useState(false)
 
@@ -38,12 +48,17 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
   return (
     <div className={'mb-6'}>
       <h3 className={'text-2xl font-bold mb-3'}>Odměny (stupně bitchcard)</h3>
+      <p className={'mb-3 text-sm text-ink-soft'}>
+        V roce {cardYear} je nálepka za každých {num(stampKcFor(cardYear))} Kč.
+        {cardYear < 2027 && ` Od 1. 1. 2027 za každých ${num(stampKcFor(2027))} Kč, přepne se samo.`}
+      </p>
       <TableWrapper>
         <table className={'w-full text-left min-w-[620px]'}>
           <thead>
             <tr>
               <Cell title={'Název'} asHeader />
-              <Cell title={'Práh Kč'} asHeader />
+              <Cell title={'Nálepek'} asHeader />
+              <Cell title={`Práh Kč ${cardYear}`} asHeader />
               <Cell title={'Sleva'} asHeader />
               <Cell title={'Aktivní'} asHeader />
               <Cell title={''} asHeader />
@@ -53,7 +68,8 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
             {rewards.map((r) => (
               <tr key={r.documentId} className={'hover:bg-surface-hover'}>
                 <Cell title={r.title} className={!r.active ? 'line-through opacity-50' : ''} />
-                <Cell title={String(r.thresholdKc)} />
+                <Cell title={String(r.thresholdKc / BASE_STAMP_KC)} />
+                <Cell title={num(thresholdFor(r.thresholdKc, cardYear))} />
                 <Cell title={DISCOUNT_LABEL(r)} className={'text-brand'} />
                 <td className={'p-4 border-b border-line-soft'}>
                   <button
@@ -92,9 +108,9 @@ export function RewardsSection({ rewards, onChanged }: { rewards: Reward[]; onCh
         />
         <input
           className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-28'}
-          placeholder={'Práh Kč'}
-          value={draft.thresholdKc || ''}
-          onChange={(e) => setDraft({ ...draft, thresholdKc: Number(e.target.value.replace(/\D/g, '')) })}
+          placeholder={'Počet nálepek'}
+          value={draft.thresholdKc / BASE_STAMP_KC || ''}
+          onChange={(e) => setDraft({ ...draft, thresholdKc: Number(e.target.value.replace(/\D/g, '')) * BASE_STAMP_KC })}
         />
         <select
           className={'border border-line-btn rounded-lg px-2 py-2 text-sm'}

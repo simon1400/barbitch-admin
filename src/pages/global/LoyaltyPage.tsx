@@ -30,6 +30,7 @@ import { REASON_LABELS, fmtDate, fmtDay, PAGE_SIZE } from './loyalty/format'
 import { ManualAdjustment } from './loyalty/ManualAdjustment'
 import { MetricsSection } from './loyalty/MetricsSection'
 import { RewardsSection } from './loyalty/RewardsSection'
+import { thresholdFor } from '../../lib/loyaltyRules'
 
 import { kc } from '../../utils/money'
 import { RefreshButton } from '../../components/RefreshButton'
@@ -240,7 +241,7 @@ export default function LoyaltyPage() {
 
           {tab === 'rewards' && (
             <>
-              <RewardsSection rewards={rewards} onChanged={() => refresh(['metrics'])} />
+              <RewardsSection cardYear={cardYear} rewards={rewards} onChanged={() => refresh(['metrics'])} />
 
               <div className={'mb-6'}>
                 <div className={'mb-3 flex items-center justify-between gap-3 flex-wrap'}>
@@ -291,7 +292,7 @@ export default function LoyaltyPage() {
                               )}
                             </td>
                             <Cell
-                              title={`${r.reward?.title || '—'} (od ${r.reward?.thresholdKc ?? '?'} Kč)`}
+                              title={`${r.reward?.title || '—'} (od ${r.reward ? thresholdFor(r.reward.thresholdKc, r.cardYear) : '?'} Kč)`}
                             />
                             <Cell title={r.code || '—'} className={'font-mono text-brand'} />
                             <Cell title={fmtDay(r.expiresAt)} />

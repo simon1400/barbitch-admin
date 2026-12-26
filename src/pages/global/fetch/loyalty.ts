@@ -6,6 +6,7 @@ import { fetchAllPagesStrapi as fetchAllPages, getJson, sendJson } from '../../.
 
 import { getSession } from '../../../services/auth'
 
+import { stampKcFor, thresholdFor } from '../../../lib/loyaltyRules'
 import { clientSearchFilters, type ClientSearchHit } from '../../../lib/clientSearch'
 
 
@@ -96,7 +97,7 @@ export async function fetchLoyaltyAccounts(cardYear: number): Promise<LoyaltyAcc
     acc.transactions.push(tx)
   }
   const accounts = [...byClient.values()]
-  for (const acc of accounts) acc.stamps = Math.floor(acc.balanceKc / 1000)
+  for (const acc of accounts) acc.stamps = Math.floor(acc.balanceKc / stampKcFor(cardYear))
   accounts.sort((a, b) => b.balanceKc - a.balanceKc)
   return accounts
 }
@@ -258,7 +259,7 @@ export async function fetchLoyaltyMetrics(cardYear: number): Promise<LoyaltyMetr
     if (!tier) {
       tier = {
         title: r.reward?.title || '—',
-        thresholdKc: r.reward?.thresholdKc ?? 0,
+        thresholdKc: thresholdFor(r.reward?.thresholdKc ?? 0, cardYear),
         available: 0,
         used: 0,
         expired: 0,

@@ -1,6 +1,7 @@
 // Метрики программы лояльности. Перенесено из LoyaltyPage.tsx (этап 6) дословно.
 import { useMemo } from 'react'
 import { kc, num } from '../../../utils/money'
+import { thresholdFor } from '../../../lib/loyaltyRules'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
 import type { LoyaltyAccount, LoyaltyMetrics, Reward } from '../fetch/loyalty'
@@ -37,8 +38,11 @@ export function MetricsSection({
   rewards: Reward[]
 }) {
   const minThreshold = useMemo(
-    () => (rewards.length ? Math.min(...rewards.map((r) => r.thresholdKc)) : 0),
-    [rewards],
+    () =>
+      rewards.length && metrics
+        ? thresholdFor(Math.min(...rewards.map((r) => r.thresholdKc)), metrics.cardYear)
+        : 0,
+    [rewards, metrics],
   )
   const withEnoughBalance = useMemo(
     () => (minThreshold ? accounts.filter((a) => a.balanceKc >= minThreshold).length : 0),
