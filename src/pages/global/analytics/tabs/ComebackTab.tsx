@@ -12,6 +12,8 @@ import {
   type ComebackReport,
   type ComebackRow,
 } from '../fetch/comebackReminders'
+import { CONVERSION_DAYS } from '../fetch/conversion'
+import { Pagination } from '../../../../components/Pagination'
 import { RefreshButton } from '../../../../components/RefreshButton'
 import { badgePosCls, badgeWarnCls, cardCls, tabPillCls } from '../../../../ui/kit'
 
@@ -25,6 +27,7 @@ type TabKey = (typeof TABS)[number]['key']
 const UNSUB_PAGE = '/email-campaign?tab=odhlaseni'
 
 const PAGE = 20
+const DAYS_PAGE = 14
 
 // белая карточка вкладки — как была у StatSection до s335
 const tabCardCls = `${cardCls} px-6 pt-[18px] pb-5 mb-3.5`
@@ -51,10 +54,12 @@ const Card = ({
 )
 
 const DayBars = ({ days }: { days: ComebackDay[] }) => {
+  const [page, setPage] = useState(1)
+  // шкала общая для всех страниц — иначе полоски разных страниц не сравнить
   const max = days.reduce((m, d) => Math.max(m, d.sent), 0) || 1
   return (
     <div className={'flex flex-col gap-2'}>
-      {days.map((d) => (
+      {days.slice((page - 1) * DAYS_PAGE, page * DAYS_PAGE).map((d) => (
         <div key={d.day} className={'flex items-center gap-3'}>
           <span className={'text-xs text-ink-soft w-20 shrink-0'}>{fmtDay(d.day)}</span>
           <div className={'flex-1 bg-line-soft rounded h-5 overflow-hidden'}>
@@ -70,6 +75,7 @@ const DayBars = ({ days }: { days: ComebackDay[] }) => {
           </span>
         </div>
       ))}
+      <Pagination page={page} total={days.length} pageSize={DAYS_PAGE} onPage={setPage} unit={'dní s odesláním'} />
     </div>
   )
 }
@@ -227,9 +233,9 @@ export default function ComebackTab() {
         <Card label={'E-mailů celkem'} value={String(t.sent)} hint={`klientů: ${t.clients}`} />
         <Card label={'Za 7 dní'} value={String(t.last7)} />
         <Card
-          label={'Objednaly se po e-mailu'}
+          label={`Objednaly se do ${CONVERSION_DAYS} dnů`}
           value={String(t.converted)}
-          hint={`${t.convRate}% příjemkyň`}
+          hint={`${String(t.convRate).replace('.', ',')} % příjemkyň`}
           accent={'text-pos'}
         />
         <Card
@@ -304,7 +310,7 @@ export default function ComebackTab() {
             </button>
           )}
           <p className={'mt-3 text-xs text-ink-faint'}>
-            „Objednala se“ = klientka má aktivní rezervaci vytvořenou po e-mailu. Přiřazení je přibližné — počítá se každá nová rezervace bez ohledu na kanál.
+            „Objednala se“ = klientka si vytvořila rezervaci do {CONVERSION_DAYS} dnů po e-mailu. Přiřazení je přibližné — počítá se každá nová rezervace bez ohledu na kanál.
           </p>
         </section>
       )}

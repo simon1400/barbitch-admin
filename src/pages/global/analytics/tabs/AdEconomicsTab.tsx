@@ -29,6 +29,8 @@ import { fetchAdEconomics, type AdEconomics } from '../fetch/adEconomics'
 const START = '2026-09-19'
 // плитки стоят прямо на фоне страницы — серая tileCls с ним сливается
 const whiteTileCls = `${cardCls} px-4 py-[13px]`
+/** Вычитаемая сумма; ноль — без минуса («-0 Kč»). */
+const minusKc = (v: number) => kc(Math.round(v) ? -v : 0)
 type Preset = '30' | 'month' | 'prev' | 'all' | 'custom'
 const PRESETS: [Preset, string][] = [
   ['30', '30 dní'],
@@ -104,6 +106,11 @@ export default function AdEconomicsTab() {
 
   const t = data?.totals
   const p = data?.prev?.totals
+  // s362: «zůstává 45 %» — это доля салона (≈60 %) уже без DPH и материалов; показываем все шаги
+  const split = t && t.dph !== undefined && t.materials !== undefined && t.revenue > 0
+    ? { salon: t.margin + t.dph + t.materials, dph: t.dph, materials: t.materials }
+    : null
+  const share = (v: number) => pctText(t && t.revenue > 0 ? (v / t.revenue) * 100 : null)
   const s = data?.settings
   const missing = data ? (['google', 'meta'] as const).filter((k) => data.freshness[k].missing > 0) : []
 
@@ -196,10 +203,17 @@ export default function AdEconomicsTab() {
                   ['Tržby z reklamy', kc(t.revenue), ''],
                   ['z toho opakované návštěvy nových klientek', kc(t.repeatDone + t.repeatActive), 'sub'],
                   ['z toho ještě v kalendáři', kc(t.revenueActive + t.repeatActive), 'sub'],
-                  [`Zůstává salonu${t.marginPct != null ? `, ${pctText(t.marginPct)}` : ''}`, kc(t.margin), ''],
-                  ['Výdaje na reklamu', kc(-t.spend), ''],
+                  ...(split
+                    ? [
+                        [`Podíl salonu po odečtení podílu masterů, ${share(split.salon)}`, kc(split.salon), ''],
+                        [`DPH z plateb kartou, ${share(split.dph)}`, minusKc(split.dph), 'sub'],
+                        [`Materiál, ${share(split.materials)}`, minusKc(split.materials), 'sub'],
+                      ]
+                    : []),
+                  [`Zůstává salonu${split ? ' po DPH a materiálu' : ''}${t.marginPct != null ? `, ${pctText(t.marginPct)}` : ''}`, kc(t.margin), ''],
+                  ['Výdaje na reklamu', minusKc(t.spend), ''],
                   ['Výsledek bez honorářů', signedKc(t.result), t.result < 0 ? 'neg' : 'pos'],
-                  ['Agentura a ostatní marketing', kc(-data.fees.total), ''],
+                  ['Agentura a ostatní marketing', minusKc(data.fees.total), ''],
                   ['Výsledek s honoráři', signedKc(t.resultWithFees), t.resultWithFees < 0 ? 'neg' : 'pos'],
                 ] as [string, string, '' | 'sub' | 'neg' | 'pos'][]
               ).map(([label, value, kind]) => (

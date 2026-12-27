@@ -3,7 +3,7 @@ import { Cell } from '../../../dashboard/components/Cell'
 import { StatSection } from '../../components/StatSection'
 import { TableWrapper } from '../../components/TableWrapper'
 import { Pagination } from '../../../../components/Pagination'
-import { getSleepingCandidates, buildCsv, type SleepingClient } from '../fetch/sleepingClients'
+import { getSleepingCandidates, buildCsv, canMail, type SleepingClient } from '../fetch/sleepingClients'
 import {
   buildLastSentMap,
   daysAwayLabel,
@@ -49,7 +49,7 @@ export default function SleepingTab() {
         fetchCampaignLogs().catch(() => []),
       ])
       setAll(clients)
-      setLastSent(buildLastSentMap(logs))
+      setLastSent(buildLastSentMap(logs, clients))
       setCampaigns(await getCampaignResults(logs).catch(() => []))
     } catch {
       setError('Nepodařilo se načíst data')
@@ -91,7 +91,7 @@ export default function SleepingTab() {
     setPage(1)
   }, [minDays, maxDays, minVisits])
 
-  const emailableRows = useMemo(() => rows.filter((r) => r.email), [rows])
+  const emailableRows = useMemo(() => rows.filter(canMail), [rows])
   const allEmailableChecked =
     emailableRows.length > 0 && emailableRows.every((r) => visibleSelected.has(r.customerId))
 
@@ -118,7 +118,7 @@ export default function SleepingTab() {
   const selectedRecipients: CampaignRecipient[] = useMemo(
     () =>
       rows
-        .filter((r) => visibleSelected.has(r.customerId) && r.email)
+        .filter((r) => visibleSelected.has(r.customerId) && canMail(r))
         .map((r) => ({
           customerId: r.customerId,
           email: r.email,
@@ -197,14 +197,14 @@ export default function SleepingTab() {
           </label>
         </div>
         <span className="text-xs text-ink-faint">
-          Klienti bez budoucí rezervace · peníze = součet cen uskutečněných návštěv
+          Klienti bez budoucí rezervace · e-mail jen těm, kdo u nás byli během posledního roku · peníze = součet cen uskutečněných návštěv
         </span>
       </div>
 
       {campaigns.length > 0 && (
         <StatSection title="Výsledky kampaní" id="campaign-results" defaultOpen>
           <p className="text-xs text-ink-faint mb-4">
-            „Objednali se“ = příjemce má aktivní rezervaci s datem PO odeslání e-mailu (v okamžiku odeslání žádnou budoucí rezervaci neměl — rezervace tedy přišla po kampani). No-show se nepočítá.
+            „Objednali se“ = příjemce si vytvořil rezervaci do 30 dnů po odeslání e-mailu. Zrušené rezervace a no-show se nepočítají. Jen e-maily odeslané z této stránky; hromadné kampaně mají výsledky na stránce „Email kampaň“.
           </p>
           <TableWrapper>
             <table className="w-full text-left min-w-[620px]">

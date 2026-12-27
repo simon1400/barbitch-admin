@@ -62,26 +62,6 @@ const templates: Record<string, TemplateConfig> = {
     variables: [],
     exampleJson: NO_VARS_EXAMPLE,
   },
-  'birthday-discount': {
-    name: 'Narozeninová sleva',
-    title: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
-    subject: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
-    variables: ['name', 'discount', 'validUntil'],
-    exampleJson: JSON.stringify([
-      {
-        "email": "example1@email.com",
-        "variables": {
-          "name": "Jana",
-        }
-      },
-      {
-        "email": "example2@email.com",
-        "variables": {
-          "name": "Petra",
-        }
-      }
-    ], null, 2)
-  },
 }
 
 const EmailCampaignPage = () => {
@@ -90,8 +70,9 @@ const EmailCampaignPage = () => {
     () => TAB_PARAM[new URLSearchParams(window.location.search).get('tab') || ''] || 'campaigns',
   )
   const [mode, setMode] = useState<CampaignMode>('personalized')
-  const [template, setTemplate] = useState('birthday-discount')
-  const [subject, setSubject] = useState(templates['birthday-discount'].subject)
+  // шаблон выбирают явно: предвыбранное старое письмо легко отправить случайно (s362)
+  const [template, setTemplate] = useState('')
+  const [subject, setSubject] = useState('')
   const [recipientsJson, setRecipientsJson] = useState('')
   const [bulkEmails, setBulkEmails] = useState('')
   const [loading, setLoading] = useState(false)
@@ -99,10 +80,10 @@ const EmailCampaignPage = () => {
 
   // Update subject when template changes
   useEffect(() => {
-    setSubject(templates[template].subject)
+    setSubject(templates[template]?.subject ?? '')
   }, [template])
 
-  const currentTemplate = templates[template]
+  const currentTemplate: TemplateConfig | undefined = templates[template]
 
   const handleSendEmails = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -248,6 +229,7 @@ const EmailCampaignPage = () => {
                   required
                   className="w-full px-4 py-3 border border-line-btn rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                 >
+                  <option value="" disabled>Vyberte šablonu…</option>
                   {Object.entries(templates).map(([key, config]) => (
                     <option key={key} value={key}>{config.name}</option>
                   ))}
@@ -269,7 +251,7 @@ const EmailCampaignPage = () => {
                   onChange={(e) => setSubject(e.target.value)}
                   required
                   className="w-full px-4 py-3 border border-line-btn rounded-lg text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
-                  placeholder="Všechno nejlepší k narozeninám!"
+                  placeholder="Předmět se vyplní po výběru šablony"
                 />
                 <p className="text-sm text-ink-soft mt-1">
                   Automaticky vyplněno ze šablony, můžete upravit
@@ -289,19 +271,27 @@ const EmailCampaignPage = () => {
                     required
                     rows={12}
                     className="w-full px-4 py-3 border border-line-btn rounded-lg text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all font-mono text-sm"
-                    placeholder={currentTemplate.exampleJson}
+                    placeholder={currentTemplate?.exampleJson ?? NO_VARS_EXAMPLE}
                   />
                   <details className="mt-2">
                     <summary className="text-sm text-ink-muted cursor-pointer hover:text-ink">
                       Zobrazit příklad JSON formátu
                     </summary>
                     <pre className="mt-2 p-3 bg-line-soft rounded text-xs overflow-x-auto">
-{currentTemplate.exampleJson}
+{currentTemplate?.exampleJson ?? NO_VARS_EXAMPLE}
                     </pre>
                   </details>
-                  <p className="text-sm text-ink-soft mt-2">
-                    Pro šablonu "{currentTemplate.name}" používejte proměnné: <strong>{currentTemplate.variables.join(', ')}</strong>
-                  </p>
+                  {currentTemplate && (
+                    <p className="text-sm text-ink-soft mt-2">
+                      {currentTemplate.variables.length > 0 ? (
+                        <>
+                          Pro šablonu „{currentTemplate.name}“ používejte proměnné: <strong>{currentTemplate.variables.join(', ')}</strong>
+                        </>
+                      ) : (
+                        <>Šablona „{currentTemplate.name}“ nemá proměnné, stačí e-maily.</>
+                      )}
+                    </p>
+                  )}
                 </div>
               )}
 

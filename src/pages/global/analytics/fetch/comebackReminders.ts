@@ -1,4 +1,5 @@
 import { fmtCsDate, ymdPrague } from '../../../../utils/date'
+import { CONVERSION_DAYS } from './conversion'
 import { fetchAllPagesStrapi } from '../../../../lib/strapiRest'
 import {
   fetchOptOuts,
@@ -35,7 +36,7 @@ interface ConvBooking {
 
 export interface ComebackRow extends ComebackLog {
   optedOut: boolean
-  /** бронь, созданная ПОСЛЕ письма (атрибуция конверсии, приблизительная) */
+  /** бронь, созданная в первые CONVERSION_DAYS дней после письма (атрибуция конверсии, приблизительная) */
   bookedDate: string | null
   bookedAt: string | null
 }
@@ -115,9 +116,11 @@ export const getComebackReport = async (force = false): Promise<ComebackReport> 
 
   const rows: ComebackRow[] = logs.map((l) => {
     const sentDay = dayKeyPrague(l.sentAt)
+    // без срока (до s362) письму засчитывались и брони через 2–4 месяца
+    const until = Date.parse(l.sentAt) + CONVERSION_DAYS * 86400000
     // бронь создана позже письма И визит не в прошлом относительно письма
     const hit = (byClient.get(l.clientDocId) || []).find(
-      (b) => b.createdAt > l.sentAt && b.date >= sentDay,
+      (b) => b.createdAt > l.sentAt && Date.parse(b.createdAt) < until && b.date >= sentDay,
     )
     return {
       ...l,

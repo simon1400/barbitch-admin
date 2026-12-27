@@ -4,10 +4,9 @@ import { authHeaders } from '../../../lib/authHeaders'
 
 import { Axios } from '../../../lib/api'
 import { getMonthRange } from '../../../utils/getMonthRange'
-import {
-  bookingServiceTitle,
-  normalizeTitle,
-} from '../components/shiftClose/helpers'
+import { bookingServiceTitle } from '../components/shiftClose/helpers'
+import { fetchCatalogServices } from '../catalog/fetch/bookingCatalog'
+import { groupProcedures, type CatalogRef, type ProcedureCategory, type ProcedureRecord } from './proceduresGroups'
 
 interface ServiceProvidedData {
   staffSalaries: string
@@ -20,7 +19,7 @@ interface ServiceProvidedData {
   } | null
   // Записи чекаута из календаря (D2) оффера не имеют — услуга живёт в снапшоте брони
   booking: {
-    services: { title?: string }[] | null
+    services: { title?: string; serviceDocId?: string | null }[] | null
   } | null
 }
 
@@ -33,14 +32,8 @@ const NO_SERVICE = 'Bez služby'
 // все процедуры схлопывались в одну строку «Bez služby». Явный Bearer (паттерн
 // shiftClose.ts, s153) возвращает booking.services в ответ.
 
-export interface ProcedureStats {
-  name: string
-  count: number
-  totalRevenue: number
-}
-
 export interface ProceduresStatsResult {
-  procedures: ProcedureStats[]
+  categories: ProcedureCategory[]
   totalCount: number
   totalRevenue: number
 }
@@ -73,12 +66,18 @@ export const getProceduresStats = async (month: number, year: number): Promise<P
   )
 
   try {
-    const data: ServiceProvidedData[] = await Axios.get(
-      `/api/services-provided?${query}`,
-      { headers: authHeaders() },
-    )
+    const [data, catalog] = await Promise.all([
+      Axios.get(`/api/services-provided?${query}`, {
+        headers: authHeaders(),
+      }) as unknown as Promise<ServiceProvidedData[]>,
+      // Без каталога цифры всё равно показываем — просто одной группой «Ostatní».
+      fetchCatalogServices().catch((error): CatalogRef[] => {
+        console.error('Error fetching service catalog:', error)
+        return []
+      }),
+    ])
 
-    const proceduresMap = new Map<string, ProcedureStats>()
+    const records: ProcedureRecord[] = []
     let totalCount = 0
     let totalRevenue = 0
 
@@ -87,10 +86,6 @@ export const getProceduresStats = async (month: number, year: number): Promise<P
       // (~6000 исторических записей) → заглушка.
       const title =
         bookingServiceTitle(item.booking) || item.offer?.title || NO_SERVICE
-      // Названия из брони и из легаси-офферов различаются регистром/пробелами
-      // вокруг «+» и префиксом «Юниор » → группируем по нормализованному ключу,
-      // показываем первое встреченное «человеческое» написание.
-      const key = normalizeTitle(title) || NO_SERVICE
       const revenue =
         parseMoney(item.staffSalaries) +
         parseMoney(item.salonSalaries) +
@@ -99,30 +94,22 @@ export const getProceduresStats = async (month: number, year: number): Promise<P
       totalCount += 1
       totalRevenue += revenue
 
-      if (!proceduresMap.has(key)) {
-        proceduresMap.set(key, {
-          name: title,
-          count: 0,
-          totalRevenue: 0,
-        })
-      }
-
-      const stats = proceduresMap.get(key)!
-      stats.count += 1
-      stats.totalRevenue += revenue
+      records.push({
+        title,
+        serviceDocId: item.booking?.services?.[0]?.serviceDocId,
+        revenue,
+      })
     })
 
-    const procedures = Array.from(proceduresMap.values())
-
     return {
-      procedures,
+      categories: groupProcedures(records, catalog),
       totalCount,
       totalRevenue,
     }
   } catch (error) {
     console.error('Error fetching procedures stats:', error)
     return {
-      procedures: [],
+      categories: [],
       totalCount: 0,
       totalRevenue: 0,
     }

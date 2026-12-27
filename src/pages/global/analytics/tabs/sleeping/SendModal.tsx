@@ -1,5 +1,6 @@
 // Модалка отправки рассылки. Перенесено из SleepingTab.tsx (этап 6) дословно.
 import { useMemo, useState } from 'react'
+import { skippedSummary } from '../../../../../lib/campaignApi'
 import {
   CAMPAIGN_TEMPLATES,
   daysSinceIso,
@@ -72,7 +73,10 @@ export function SendModal({
       const res = await sendBulkEmail(templateKey, subject, toSend, extras)
       // лог пишем ПОСЛЕ успешной отправки — иначе «защита от дублей» заблокирует ретрай
       try {
-        await saveCampaignLog(templateKey, subject, toSend, filters)
+        // только те, кому письмо ушло: отписанные и недоставленные «Psáno» не получают (s362)
+        const sent = new Set((res.sentEmails ?? res.acceptedEmails).map((e) => e.trim().toLowerCase()))
+        const written = toSend.filter((r) => sent.has(r.email.trim().toLowerCase()))
+        if (written.length) await saveCampaignLog(templateKey, subject, written, filters)
       } catch {
         setSendError('E-maily jsou odeslané, ale záznam se neuložil — sloupec „Psáno“ se neaktualizuje')
       }
@@ -106,6 +110,7 @@ export function SendModal({
             >
               Odesláno {result.successful} z {result.total}
               {result.failed > 0 && ` · nedoručeno: ${result.failed}`}
+              {skippedSummary(result.skipped) && ` · vynecháno – ${skippedSummary(result.skipped)}`}
             </div>
             {sendError && <div className="text-sm text-neg mb-4">{sendError}</div>}
             <button

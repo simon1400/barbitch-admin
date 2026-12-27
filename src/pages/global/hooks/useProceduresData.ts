@@ -4,7 +4,7 @@ import { getProceduresStats, type ProceduresStatsResult } from '../fetch/procedu
 
 export const useProceduresData = (month: number, year: number) => {
   const [data, setData] = useState<ProceduresStatsResult>({
-    procedures: [],
+    categories: [],
     totalCount: 0,
     totalRevenue: 0,
   })

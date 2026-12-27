@@ -111,6 +111,8 @@ export interface MirrorClient {
   name: string
   phone: string
   email: string
+  /** рассылка не уйдёт: чёрный список / отписалась (старый сервер поле не отдаёт → '') */
+  stop: '' | 'blacklist' | 'optout'
 }
 
 interface CompactClients {
@@ -125,6 +127,7 @@ export const fetchMirrorClients = async (): Promise<MirrorClient[]> => {
     name: r[1] ?? '',
     phone: r[2] ?? '',
     email: r[3] ?? '',
+    stop: (r[4] ?? '') as MirrorClient['stop'],
   }))
 }
 

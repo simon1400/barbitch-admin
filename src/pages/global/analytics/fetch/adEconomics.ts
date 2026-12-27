@@ -25,6 +25,9 @@ export interface AdFigures {
   /** брони с меткой + повторные визиты, вместе с календарём */
   revenue: number
   margin: number
+  /** вычтено из доли салона; доля салона = margin + dph + materials (нет у старого сервера) */
+  dph?: number
+  materials?: number
   result: number
   /** PNO, %: только состоявшиеся → + календарь → + повторные (главный) */
   pnoDone: number | null

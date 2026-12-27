@@ -32,6 +32,8 @@ export interface CampaignSendResult {
   skipped: CampaignSkipped
   skippedDetail: Array<{ email: string; reason: string }>
   acceptedEmails: string[]
+  /** кому письмо реально ушло (s323) */
+  sentEmails?: string[]
   requireConsent: boolean
 }
 

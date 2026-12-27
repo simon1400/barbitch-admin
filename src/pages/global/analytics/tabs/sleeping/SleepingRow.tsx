@@ -4,7 +4,7 @@ import { memo } from 'react'
 import { Cell } from '../../../../dashboard/components/Cell'
 import { kcNum } from '../../../../../utils/money'
 import { daysSinceIso, type SentInfo } from '../../fetch/emailCampaign'
-import type { SleepingClient } from '../../fetch/sleepingClients'
+import { canMail, type SleepingClient } from '../../fetch/sleepingClients'
 import { fmtDate, fmtDateTime } from './format'
 
 // Строка таблицы спящих. memo + стабильный onToggle: клик по одному чекбоксу
@@ -27,14 +27,17 @@ export const SleepingRow = memo(function SleepingRow({
           type="checkbox"
           checked={checked}
           onChange={() => onToggle(r.customerId)}
-          disabled={!r.email}
+          disabled={!canMail(r)}
           className="w-4 h-4 accent-pink-600 cursor-pointer disabled:opacity-30"
-          title={r.email ? r.email : 'Bez e-mailu'}
+          title={
+            r.optOut ? 'Odhlášená z e-mailů' : r.email && r.tooOld ? 'Naposledy před více než rokem – nepíšeme' : r.email || 'Bez e-mailu'
+          }
         />
       </td>
       <td className="p-4 border-b border-line-soft">
         <span className="block font-sans text-sm font-medium text-ink">{r.name}</span>
         {r.email && <span className="text-xs text-ink-faint">{r.email}</span>}
+        {r.optOut && <span className="block text-xs font-semibold text-warn">odhlášená z e-mailů</span>}
       </td>
       <Cell title={r.phone || '—'} />
       <Cell title={String(r.visits)} />

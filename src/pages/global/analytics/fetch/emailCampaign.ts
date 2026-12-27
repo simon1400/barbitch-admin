@@ -3,6 +3,8 @@ import { fetchAllPagesAxios } from '../../../../lib/strapiPaginate'
 import { Axios } from '../../../../lib/api'
 import { sendCampaign } from '../../../../lib/campaignApi'
 import type { CampaignSendResult } from '../../../../lib/campaignApi'
+import { fetchMirrorClients } from '../../../../lib/mirror'
+import { CONVERSION_DAYS } from './conversion'
 import { getEventsHistory, isActive, isAttended, todayStr } from './eventsHistory'
 
 // Отправка win-back кампаний из таба «Спящие» + лог рассылок.
@@ -39,15 +41,6 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     subject: 'Chybíte nám! Máme pro vás slevu 💕',
     extras: [
       { key: 'discount', label: 'Sleva (text v e-mailu)', defaultValue: '20 %' },
-      { key: 'validUntil', label: 'Platí do', defaultValue: plusDays(30) },
-    ],
-  },
-  {
-    key: 'birthday-discount',
-    name: 'Narozeninová sleva',
-    subject: 'Slavíme 1 rok - Vaše exkluzivní sleva 30%!',
-    extras: [
-      { key: 'discount', label: 'Sleva', defaultValue: '30%' },
       { key: 'validUntil', label: 'Platí do', defaultValue: plusDays(30) },
     ],
   },
@@ -90,6 +83,7 @@ export interface CampaignLog {
   createdAt: string // ISO — момент отправки
   template: string
   subject: string
+  source: string // 'sleeping' — отсюда; 'scheduled' — «Email kampaň»
   count: number
   recipients: CampaignRecipient[]
   filters: CampaignFilters | null // null у старых кампаний (поля ещё не было)
@@ -102,8 +96,8 @@ export const fetchCampaignLogs = async (): Promise<CampaignLog[]> => {
   // «Invalid key filters». Не терять ВЕСЬ лог (защита от дублей!), а ретраить без него.
   let withFilters = true
   const buildQuery = (page: number) => {
-    const fields = ['template', 'subject', 'count', 'recipients', 'createdAt']
-    if (withFilters) fields.splice(4, 0, 'filters')
+    const fields = ['template', 'subject', 'count', 'recipients', 'source', 'createdAt']
+    if (withFilters) fields.splice(5, 0, 'filters')
     return strapiQuery(
       {
         fields,
@@ -135,6 +129,7 @@ export const fetchCampaignLogs = async (): Promise<CampaignLog[]> => {
       createdAt: String(log.createdAt ?? ''),
       template: String(log.template ?? ''),
       subject: String(log.subject ?? ''),
+      source: String(log.source ?? ''),
       count: Number(log.count) || 0,
       recipients: (Array.isArray(log.recipients) ? log.recipients : []) as CampaignRecipient[],
       filters:
@@ -146,15 +141,31 @@ export const fetchCampaignLogs = async (): Promise<CampaignLog[]> => {
   return logs
 }
 
-// customerId → последняя отправка (по всем кампаниям)
-export const buildLastSentMap = (logs: CampaignLog[]): Map<string, SentInfo> => {
+const mailKey = (email: string | undefined): string => (email ?? '').trim().toLowerCase()
+
+// customerId → последняя отправка (по всем кампаниям).
+// 🟥 s362: сверять по одному customerId нельзя — рассылки «Email kampaň» пишут в журнал
+// documentId карточки, а в аналитике ключ старых клиенток — noonaCustomerId. Из-за этого
+// защита от повторных писем не видела декабрьские рассылки. Общее у них — адрес.
+export const buildLastSentMap = (
+  logs: CampaignLog[],
+  clients: { customerId: string; email: string }[],
+): Map<string, SentInfo> => {
   const map = new Map<string, SentInfo>()
+  const byMail = new Map<string, SentInfo>()
   // logs отсортированы desc → берём первую встреченную (самую свежую)
   for (const log of logs) {
     for (const r of log.recipients) {
-      if (!r.customerId || map.has(r.customerId)) continue
-      map.set(r.customerId, { lastSentAt: log.createdAt, template: log.template })
+      const info = { lastSentAt: log.createdAt, template: log.template }
+      const mail = mailKey(r.email)
+      if (mail && !byMail.has(mail)) byMail.set(mail, info)
+      if (r.customerId && !map.has(r.customerId)) map.set(r.customerId, info)
     }
+  }
+  for (const c of clients) {
+    const sent = byMail.get(mailKey(c.email))
+    const known = map.get(c.customerId)
+    if (sent && (!known || sent.lastSentAt > known.lastSentAt)) map.set(c.customerId, sent)
   }
   return map
 }
@@ -204,8 +215,9 @@ export const daysSinceIso = (iso: string): number =>
   Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)
 
 // ─── Конверсия кампаний: кто из получателей реально записался ПОСЛЕ отправки ──
-// Спящие на момент отправки НЕ имели будущей брони → любая активная запись
-// с датой ПОЗЖЕ дня отправки гарантированно создана после письма.
+// s362: считаются брони, СОЗДАННЫЕ в первые CONVERSION_DAYS дней после письма. Раньше
+// брали любую бронь с датой позже отправки, без срока: и сделанные до письма, и через полгода.
+// Только письма отсюда; рассылки «Email kampaň» считает сервер на своей странице.
 
 interface CampaignConversion {
   customerId: string
@@ -229,13 +241,21 @@ export interface CampaignResult {
 
 export const getCampaignResults = async (logs: CampaignLog[]): Promise<CampaignResult[]> => {
   if (!logs.length) return []
-  const events = await getEventsHistory()
+  const sleepingLogs = logs.filter((l) => l.source === 'sleeping')
+  if (!sleepingLogs.length) return []
+  const [events, clients] = await Promise.all([getEventsHistory(), fetchMirrorClients()])
+  // у одной почты бывает несколько карточек — бронь могла лечь на любую
+  const keysByMail = new Map<string, string[]>()
+  for (const c of clients) {
+    const mail = mailKey(c.email)
+    if (mail) keysByMail.set(mail, [...(keysByMail.get(mail) ?? []), c.customer])
+  }
   const today = todayStr()
 
   // По клиентам: активные брони (для поиска записи после отправки) + та же
   // статистика визитов, что в основной таблице спящих (visits/lastVisit/spent)
   interface CustStats {
-    activeDates: string[] // не cancelled и не noshow, включая будущие
+    bookings: { date: string; createdAt: number }[] // не cancelled и не noshow, включая будущие
     visits: number
     lastVisit: string
     spent: number
@@ -245,10 +265,10 @@ export const getCampaignResults = async (logs: CampaignLog[]): Promise<CampaignR
     if (!e.customer || !isActive(e)) continue
     let s = byCustomer.get(e.customer)
     if (!s) {
-      s = { activeDates: [], visits: 0, lastVisit: '', spent: 0 }
+      s = { bookings: [], visits: 0, lastVisit: '', spent: 0 }
       byCustomer.set(e.customer, s)
     }
-    if (e.status !== 'noshow') s.activeDates.push(e.date)
+    if (e.status !== 'noshow') s.bookings.push({ date: e.date, createdAt: Date.parse(e.createdAt) })
     if (e.date <= today && isAttended(e)) {
       s.visits++
       s.spent += e.price
@@ -264,26 +284,29 @@ export const getCampaignResults = async (logs: CampaignLog[]): Promise<CampaignR
     return Math.floor((now - new Date(y, m - 1, d).getTime()) / msDay)
   }
 
-  return logs.map((log) => {
-    const sentDate = log.createdAt.slice(0, 10)
+  return sleepingLogs.map((log) => {
+    const sentAt = Date.parse(log.createdAt)
+    const until = sentAt + CONVERSION_DAYS * msDay
     const converted: CampaignConversion[] = []
     for (const r of log.recipients) {
-      if (!r.customerId) continue
-      const stats = byCustomer.get(r.customerId)
-      const after = (stats?.activeDates ?? [])
-        .filter((d) => d > sentDate)
-        .sort((a, b) => (a < b ? -1 : 1))
-      if (!after.length) continue
+      const keys = new Set([r.customerId, ...(keysByMail.get(mailKey(r.email)) ?? [])])
+      const cards = [...keys].map((k) => byCustomer.get(k)).filter((s) => s !== undefined)
+      const [first] = cards
+        .flatMap((s) => s.bookings)
+        .filter((b) => b.createdAt >= sentAt && b.createdAt < until)
+        .sort((a, b) => a.createdAt - b.createdAt)
+      if (!first) continue
+      const lastVisit = cards.reduce((a, s) => (s.lastVisit > a ? s.lastVisit : a), '')
       converted.push({
         customerId: r.customerId,
         name: r.name,
         email: r.email,
-        bookingDate: after[0],
-        attended: after[0] <= today,
-        visits: stats?.visits ?? 0,
-        lastVisit: stats?.lastVisit ?? '',
-        daysSince: daysSinceDate(stats?.lastVisit ?? ''),
-        spent: Math.round(stats?.spent ?? 0),
+        bookingDate: first.date,
+        attended: first.date <= today,
+        visits: cards.reduce((a, s) => a + s.visits, 0),
+        lastVisit,
+        daysSince: daysSinceDate(lastVisit),
+        spent: Math.round(cards.reduce((a, s) => a + s.spent, 0)),
       })
     }
     return {

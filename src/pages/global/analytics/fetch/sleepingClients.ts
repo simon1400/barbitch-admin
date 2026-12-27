@@ -11,11 +11,19 @@ import {
 // own-booking фаза 4: контакты из НАШЕЙ коллекции client (зеркало Noona customers +
 // клиенты движка), визиты/деньги/последний мастер считаем из истории броней.
 
+/** Решение владельца 27.12.2026: не была больше года — не пишем. Как SEGMENT_MAX_DAYS у плановых рассылок (strapi, scheduled.ts). */
+const MAX_MAIL_DAYS = 365
+
+/** Можно ли выбрать клиентку для письма. */
+export const canMail = (c: SleepingClient): boolean => Boolean(c.email) && !c.optOut && !c.tooOld
+
 export interface SleepingClient {
   customerId: string
   name: string
   phone: string // '+420739505998' или ''
   email: string
+  optOut?: boolean // отписалась от рассылок — письмо сервер не отправит
+  tooOld?: boolean // не была больше MAX_MAIL_DAYS — письма не шлём
   visits: number
   lastVisit: string // 'YYYY-MM-DD'
   daysSince: number
@@ -30,11 +38,13 @@ export const getSleepingCandidates = async (force = false): Promise<SleepingClie
     fetchMirrorClients(),
     fetchEmployeeNames(),
   ])
-  const customers = mirrorClients.map((c) => ({
+  // чёрный список звать обратно незачем (s362)
+  const customers = mirrorClients.filter((c) => c.stop !== 'blacklist').map((c) => ({
     id: c.customer,
     name: c.name,
     email: c.email || '',
     phone: c.phone || '',
+    optOut: c.stop === 'optout',
   }))
   const today = todayStr()
 
@@ -82,6 +92,8 @@ export const getSleepingCandidates = async (force = false): Promise<SleepingClie
       name: c.name || '—',
       phone: c.phone,
       email: c.email,
+      optOut: c.optOut,
+      tooOld: daysSince > MAX_MAIL_DAYS,
       visits: acc.visits,
       lastVisit: acc.lastVisit,
       daysSince,
