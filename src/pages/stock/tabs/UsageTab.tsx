@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom'
 
 import { errMsg } from '../../../lib/errMsg'
 import { kc } from '../../../utils/money'
-import { cardCls, cardTitleCls, hintCls, iconBtnCls, tileCls, tileLabelCls, tileSubCls, tileValueCls } from '../../../ui/kit'
+import { cardCls, cardTitleCls, hintCls, iconBtnCls, tileOnPageCls, tileLabelCls, tileSubCls, tileValueCls } from '../../../ui/kit'
 import { fetchStockReport, type StockReport, type UsageRow } from '../fetch/stock'
 import { smallCls } from '../stockText'
 
@@ -94,17 +94,17 @@ export default function UsageTab({ reloadKey }: { reloadKey: number }) {
 
       {showPrices && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-usage-money>
-          <div className={tileCls}>
+          <div className={tileOnPageCls}>
             <div className={tileLabelCls}>Nakoupeno (odhad)</div>
             <div className={tileValueCls}>{kc(t.inValue ?? 0)}</div>
             <div className={tileSubCls}>přišlo × cena balení</div>
           </div>
-          <div className={tileCls}>
+          <div className={tileOnPageCls}>
             <div className={tileLabelCls}>Spotřebováno (odhad)</div>
             <div className={tileValueCls}>{kc(t.usedValue ?? 0)}</div>
             <div className={tileSubCls}>spotřeba × cena balení</div>
           </div>
-          <div className={tileCls} data-usage-paid>
+          <div className={tileOnPageCls} data-usage-paid>
             <div className={tileLabelCls}>Zaplaceno za objednávky</div>
             <div className={tileValueCls}>{kc(t.paid ?? 0)}</div>
             <div className={tileSubCls}>

@@ -102,6 +102,9 @@ export const tileGeomCls = 'rounded-[10px] px-4 py-[13px]'
 /** Плитка-показатель (нейтральная). */
 export const tileCls = `${tileGeomCls} bg-surface-tile`
 
+/** Плитка-показатель, которая стоит прямо на фоне страницы, не в карточке: серая tileCls с ним сливается (s363). */
+export const tileOnPageCls = `${cardCls} px-4 py-[13px]`
+
 /** Плитка-показатель (розовый акцент). */
 export const tileAccentCls = `${tileGeomCls} bg-brand-tint border border-brand-line`
 

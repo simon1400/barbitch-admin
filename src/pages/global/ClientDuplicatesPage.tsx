@@ -23,10 +23,11 @@ import {
   pageShellCls,
   pillCls,
   rowInputCls,
-  tileCls,
+  tileOnPageCls,
   tileLabelCls,
   tileValueCls,
   tileValueNegCls,
+  toolbarCardCls,
 } from '../../ui/kit'
 import { Pagination } from '../../components/Pagination'
 import { OwnerProtection } from './components/OwnerProtection'
@@ -544,7 +545,7 @@ const ClientDuplicatesPage = () => {
               { label: 'Mezery v blacklistu', value: s.blacklistConflicts, warn: s.blacklistConflicts > 0 },
               { label: 'S budoucími rezervacemi', value: s.withFutureBookings },
             ].map((card) => (
-              <div key={card.label} className={tileCls}>
+              <div key={card.label} className={tileOnPageCls}>
                 <div className={tileLabelCls}>{card.label}</div>
                 <div className={card.warn ? tileValueNegCls : tileValueCls}>{card.value}</div>
               </div>
@@ -552,16 +553,18 @@ const ClientDuplicatesPage = () => {
           </div>
         )}
 
-        <div className={'mb-4 flex flex-wrap items-center gap-2'}>
+        <div className={toolbarCardCls}>
+          <div className={'flex flex-wrap items-center gap-2'}>
           {tabBtn('strong', 'Jisté', data?.stats.strongGroups)}
           {tabBtn('weak', 'Pravděpodobné', data?.stats.weakGroups)}
           {tabBtn('conflicts', '⚠ Blacklist', data?.stats.blacklistConflicts)}
           {tabBtn('ignored', 'Skryté', data?.stats.ignoredGroups)}
+          </div>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={'Hledat: jméno / e-mail / telefon'}
-            className={inputCls + ' ml-auto w-64'}
+            className={inputCls + ' w-72 max-w-full'}
           />
         </div>
 

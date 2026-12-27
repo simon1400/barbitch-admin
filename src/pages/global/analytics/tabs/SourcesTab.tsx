@@ -19,7 +19,7 @@ import {
   inputCls,
   mutedCls,
   pillCls,
-  tileCls,
+  tileOnPageCls,
   tileLabelCls,
   tileSubCls,
   tileValueCls,
@@ -212,24 +212,24 @@ export default function SourcesTab() {
       {t && data && (
         <div className={loading ? 'opacity-60 transition-opacity' : ''}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3.5">
-            <div className={tileCls} data-tile="bookings">
+            <div className={tileOnPageCls} data-tile="bookings">
               <div className={tileLabelCls}>Rezervací</div>
               <div className={tileValueCls}>{t.bookings}</div>
               <div className={tileSubCls}>
                 web {t.site} · administrátorka {t.admin}
               </div>
             </div>
-            <div className={tileCls} data-tile="new">
+            <div className={tileOnPageCls} data-tile="new">
               <div className={tileLabelCls}>Noví klienti</div>
               <div className={tileValueCls}>{t.newClients}</div>
               <div className={tileSubCls}>{pct(t.newClients, t.bookings)} rezervací</div>
             </div>
-            <div className={tileCls} data-tile="revenue">
+            <div className={tileOnPageCls} data-tile="revenue">
               <div className={tileLabelCls}>Tržby uskutečněných</div>
               <div className={tileValueCls}>{kc(t.revenue)}</div>
               <div className={tileSubCls}>podle cen rezervací</div>
             </div>
-            <div className={tileCls} data-tile="coverage">
+            <div className={tileOnPageCls} data-tile="coverage">
               <div className={tileLabelCls}>Zdroj zaznamenán</div>
               <div className={tileValueCls}>{pct(t.siteWithSource, t.site)}</div>
               <div className={tileSubCls}>

@@ -1,6 +1,7 @@
 // Цифровые аккаунты кабинета. Перенесено из LoyaltyPage.tsx (этап 6) дословно.
 import { useMemo, useState } from 'react'
 import { Pagination } from '../../../components/Pagination'
+import { cardPadCls, cardTitleCls, inputCls } from '../../../ui/kit'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
 import type { CabinetAccount } from '../fetch/loyalty'
@@ -28,18 +29,18 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
   const paged = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page])
 
   return (
-    <div className={'mb-6'}>
+    <div className={cardPadCls}>
       <div className={'flex flex-wrap items-center justify-between gap-2 mb-3'}>
-        <h3 className={'text-2xl font-bold'}>Digitální klientské účty</h3>
+        <h2 className={cardTitleCls}>Digitální klientské účty</h2>
         <div className={'flex flex-wrap items-center gap-2'}>
-          <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
+          <span className={'px-3 py-1.5 rounded-lg bg-surface-tile text-sm'}>
             Registrováno: <b>{accounts.length}</b>
           </span>
-          <span className={'px-3 py-1.5 rounded-lg bg-white shadow-sm text-sm'}>
+          <span className={'px-3 py-1.5 rounded-lg bg-surface-tile text-sm'}>
             Přihlásilo se: <b>{loggedIn}</b>
           </span>
           <input
-            className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-56'}
+            className={`${inputCls} w-56`}
             placeholder={'Hledat: jméno / e-mail / telefon'}
             value={query}
             onChange={(e) => {
@@ -74,7 +75,7 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
                   <Cell title={a.email || '—'} className={'text-ink-muted'} />
                   <Cell title={a.phone || '—'} className={'text-ink-muted'} />
                   <Cell title={fmtDate(a.emailVerifiedAt)} />
-                  <td className={'p-4 border-b border-line-soft'}>
+                  <td className={'px-3 py-[10px] border-b border-line-soft text-[13.5px] font-semibold'}>
                     {a.cabinetLastLoginAt ? (
                       <span className={'text-emerald-700'}>{fmtDate(a.cabinetLastLoginAt)}</span>
                     ) : (
@@ -91,7 +92,7 @@ export function CabinetSection({ accounts }: { accounts: CabinetAccount[] }) {
           </table>
         </TableWrapper>
       )}
-      <Pagination page={page} total={filtered.length} pageSize={PAGE_SIZE} onPage={setPage} unit={'operací'} />
+      <Pagination page={page} total={filtered.length} pageSize={PAGE_SIZE} onPage={setPage} unit={'účtů'} />
       <p className={'mt-3 text-xs text-ink-soft'}>
         „Registrován“ = klient potvrdil e-mail a založil si digitální účet. „Poslední přihlášení“ je prázdné, pokud účet existuje, ale klient se zatím nepřihlásil.
       </p>

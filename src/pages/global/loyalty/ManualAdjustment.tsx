@@ -1,5 +1,6 @@
 // Ручная корректировка баланса. Перенесено из LoyaltyPage.tsx (этап 6) дословно.
 import { useRef, useState } from 'react'
+import { btnPinkCls, cardPadCls, cardTitleCls, inputCls } from '../../../ui/kit'
 import type { ClientHit } from '../fetch/loyalty'
 import { createManualTransaction, searchLoyaltyClients } from '../fetch/loyalty'
 
@@ -56,12 +57,12 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
   }
 
   return (
-    <div className={'bg-white shadow-md rounded-xl p-4 mb-6'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Ruční úprava ± Kč</h3>
+    <div className={cardPadCls}>
+      <h2 className={`${cardTitleCls} mb-3`}>Ruční úprava ± Kč</h2>
       <div className={'flex flex-col gap-2 md:flex-row md:items-start'}>
         <div className={'relative md:w-72'}>
           <input
-            className={'w-full border border-line-btn rounded-lg px-3 py-2 text-sm'}
+            className={`${inputCls} w-full`}
             placeholder={'Klient: jméno / e-mail / telefon'}
             value={selected ? selected.name : query}
             onChange={(e) => onQuery(e.target.value)}
@@ -90,13 +91,13 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
           )}
         </div>
         <input
-          className={'border border-line-btn rounded-lg px-3 py-2 text-sm md:w-32'}
+          className={`${inputCls} md:w-32`}
           placeholder={'±Kč (např. -500)'}
           value={delta}
           onChange={(e) => setDelta(e.target.value.replace(/[^\d-]/g, ''))}
         />
         <input
-          className={'border border-line-btn rounded-lg px-3 py-2 text-sm flex-1'}
+          className={`${inputCls} flex-1`}
           placeholder={'Komentář (povinný)'}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
@@ -106,7 +107,7 @@ export function ManualAdjustment({ cardYear, onDone }: { cardYear: number; onDon
           disabled={busy || !selected || !Number(delta) || !comment.trim()}
           onClick={submit}
           className={
-            'px-4 py-2 rounded-lg text-sm font-medium text-white bg-brand disabled:opacity-40'
+            btnPinkCls
           }
         >
           {busy ? 'Zapisuji…' : 'Zapsat'}

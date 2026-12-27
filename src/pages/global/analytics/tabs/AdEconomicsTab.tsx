@@ -11,6 +11,7 @@ import {
   mutedCls,
   pillCls,
   tileLabelCls,
+  tileOnPageCls,
   tileSubCls,
   tileValueBaseCls,
   tileValueCls,
@@ -27,8 +28,6 @@ import { PLATFORM_LABEL, kcOrDash, pctText, resultCls, signedKc } from '../ads/s
 import { fetchAdEconomics, type AdEconomics } from '../fetch/adEconomics'
 
 const START = '2026-09-19'
-// плитки стоят прямо на фоне страницы — серая tileCls с ним сливается
-const whiteTileCls = `${cardCls} px-4 py-[13px]`
 /** Вычитаемая сумма; ноль — без минуса («-0 Kč»). */
 const minusKc = (v: number) => kc(Math.round(v) ? -v : 0)
 type Preset = '30' | 'month' | 'prev' | 'all' | 'custom'
@@ -164,24 +163,24 @@ export default function AdEconomicsTab() {
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-3.5">
-            <div className={whiteTileCls} data-tile="result">
+            <div className={tileOnPageCls} data-tile="result">
               <div className={tileLabelCls}>Návratnost</div>
               <div className={`${tileValueBaseCls} ${resultCls(t.result)}`}>{signedKc(t.result)}</div>
               <div className={tileSubCls}>{p ? `bylo ${signedKc(p.result)}` : 'marže minus reklama'}</div>
             </div>
-            <div className={whiteTileCls} data-tile="pno">
+            <div className={tileOnPageCls} data-tile="pno">
               <div className={tileLabelCls}>PNO</div>
               <div className={tileValueCls}>{pctText(t.pno)}</div>
               <div className={tileSubCls}>
                 {p ? `bylo ${pctText(p.pno)} · ` : ''}cíl {s.targetFrom}–{s.targetTo} %
               </div>
             </div>
-            <div className={whiteTileCls} data-tile="spend">
+            <div className={tileOnPageCls} data-tile="spend">
               <div className={tileLabelCls}>Výdaje</div>
               <div className={tileValueCls}>{kc(t.spend)}</div>
               <div className={tileSubCls}>{p ? `bylo ${kc(p.spend)}` : `Google ${kc(data.platforms.google.spend)} · Meta ${kc(data.platforms.meta.spend)}`}</div>
             </div>
-            <div className={whiteTileCls} data-tile="new">
+            <div className={tileOnPageCls} data-tile="new">
               <div className={tileLabelCls}>Nové klientky</div>
               <div className={tileValueCls}>{num(t.newClients)}</div>
               <div className={tileSubCls}>

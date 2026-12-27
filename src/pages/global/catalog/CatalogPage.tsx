@@ -9,7 +9,7 @@
 
 import { errMsg } from '../../../lib/errMsg'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { cardCls, cardTitleCls, colHeadCls, labelCls } from '../../../ui/kit'
+import { cardCls, cardTitleCls, colHeadCls, iconBtnCls, labelCls } from '../../../ui/kit'
 import { palette } from '../../../ui/palette'
 import type {
   CatalogModifier,
@@ -31,6 +31,7 @@ import type { EditorState } from './parts/model'
 import { LIST_GRID, MODIFIER_GRID, VARIANT_GRID, btnNeutralCls, btnPinkCls, inputCls, kickerCls, rowInputCls } from './parts/styles'
 import { AddDashedBtn, AllowRow, CountBadge, MoveArrows, RemoveBtn, SectionCard, SuffixInput, Toggle } from './parts/ui'
 import { RefreshButton } from '../../../components/RefreshButton'
+import { PencilIcon } from '../../upsell/components/icons'
 
 
 
@@ -704,7 +705,7 @@ const CatalogPage = () => {
               <CountBadge n={items.length} />
             </div>
             <div className="overflow-x-auto">
-              <div className="min-w-[700px]">
+              <div className="min-w-[686px]">
                 <div
                   className="grid gap-3 items-center pb-[7px] border-b border-line"
                   style={{ gridTemplateColumns: LIST_GRID }}
@@ -763,10 +764,12 @@ const CatalogPage = () => {
                       <span className="text-right">
                         <button
                           type="button"
-                          className="inline-block px-3.5 py-[7px] rounded-lg border border-line-btn bg-white text-ink-body text-[12.5px] font-bold whitespace-nowrap transition-all duration-150 cursor-pointer hover:border-brand hover:text-brand"
+                          className={`${iconBtnCls} hover:!border-brand hover:!text-brand`}
                           onClick={() => openEditor(s)}
+                          aria-label={`Upravit: ${s.title}`}
+                          title="Upravit"
                         >
-                          Upravit
+                          <PencilIcon />
                         </button>
                       </span>
                     </div>

@@ -68,7 +68,7 @@ export interface VoucherConfirmationInput {
   attachPdfSum?: number
 }
 
-// Письмо «voucher zaplacen» покупателю. Раньше страница «Potvrzení voucheru»
+// Письмо «voucher zaplacen» покупателю. Раньше страница «Vouchery»
 // POST-ила прямо на barbitch.cz/api/send-confirmation-voucher, а тот роут был
 // открыт в интернет без авторизации (s181, п. 1.3). Теперь тот же путь, что у
 // рассылок: сюда → Strapi (JWT владельца) → client-роут с серверным секретом.

@@ -9,7 +9,7 @@ import {
   btnDangerCls,
   mutedCls,
   selectCls,
-  tileCls,
+  tileOnPageCls,
   tileLabelCls,
   tileValueCls,
   toolbarCardCls,
@@ -156,7 +156,7 @@ export default function CorrectionsTab() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-3.5">
         {KIND_ORDER.map((k) => (
-          <div key={k} className={tileCls}>
+          <div key={k} className={tileOnPageCls}>
             <div className={tileLabelCls}>{CORRECTION_KINDS[k].label}</div>
             <div className={tileValueCls} data-total={k}>
               {sumLabel({ kind: k, sum: totals[k] })}

@@ -2,7 +2,9 @@
 // Seznam vidí vedení, vrátit peníze (Comgate refund) může jen majitel.
 import { ApiError, makeApiFetch } from '../../lib/apiFetch'
 import { API_URL } from '../../lib/config'
+import { sendVoucherConfirmation } from '../../lib/campaignApi'
 import { getToken } from '../../services/auth'
+import { ymdPrague } from '../../utils/date'
 
 export type CardPaymentStatus = 'pending' | 'paid' | 'cancelled' | 'refunded'
 
@@ -72,6 +74,31 @@ export const fetchCardPayments = async (
 export const refundCardPayment = async (id: string, expectAmount?: number): Promise<void> => {
   await api('POST', `/voucher-payments/${encodeURIComponent(id)}/refund`, { expectAmount: expectAmount ?? null })
 }
+
+/** Platnost = 6 měsíců od zaplacení, „dd.MM.yyyy“ (zrcadlo validUntilOf ve voucher-payments-core.ts). */
+export const voucherValidUntil = (paidAt: string): string => {
+  const [y, m, d] = ymdPrague(paidAt).split('-').map(Number)
+  const lastDay = new Date(Date.UTC(y, m + 6, 0)).getUTCDate()
+  const target = new Date(Date.UTC(y, m - 1 + 6, Math.min(d, lastDay)))
+  return target.toISOString().slice(0, 10).split('-').reverse().join('.')
+}
+
+/** PDF e-mailem jde znovu poslat jen k zaplacenému, nevyužitému voucheru (tištěné mají vlastní frontu). */
+export const canResendPdf = (p: CardPayment): boolean =>
+  p.status === 'paid' && Boolean(p.paidAt) && !p.voucherUsed && (!p.delivery || p.delivery === 'email')
+
+/** Stejný e-mail s PDF jako po zaplacení; server u platby sám doplní „e-mail odešel“. */
+export const resendVoucherPdf = (p: CardPayment, email: string): Promise<void> =>
+  sendVoucherConfirmation({
+    email,
+    // v objednávkách z webu může být místo jména e-mail — do oslovení nepatří
+    buyerName: p.buyerName.includes('@') ? '' : p.buyerName,
+    recipientName: p.forName || '-',
+    voucherId: p.idVoucher,
+    validUntil: voucherValidUntil(p.paidAt || p.createdAt),
+    serviceName: p.serviceName || undefined,
+    attachPdfSum: p.price,
+  })
 
 // ── s329 / s331: tištěné vouchery ─────────────────────────────────────────────────────
 /** email = PDF e-mailem; ostatní = tištěný + doprava; handover = předán hned v salonu (jen salon) */

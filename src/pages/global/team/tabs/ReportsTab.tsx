@@ -18,7 +18,7 @@ import {
   labelCls,
   pillCls,
   selectCls,
-  tileCls,
+  tileOnPageCls,
   tileLabelCls,
   tileSubCls,
   tileValueCls,
@@ -245,7 +245,7 @@ export default function ReportsTab() {
 
 function Tile({ label, value, sub, warn }: { label: string; value: string; sub: string; warn?: boolean }) {
   return (
-    <div className={tileCls}>
+    <div className={tileOnPageCls}>
       <div className={tileLabelCls}>{label}</div>
       <div className={`${tileValueCls} ${warn ? '!text-warn' : ''}`}>{value}</div>
       <div className={tileSubCls}>{sub}</div>

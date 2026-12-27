@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { kc, num } from '../../../utils/money'
 import { thresholdFor } from '../../../lib/loyaltyRules'
+import { cardPadCls, cardTitleCls, tileCls, tileLabelCls, tileSubCls, tileValueCls } from '../../../ui/kit'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
 import type { LoyaltyAccount, LoyaltyMetrics, Reward } from '../fetch/loyalty'
@@ -20,10 +21,10 @@ function StatTile({
   sub?: string
 }) {
   return (
-    <div className={'bg-white shadow-md rounded-xl p-4 flex flex-col gap-1'}>
-      <span className={'text-xs text-ink-soft'}>{label}</span>
-      <span className={'text-2xl font-bold'}>{value}</span>
-      {sub && <span className={'text-xs text-ink-faint'}>{sub}</span>}
+    <div className={tileCls}>
+      <div className={tileLabelCls}>{label}</div>
+      <div className={tileValueCls}>{value}</div>
+      {sub && <div className={tileSubCls}>{sub}</div>}
     </div>
   )
 }
@@ -54,8 +55,8 @@ export function MetricsSection({
     metrics
 
   return (
-    <div className={'mb-8'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Metriky programu ({metrics.cardYear})</h3>
+    <div className={cardPadCls}>
+      <h2 className={`${cardTitleCls} mb-3`}>Metriky programu ({metrics.cardYear})</h2>
 
       <p className={'text-sm font-semibold text-ink-muted mb-2'}>Dosah</p>
       <div className={'grid grid-cols-2 md:grid-cols-4 gap-3 mb-5'}>

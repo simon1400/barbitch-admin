@@ -6,7 +6,7 @@ import { todayDate } from '../../utils/date'
 import { Pagination } from '../../components/Pagination'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { h1Cls, kickerCls, pageShellCls } from '../../ui/kit'
+import { cardPadCls, cardTitleCls, h1Cls, inputCls, kickerCls, pageShellCls } from '../../ui/kit'
 import { Cell } from '../dashboard/components/Cell'
 import { OwnerProtection } from './components/OwnerProtection'
 import { TableWrapper } from './components/TableWrapper'
@@ -243,11 +243,11 @@ export default function LoyaltyPage() {
             <>
               <RewardsSection cardYear={cardYear} rewards={rewards} onChanged={() => refresh(['metrics'])} />
 
-              <div className={'mb-6'}>
+              <div className={cardPadCls}>
                 <div className={'mb-3 flex items-center justify-between gap-3 flex-wrap'}>
-                  <h3 className={'text-2xl font-bold'}>Aktivní odměny (lze uplatnit)</h3>
+                  <h2 className={cardTitleCls}>Aktivní odměny (lze uplatnit)</h2>
                   <input
-                    className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-64'}
+                    className={`${inputCls} w-64`}
                     placeholder={'Hledat: jméno / e-mail / telefon / kód'}
                     value={redSearch}
                     onChange={(e) => {
@@ -279,16 +279,16 @@ export default function LoyaltyPage() {
                         {pagedRedemptions.map((r) => (
                           <tr key={r.documentId} className={'hover:bg-surface-hover'}>
                             <Cell title={r.client?.name || '—'} />
-                            <td className={'p-4 border-b border-line-soft'}>
+                            <td className={'px-3 py-[10px] border-b border-line-soft text-[13.5px] font-semibold'}>
                               {r.client?.email || r.client?.phone ? (
-                                <span className={'block font-sans text-sm text-ink'}>
+                                <span className={'block text-ink'}>
                                   {r.client?.email && <span className={'block'}>{r.client.email}</span>}
                                   {r.client?.phone && (
                                     <span className={'block text-ink-soft'}>{r.client.phone}</span>
                                   )}
                                 </span>
                               ) : (
-                                <span className={'block font-sans text-sm text-ink-faint'}>—</span>
+                                <span className={'block text-ink-faint'}>—</span>
                               )}
                             </td>
                             <Cell
@@ -296,7 +296,7 @@ export default function LoyaltyPage() {
                             />
                             <Cell title={r.code || '—'} className={'font-mono text-brand'} />
                             <Cell title={fmtDay(r.expiresAt)} />
-                            <td className={'p-4 border-b border-line-soft'}>
+                            <td className={'px-3 py-[10px] border-b border-line-soft text-[13.5px] font-semibold'}>
                               <button
                                 type={'button'}
                                 disabled={busy}
@@ -318,11 +318,11 @@ export default function LoyaltyPage() {
           )}
 
           {tab === 'accounts' && (
-            <>
-              <div className={'mb-2 flex items-center justify-between'}>
-                <h3 className={'text-2xl font-bold'}>Účty ({cardYear})</h3>
+            <div className={cardPadCls}>
+              <div className={'mb-3 flex items-center justify-between gap-3 flex-wrap'}>
+                <h2 className={cardTitleCls}>Účty ({cardYear})</h2>
                 <input
-                  className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-64'}
+                  className={`${inputCls} w-64`}
                   placeholder={'Hledat: jméno / e-mail'}
                   value={search}
                   onChange={(e) => {
@@ -343,8 +343,8 @@ export default function LoyaltyPage() {
                         <Cell title={'Naspořeno'} asHeader />
                         <Cell title={'Nálepky'} asHeader />
                         <Cell title={'Návštěv'} asHeader />
-                        <Cell title={'Přihlášení do účtu'} asHeader />
-                        <Cell title={'Poslední transakce'} asHeader />
+                        <Cell title={'Přihlášení'} asHeader />
+                        <Cell title={'Poslední pohyb'} asHeader />
                       </tr>
                     </thead>
                     <tbody>
@@ -397,7 +397,7 @@ export default function LoyaltyPage() {
                 </TableWrapper>
               )}
               <Pagination page={accPage} total={filtered.length} pageSize={PAGE_SIZE} onPage={setAccPage} unit={'účtů'} />
-            </>
+            </div>
           )}
       </div>
     </OwnerProtection>

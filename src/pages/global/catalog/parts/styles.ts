@@ -28,6 +28,6 @@ export const btnPinkCls =
   'rounded-lg border-0 bg-brand text-white text-[14px] font-extrabold whitespace-nowrap shadow-brand-lg transition-colors hover:bg-brand-hover disabled:opacity-60'
 
 // grid-шаблоны (inline style — точные minmax из макета)
-export const LIST_GRID = 'minmax(170px,1.6fr) 84px 74px 128px minmax(130px,1fr) 118px'
+export const LIST_GRID = 'minmax(170px,1.6fr) 84px 74px 128px minmax(130px,1fr) 40px'
 export const VARIANT_GRID = '22px minmax(120px,1.3fr) 72px 72px minmax(90px,1fr) 30px'
 export const MODIFIER_GRID = '22px minmax(110px,1.4fr) 72px 72px 84px minmax(80px,1fr) 30px'

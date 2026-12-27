@@ -335,7 +335,7 @@ export default function TodayPage() {
           loading={first}
           hideOk
           okText="Všechna potvrzení za týden odešla"
-          link={{ to: '/voucher-confirmation', label: 'Potvrzení voucheru' }}
+          link={{ to: '/voucher-confirmation', label: 'Vouchery' }}
         >
           {/* s329: бумажные — напечатать и передать / отправить (блок «Tištěné vouchery» в модуле) */}
           {paper.length > 0 && <div className={smallCls}>Tištěné — vytisknout a předat / odeslat:</div>}
@@ -352,7 +352,7 @@ export default function TodayPage() {
             </TodayRow>
           ))}
           {/* s325: оплаченные картой на сайте получают письмо сами — сюда попадают только те, где оно не ушло */}
-          {paid.length > 0 && <div className={smallCls}>Zaplaceno za 7 dní, potvrzení samo neodešlo — pošlete ho:</div>}
+          {paid.length > 0 && <div className={smallCls}>Zaplaceno za 7 dní, zkontrolujte, že e-mail přišel:</div>}
           {paid.map((v) => (
             <TodayRow key={v.documentId} to="/voucher-confirmation" aside={<b className="text-ink">{kc(v.sum)}</b>}>
               <b className="text-ink">{v.name.trim()}</b>

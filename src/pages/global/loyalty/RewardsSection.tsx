@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { BASE_STAMP_KC, stampKcFor, thresholdFor } from '../../../lib/loyaltyRules'
 import { num } from '../../../utils/money'
+import { btnPinkCls, cardPadCls, cardTitleCls, inputCls, selectCls } from '../../../ui/kit'
 import { Cell } from '../../dashboard/components/Cell'
 import { TableWrapper } from '../components/TableWrapper'
 import type { Reward, RewardInput } from '../fetch/loyalty'
@@ -46,8 +47,8 @@ export function RewardsSection({
   }
 
   return (
-    <div className={'mb-6'}>
-      <h3 className={'text-2xl font-bold mb-3'}>Odměny (stupně bitchcard)</h3>
+    <div className={cardPadCls}>
+      <h2 className={`${cardTitleCls} mb-3`}>Odměny (stupně bitchcard)</h2>
       <p className={'mb-3 text-sm text-ink-soft'}>
         V roce {cardYear} je nálepka za každých {num(stampKcFor(cardYear))} Kč.
         {cardYear < 2027 && ` Od 1. 1. 2027 za každých ${num(stampKcFor(2027))} Kč, přepne se samo.`}
@@ -71,7 +72,7 @@ export function RewardsSection({
                 <Cell title={String(r.thresholdKc / BASE_STAMP_KC)} />
                 <Cell title={num(thresholdFor(r.thresholdKc, cardYear))} />
                 <Cell title={DISCOUNT_LABEL(r)} className={'text-brand'} />
-                <td className={'p-4 border-b border-line-soft'}>
+                <td className={'px-3 py-[10px] border-b border-line-soft text-[13.5px] font-semibold'}>
                   <button
                     type={'button'}
                     disabled={busy}
@@ -81,7 +82,7 @@ export function RewardsSection({
                     {r.active ? 'ANO' : 'NE'}
                   </button>
                 </td>
-                <td className={'p-4 border-b border-line-soft'}>
+                <td className={'px-3 py-[10px] border-b border-line-soft text-[13.5px] font-semibold'}>
                   <button
                     type={'button'}
                     disabled={busy}
@@ -101,19 +102,19 @@ export function RewardsSection({
       </TableWrapper>
       <div className={'mt-3 flex flex-wrap gap-2 items-center'}>
         <input
-          className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-44'}
+          className={`${inputCls} w-44`}
           placeholder={'Název'}
           value={draft.title}
           onChange={(e) => setDraft({ ...draft, title: e.target.value })}
         />
         <input
-          className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-28'}
+          className={`${inputCls} w-28`}
           placeholder={'Počet nálepek'}
           value={draft.thresholdKc / BASE_STAMP_KC || ''}
           onChange={(e) => setDraft({ ...draft, thresholdKc: Number(e.target.value.replace(/\D/g, '')) * BASE_STAMP_KC })}
         />
         <select
-          className={'border border-line-btn rounded-lg px-2 py-2 text-sm'}
+          className={selectCls}
           value={draft.discountType}
           onChange={(e) => setDraft({ ...draft, discountType: e.target.value as Reward['discountType'] })}
         >
@@ -121,7 +122,7 @@ export function RewardsSection({
           <option value={'fixed'}>Kč sleva</option>
         </select>
         <input
-          className={'border border-line-btn rounded-lg px-3 py-2 text-sm w-28'}
+          className={`${inputCls} w-28`}
           placeholder={draft.discountType === 'percent' ? '%' : 'Kč'}
           value={draft.discountValue || ''}
           onChange={(e) => setDraft({ ...draft, discountValue: Number(e.target.value.replace(/\D/g, '')) })}
@@ -129,7 +130,7 @@ export function RewardsSection({
         <button
           type={'button'}
           disabled={busy || !draft.title.trim() || !draft.thresholdKc || !draft.discountValue}
-          className={'px-4 py-2 rounded-lg text-sm font-medium text-white bg-brand disabled:opacity-40'}
+          className={btnPinkCls}
           onClick={() =>
             save(async () => {
               await createReward({ ...draft, order: rewards.length + 1 })

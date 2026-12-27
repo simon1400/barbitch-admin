@@ -13,12 +13,21 @@ import {
   badgePosCls,
   badgeWarnCls,
   btnDangerCls,
+  btnNeutralCls,
   cardPadCls,
   cardTitleCls,
   hintCls,
   mutedCls,
 } from '../../ui/kit'
-import { CARD_STATUS_LABEL, DELIVERY_LABEL, fetchCardPayments, FULFILLMENT_LABEL, refundCardPayment } from './fetch'
+import {
+  canResendPdf,
+  CARD_STATUS_LABEL,
+  DELIVERY_LABEL,
+  fetchCardPayments,
+  FULFILLMENT_LABEL,
+  refundCardPayment,
+  resendVoucherPdf,
+} from './fetch'
 
 const STATUS_BADGE: Record<CardPaymentStatus, string> = {
   pending: badgeWarnCls,
@@ -45,11 +54,13 @@ const Row = ({
   isOwner,
   busy,
   onRefund,
+  onResend,
 }: {
   p: CardPayment
   isOwner: boolean
   busy: boolean
   onRefund: (p: CardPayment) => void
+  onResend: (p: CardPayment) => void
 }) => (
   <li className="border-t border-line py-3 first:border-t-0 flex flex-wrap items-start justify-between gap-3">
     <div className="min-w-0">
@@ -82,7 +93,7 @@ const Row = ({
         <div className="text-[12.5px] font-semibold text-neg mt-1">
           {p.delivery && p.delivery !== 'email'
             ? `E-mail o zaplacení neodešel${p.mailError ? ` (${p.mailError})` : ''} — „Poslat znovu“ v bloku Tištěné vouchery.`
-            : `E-mail s PDF neodešel${p.mailError ? ` (${p.mailError})` : ''} — pošlete ho formulářem níže.`}
+            : `E-mail s PDF neodešel${p.mailError ? ` (${p.mailError})` : ''} — klikněte na „Poslat e-mail znovu“.`}
         </div>
       )}
       {p.status === 'pending' && p.failReason?.startsWith('mismatch') && (
@@ -96,11 +107,18 @@ const Row = ({
         </div>
       )}
     </div>
-    {isOwner && p.canRefund && (
-      <button type="button" className={btnDangerCls} disabled={busy} onClick={() => onRefund(p)}>
-        {busy ? 'Vracím…' : 'Vrátit peníze'}
-      </button>
-    )}
+    <div className="flex flex-wrap gap-2">
+      {canResendPdf(p) && (
+        <button type="button" className={btnNeutralCls} disabled={busy} onClick={() => onResend(p)}>
+          Poslat e-mail znovu
+        </button>
+      )}
+      {isOwner && p.canRefund && (
+        <button type="button" className={btnDangerCls} disabled={busy} onClick={() => onRefund(p)}>
+          Vrátit peníze
+        </button>
+      )}
+    </div>
   </li>
 )
 
@@ -112,6 +130,7 @@ export const CardPaymentsCard = () => {
   const [loading, setLoading] = useState(false)
   const [updatedAt, setUpdatedAt] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
   const [showAll, setShowAll] = useState(false)
 
@@ -154,11 +173,30 @@ export const CardPaymentsCard = () => {
     if (!ok) return
     setBusyId(p.id)
     setError('')
+    setNotice('')
     try {
       await refundCardPayment(p.id, amount)
       await load()
     } catch (e) {
       setError(errMsg(e, 'Vrácení se nepovedlo'))
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  // Adresu jde opravit (překlep v objednávce); údaj u platby se tím nemění.
+  const resend = async (p: CardPayment) => {
+    const email = window.prompt(`Poslat PDF voucheru #${p.idVoucher} na adresu:`, p.email)?.trim()
+    if (!email) return
+    setBusyId(p.id)
+    setError('')
+    setNotice('')
+    try {
+      await resendVoucherPdf(p, email)
+      await load()
+      setNotice(`✓ E-mail s PDF voucheru #${p.idVoucher} odeslán na ${email}`)
+    } catch (e) {
+      setError(errMsg(e, 'E-mail se nepodařilo odeslat'))
     } finally {
       setBusyId('')
     }
@@ -176,7 +214,7 @@ export const CardPaymentsCard = () => {
       </div>
       <p className={`m-0 mb-2 ${hintCls}`}>
         Objednávky z webu za 90 dní. Po zaplacení se voucher sám označí jako zaplacený a klientce
-        odejde e-mail s PDF — formulář níže je jen pro převod a platbu v salonu.
+        odejde e-mail s PDF. Když nedorazí, pošlete ho znovu tlačítkem u platby.
       </p>
       {!configured && (
         <p className="m-0 mb-2 text-[13px] font-semibold text-warn">
@@ -184,11 +222,12 @@ export const CardPaymentsCard = () => {
         </p>
       )}
       {error && <p className="m-0 mb-2 text-[13px] font-semibold text-neg">{error}</p>}
+      {notice && <p className="m-0 mb-2 text-[13px] font-semibold text-pos">{notice}</p>}
       {items && visible.length === 0 && <p className={`m-0 ${mutedCls}`}>Zatím žádné platby.</p>}
       {visible.length > 0 && (
         <ul className="list-none m-0 p-0">
           {visible.map((p) => (
-            <Row key={p.id} p={p} isOwner={isOwner} busy={busyId === p.id} onRefund={refund} />
+            <Row key={p.id} p={p} isOwner={isOwner} busy={busyId === p.id} onRefund={refund} onResend={resend} />
           ))}
         </ul>
       )}
