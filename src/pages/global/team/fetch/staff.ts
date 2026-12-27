@@ -40,6 +40,8 @@ export interface StaffRow {
   position: Position | null
   /** управляющая принимает и клиенток (s249) — см. lib/worksAsMaster */
   alsoMaster: boolean
+  /** nabízí se na webu k rezervaci (s361); chybí — starý server = ano */
+  onlineBooking?: boolean
   tier: Tier
   isActive: boolean
   /** ушёл: isActive=false или «❌» в имени */
@@ -158,6 +160,8 @@ export interface StaffCard {
     noonaEmployeeId: string | null
     calendarOrder: number
     bookingPriority: number
+    /** nabízí se na webu k rezervaci (s361); chybí — starý server = ano */
+    onlineBooking?: boolean
     servicesCount: number
     hasSchedule: boolean
   }

@@ -7,23 +7,29 @@ import { EditButton, ErrorLine, Field, SectionCard } from './ui'
 const linkCls = 'font-semibold text-brand-dark underline'
 
 // Секция «Запись и календарь» (только мастер): услуги — в Каталоге, порядок колонки —
-// «Pořadí» календаря, график — модуль «График мастеров»; здесь правится приоритет.
+// «Pořadí» календаря, график — модуль «График мастеров»; здесь правятся показ на сайте
+// (s361: больничный, отпуск — мастер пропадает из онлайн-записи) и приоритет.
 export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: StaffCard) => void }) {
   const b = card.booking
   const [edit, setEdit] = useState(false)
   const [priority, setPriority] = useState(String(b.bookingPriority))
+  const online = b.onlineBooking !== false
+  const [showOnline, setShowOnline] = useState(online)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const valid = /^-?\d+$/.test(priority.trim())
-  const dirty = valid && Number(priority) !== b.bookingPriority
+  const data: Record<string, unknown> = {}
+  if (valid && Number(priority) !== b.bookingPriority) data.bookingPriority = Number(priority)
+  if (showOnline !== online) data.onlineBooking = showOnline
+  const dirty = valid && Object.keys(data).length > 0
 
   const save = async () => {
     if (!dirty || saving) return
     setSaving(true)
     setError(null)
     try {
-      onCard(await patchStaff(card.documentId, 'booking', { bookingPriority: Number(priority) }, card.updatedAt))
+      onCard(await patchStaff(card.documentId, 'booking', data, card.updatedAt))
       setEdit(false)
     } catch (e) {
       setError((e as Error).message)
@@ -40,9 +46,10 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
         !edit &&
         !card.left && (
           <EditButton
-            label="Změnit prioritu"
+            label="Upravit"
             onClick={() => {
               setPriority(String(b.bookingPriority))
+              setShowOnline(online)
               setError(null)
               setEdit(true)
             }}
@@ -51,6 +58,29 @@ export function BookingSection({ card, onCard }: { card: StaffCard; onCard: (c: 
       }
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {!edit ? (
+          <Field label="Rezervace na webu">
+            {online ? 'nabízí se' : <span className={badgeWarnCls}>nenabízí se — klientky ji na webu nevidí</span>}
+          </Field>
+        ) : (
+          <div>
+            <span className={labelCls}>Rezervace na webu</span>
+            <label className="flex items-center gap-2 text-[13.5px] font-semibold text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                name="onlineBooking"
+                checked={showOnline}
+                onChange={(e) => setShowOnline(e.target.checked)}
+                data-testid="staff-online-booking"
+              />
+              Nabízet na webu
+            </label>
+            <div className={`mt-1 ${hintCls}`}>
+              Vypněte třeba při dlouhé nemoci: zmizí z výběru na webu i z „Kdokoliv“. V kalendáři salonu zůstane a hotové rezervace se
+              nezmění — ty je potřeba přesunout ručně.
+            </div>
+          </div>
+        )}
         <Field label="Služby">
           {b.servicesCount ? `${b.servicesCount} ` : ''}
           {!b.servicesCount && <span className={badgeWarnCls}>bez služeb — na webu se neobjeví</span>}{' '}

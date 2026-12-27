@@ -138,6 +138,9 @@ function StaffListRow({ row, first }: { row: StaffRow; first: boolean }) {
           <span className="text-[12px] font-semibold text-ink-soft">{positionLabel(row.position)}</span>
           {row.position !== 'master' && worksAsMaster(row) && <span className={badgeMutedCls}>+ master</span>}
           {worksAsMaster(row) && row.tier === 'junior' && <span className={badgeMutedCls}>junior</span>}
+          {!row.left && worksAsMaster(row) && row.onlineBooking === false && (
+            <span className={badgeWarnCls}>není na webu</span>
+          )}
           {!row.published && <span className={badgeWarnCls}>nepublikovaná</span>}
         </div>
         {row.flags.length > 0 && (
