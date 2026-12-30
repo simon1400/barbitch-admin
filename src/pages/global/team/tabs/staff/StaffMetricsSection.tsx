@@ -116,7 +116,7 @@ function MetricsBody({ card }: { card: StaffCard }) {
           </Link>
         )}
         {card.position !== 'master' && (
-          <Link to="/upsell" className={linkCls}>
+          <Link to="/upsell?tab=mine" className={linkCls}>
             Dozápisy
           </Link>
         )}

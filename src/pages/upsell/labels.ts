@@ -10,9 +10,6 @@ import type {
   UpsellState,
 } from './fetch/upsellApi'
 
-/** Якорь секции «Мои дозаписи за месяц» — ссылка «Список» из полосы месяца. */
-export const MINE_SECTION_ID = 'upsell-month'
-
 export const MODE_LABEL: Record<UpsellMode, string> = { after: 'hned po', before: 'před' }
 
 export const STATE_LABEL: Record<UpsellState, string> = {
@@ -64,7 +61,7 @@ export const plural = (n: number, forms: [string, string, string]): string => {
 export const freeMastersLabel = (n: number): string =>
   `${n} ${plural(n, ['volný master', 'volní masteři', 'volných masterů'])}`
 
-/** «3 dozápisy» — подпись в полосе месяца. */
+/** «3 dozápisy» — подпись над списком за месяц. */
 export const upsellCountLabel = (n: number): string => `${n} ${plural(n, ['dozápis', 'dozápisy', 'dozápisů'])}`
 
 /** Инициалы клиента для аватара: «Tereza Nováková» → «TN». */
