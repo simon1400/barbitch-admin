@@ -29,6 +29,8 @@ import { FLAG_META, PRICE_BASIS_NOTE, type VerifyFlag, parseSaleRate } from '../
 import { KorekceCloseBlock } from './drawer/KorekceCloseBlock'
 import { PriceBasisBlock } from './drawer/PriceBasisBlock'
 import { type BasisChoice, hintForBasis } from './drawer/priceBasis'
+import { EetFormNote, EetStatusLine } from './drawer/EetNote'
+import { type EetVisitState, visitEetAmounts } from '../../lib/eet'
 import { korekceMust, outSummary, parseKc, transferSummary } from './drawer/korekce'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -77,6 +79,8 @@ type FormState = {
   korekceBase: string
   // причина ручного занижения цены (s241); пусто — ещё не выбрана
   priceBasis: BasisChoice
+  // EET: platba už je zapsaná ručně v MOJE eet
+  eetManual: boolean
 }
 
 const EMPTY_FORM: FormState = {
@@ -90,6 +94,7 @@ const EMPTY_FORM: FormState = {
   comment: '',
   korekceBase: '',
   priceBasis: '',
+  eetManual: false,
 }
 
 const isNum = (s: string) => {
@@ -119,6 +124,8 @@ export const VisitCloseSection = ({
 }) => {
   const [checkout, setCheckout] = useState<VisitCheckout | null>(null)
   const [hint, setHint] = useState<VisitCheckoutHint | null>(null)
+  // null — EET je na serveru vypnuté
+  const [eet, setEet] = useState<EetVisitState | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -139,6 +146,7 @@ export const VisitCloseSection = ({
         if (cancelled) return
         setCheckout(res.checkout)
         setHint(res.hint)
+        setEet(res.eet ?? null)
         // Галка «Interní» предзаполняется из брони (решение владельца §1а.5), но
         // остаётся правимой. Только пока визит НЕ закрыт: у закрытого источник
         // истины — сама запись, её значение подставляет форма редактирования.
@@ -153,6 +161,7 @@ export const VisitCloseSection = ({
         if (cancelled) return
         setCheckout(null)
         setHint(null)
+        setEet(null)
         onHasCheckout(false)
       })
       .finally(() => !cancelled && setLoading(false))
@@ -198,10 +207,11 @@ export const VisitCloseSection = ({
       korekceBase: checkout.korekce?.baseKc != null ? String(checkout.korekce.baseKc) : '',
       // у записей до s241 причины нет — при правке её нужно выбрать
       priceBasis: checkout.priceBasis || '',
+      eetManual: eet?.receipt?.status === 'skipped',
     })
     setError(null)
     setEditing(true)
-  }, [checkout])
+  }, [checkout, eet])
 
   const closeForm = () => {
     setEditing(false)
@@ -253,11 +263,14 @@ export const VisitCloseSection = ({
         comment: form.comment.trim() || null,
         ...(korekceOn ? { korekce: { baseKc: form.korekceBase.trim().replace(',', '.') } } : {}),
         ...(needBasis && form.priceBasis ? { priceBasis: form.priceBasis } : {}),
+        ...(eet ? { eetManual: form.eetManual } : {}),
       }
       const res = editing && checkout
         ? await engineCheckoutPatch(checkout.documentId, payload)
         : await engineCheckout(b.documentId, payload)
       setCheckout(res.checkout)
+      // odpověď nenese seznam služeb — ten se úpravou nemění
+      setEet((p) => (res.eet ? { ...p, ...res.eet } : p))
       onHasCheckout(true)
       setEditing(false)
       onOpenChange(false)
@@ -276,6 +289,7 @@ export const VisitCloseSection = ({
     try {
       await engineCheckoutDelete(checkout.documentId)
       setCheckout(null)
+      setEet((p) => (p ? { ...p, receipt: null } : p))
       setConfirmUndo(false)
       // форму сбрасываем: следующий «✓ Proběhla» должен открыться пустым,
       // а не с суммами отменённого закрытия
@@ -309,6 +323,24 @@ export const VisitCloseSection = ({
 
   // s274: vybraný voucher na konkrétní službu → nápověda pod výběrem
   const selectedServiceVoucher = vouchers.find((v) => v.documentId === form.voucherDocId && v.serviceName)
+
+  // Kolik půjde do EET — stejný výpočet jako na serveru (lib/eet.ts)
+  const selectedVoucher =
+    vouchers.find((v) => v.documentId === form.voucherDocId) ??
+    (checkout?.voucher?.documentId === form.voucherDocId ? checkout?.voucher : null)
+  const eetAmounts =
+    eet && isNum(form.staff) && isNum(form.salon)
+      ? visitEetAmounts({
+          staffSalaries: form.staff,
+          salonSalaries: form.salon,
+          internal: form.internal,
+          correction: editing ? Boolean(checkout?.korekce) : ['ok', 'same_master'].includes(hint?.korekce?.status ?? ''),
+          korekceStaffOutKc: editing ? checkout?.korekceStaffOutKc : hint?.korekceOut?.staffOutKc,
+          korekceSalonAdjKc: editing ? checkout?.korekceSalonAdjKc : hint?.korekceOut?.salonAdjKc,
+          voucher: selectedVoucher ?? null,
+          services: eet.services,
+        })
+      : null
 
   if (loading) return null
   // Ни записи, ни открытой формы — секции нет (drawer остаётся компактным)
@@ -365,6 +397,7 @@ export const VisitCloseSection = ({
                 </span>
               )}
             </div>
+            {eet && <EetStatusLine receipt={eet.receipt} />}
             {checkout.priceBasis && (
               <div className="pt-1 text-[11px] text-orange-700 dark:text-orange-300" data-basis-summary>
                 💰 Ruční cena: {PRICE_BASIS_NOTE[checkout.priceBasis]}
@@ -393,6 +426,8 @@ export const VisitCloseSection = ({
               </div>
               <p className="text-xs text-amber-700 dark:text-amber-300">
                 Záznam o provedené službě se smaže a rezervace se vrátí mezi aktivní.
+                {(eet?.receipt?.status === 'sent' || eet?.receipt?.status === 'pending') &&
+                  ` Do EET odejde storno −${kc2(eet.receipt.celkKc)}.`}
               </p>
               <div className="flex gap-2">
                 <button
@@ -574,6 +609,15 @@ export const VisitCloseSection = ({
               Interní (mistr mistrové)
             </label>
           </div>
+
+          {eet && (
+            <EetFormNote
+              next={eetAmounts}
+              receipt={editing ? eet.receipt : null}
+              manual={form.eetManual}
+              onManual={(v) => set('eetManual', v)}
+            />
+          )}
 
           {error && (
             <div className="mt-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">

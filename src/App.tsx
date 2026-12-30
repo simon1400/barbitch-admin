@@ -16,6 +16,7 @@ const EmailCampaignPage = lazy(() => import('./pages/email-campaign/EmailCampaig
 const AdministratorCabinetPage = lazy(() => import('./pages/administrator/AdministratorCabinetPage'))
 const ShiftClosePage = lazy(() => import('./pages/global/ShiftClosePage'))
 const ReviewSyncPage = lazy(() => import('./pages/global/ReviewSyncPage'))
+const EetPage = lazy(() => import('./pages/global/eet/EetPage'))
 const ErrorLogsPage = lazy(() => import('./pages/global/ErrorLogsPage'))
 const ClientDuplicatesPage = lazy(() => import('./pages/global/ClientDuplicatesPage'))
 const LoyaltyPage = lazy(() => import('./pages/global/LoyaltyPage'))
@@ -505,6 +506,18 @@ function App() {
                 <ModuleRoute module="/global/reviews">
                   <AdminLayout>
                     <ReviewSyncPage />
+                  </AdminLayout>
+                </ModuleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/global/eet"
+            element={
+              <ProtectedRoute>
+                <ModuleRoute module="/global/eet">
+                  <AdminLayout>
+                    <EetPage />
                   </AdminLayout>
                 </ModuleRoute>
               </ProtectedRoute>

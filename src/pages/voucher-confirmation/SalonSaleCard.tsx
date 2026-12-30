@@ -30,6 +30,7 @@ import {
   sellSalonVoucher,
   surchargeOf,
 } from './fetch'
+import { eetText } from '../../lib/eet'
 
 const NAME_MAX = 40
 
@@ -511,6 +512,7 @@ export const SalonSaleCard = () => {
               {result.serviceName ? ` · ${result.serviceName}` : ''} · platí do {result.validUntil}
             </div>
             <div className="mt-1">{doneText(result)}</div>
+            {result.eet && <div className="mt-1">{eetText(result.eet)}</div>}
           </div>
         )}
 

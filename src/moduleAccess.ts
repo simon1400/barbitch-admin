@@ -65,6 +65,8 @@ const MODULES: ModuleDef[] = [
   { path: '/firemni-poptavky', label: 'Firemní poptávky', roles: ['owner', 'manager'], more: true },
   // s325 (владелец): «Затраты» — на виду, не в «Ещё»
   { path: '/global/expenses', label: 'Náklady', roles: ['owner', 'manager'] },
+  // EET 2.0: odeslané tržby, neodeslané, porovnání s návštěvami — jen majitel
+  { path: '/global/eet', label: 'EET', roles: ['owner'], more: true },
   { path: '/email-campaign', label: 'Email kampaň', roles: ['owner'], more: true },
   { path: '/global/loyalty', label: 'Věrnostní program', roles: ['owner', 'manager'], more: true },
   {

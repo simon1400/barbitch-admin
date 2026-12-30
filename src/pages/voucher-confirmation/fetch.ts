@@ -4,6 +4,7 @@ import { ApiError, makeApiFetch } from '../../lib/apiFetch'
 import { API_URL } from '../../lib/config'
 import { sendVoucherConfirmation } from '../../lib/campaignApi'
 import { getToken } from '../../services/auth'
+import type { EetVisitState } from '../../lib/eet'
 import { ymdPrague } from '../../utils/date'
 
 export type CardPaymentStatus = 'pending' | 'paid' | 'cancelled' | 'refunded'
@@ -317,6 +318,8 @@ export interface SalonSaleResult {
   validUntil: string
   mailSent: boolean
   mailError: string | null
+  /** EET 2.0: null = na serveru vypnuté */
+  eet?: EetVisitState | null
 }
 
 const salonApi = makeApiFetch(

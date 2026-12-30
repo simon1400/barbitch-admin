@@ -12,6 +12,7 @@ import type { BookingStatus } from '../../../lib/bookingStatus'
 import type { PriceBasis } from '../../../lib/verifyFlags'
 import type { CalendarBooking } from './calendarDay'
 import type { PlanRequest } from '../../schedule/fetch/schedule'
+import type { EetVisitState } from '../../../lib/eet'
 
 
 
@@ -394,6 +395,8 @@ export const fetchKorekceCandidates = (bookingDocId: string) =>
   engineFetch<{ items: KorekceCandidate[] }>('GET', `/engine/admin/bookings/${bookingDocId}/korekce-candidates`)
 
 export interface VisitCheckoutInput {
+  // EET: tržba už je zapsaná ručně v aplikaci MOJE eet → jen zaznamenat, neodesílat
+  eetManual?: boolean
   staffSalaries: number | string
   salonSalaries: number | string
   tip?: number | string | null
@@ -409,14 +412,14 @@ export interface VisitCheckoutInput {
 }
 
 export const fetchVisitCheckout = (bookingDocId: string) =>
-  engineFetch<{ checkout: VisitCheckout | null; hint: VisitCheckoutHint }>(
+  engineFetch<{ checkout: VisitCheckout | null; hint: VisitCheckoutHint; eet?: EetVisitState | null }>(
     'GET',
     `/engine/admin/bookings/${bookingDocId}/checkout`,
   )
 
 // Закрыть визит: создаёт черновик service-provided с линком на бронь + бронь → checkedOut
 export const engineCheckout = (bookingDocId: string, input: VisitCheckoutInput) =>
-  engineFetch<{ checkout: VisitCheckout; created: boolean }>(
+  engineFetch<{ checkout: VisitCheckout; created: boolean; eet?: EetVisitState | null }>(
     'POST',
     `/engine/admin/bookings/${bookingDocId}/checkout`,
     input,
@@ -424,7 +427,7 @@ export const engineCheckout = (bookingDocId: string, input: VisitCheckoutInput) 
 
 // Правка сумм/галок закрытого визита (только пока смена не закрыта)
 export const engineCheckoutPatch = (spDocId: string, input: Partial<VisitCheckoutInput>) =>
-  engineFetch<{ checkout: VisitCheckout; updated: boolean }>('PATCH', `/engine/admin/checkout/${spDocId}`, input)
+  engineFetch<{ checkout: VisitCheckout; updated: boolean; eet?: EetVisitState | null }>('PATCH', `/engine/admin/checkout/${spDocId}`, input)
 
 // Отменить закрытие визита: запись удаляется, бронь возвращается в active
 export const engineCheckoutDelete = (spDocId: string) =>

@@ -37,6 +37,7 @@ import {
   CashCard,
   WorkTimeCard,
   TasksDoneCard,
+  EetDayCard,
   PayrollCard,
   PublishSection,
   UpsellCommissionCard,
@@ -370,6 +371,8 @@ export default function ShiftClosePage() {
             )}
 
             <ComparisonCard result={result} />
+
+            <EetDayCard date={result.date} />
 
             <StatSection title="Kontrola záznamů" id="checks" defaultOpen>
               <div className="grid gap-3.5">
