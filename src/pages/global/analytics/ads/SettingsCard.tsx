@@ -89,7 +89,7 @@ export function SettingsCard({ settings, onSaved }: { settings: AdSettings; onSa
               + Další datum
             </button>
             <div className={`${hintCls} mt-2`}>
-              Číslo udává, kolikrát je reklama dražší než částka v reklamním účtu: 1 — DPH se vrací, 1,21 — platíte 21 % navíc bez vrácení (identifikovaná osoba, od 1.1.2027).
+              Číslo udává, kolikrát je reklama dražší než částka v reklamním účtu: 1 — DPH se vrací, 1,21 — platíte 21 % navíc bez vrácení (neplátce DPH). Salon je plátce, proto 1.
             </div>
           </div>
           {err && <div className={`${hintCls} text-neg`}>{err}</div>}
