@@ -98,7 +98,7 @@ export function PaySection({ card, onCard }: { card: StaffCard; onCard: (c: Staf
           </div>
           <div className={`mt-2 ${hintCls}`}>
             {master ? 'Podíl se použije při uzavření návštěvy. ' : ''}
-            Částka k výplatě nad práh se ve mzdách zobrazuje jako „překročení“.
+            Ve mzdách se výsledek podle prahu rozdělí na „Do prahu“ a „Nad práh“.
           </div>
           <ErrorLine text={error} />
           <div className="mt-4 flex gap-2">

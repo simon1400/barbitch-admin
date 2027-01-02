@@ -7,6 +7,8 @@ import { findCommonZeroKeys } from '../../../utils/findCommonZeroKeys'
 import { Cell } from '../../dashboard/components/Cell'
 
 import { TableWrapper } from './TableWrapper'
+import { ThresholdCells, ThresholdHead } from './ThresholdCells'
+import { splitByThreshold, thresholdTotals } from './thresholdSplit'
 
 // Таблица «Совместители» — сотрудники, работающие И мастером, И администратором.
 // Всё считается в одной строке: часы как администратор + заработок с клиентов + чай +
@@ -20,26 +22,19 @@ export const Combined = ({
 }) => {
   const emptyKeys = new Set(findCommonZeroKeys(data))
 
-  const hasAdvanceOrSalary = !emptyKeys.has('advance') || !emptyKeys.has('salaries')
-
   // Результат строки = заработок с клиентов + чай + админ-часы + доп - штрафы - списывания
   const rowResult = (item: CombinedResult) =>
     item.sum + item.sumTip + item.adminEarnings + item.extraProfit - item.penalty - item.payrolls
 
-  const totalExcess = data.reduce((sum, item) => {
-    const result = rowResult(item)
-    const remaining = result - item.advance - item.salaries
-    const threshold = item.excessThreshold ?? 0
-    const baseForExcess = hasAdvanceOrSalary ? remaining : result
-    const excess = baseForExcess > threshold ? baseForExcess - threshold : 0
-    return sum + excess
-  }, 0)
+  // Срез по порогу — в порядке строк таблицы
+  const splits = data.map((item) => splitByThreshold(rowResult(item), item.excessThreshold))
+  const totals = thresholdTotals(splits)
 
   return (
     <TableWrapper
       totalSum={`${kcNum(sumCombined)} Kč`}
       totalLabel={'Celková částka'}
-      additionalInfo={totalExcess > 0 ? `Celkové překročení: ${kcNum(totalExcess)} Kč` : undefined}
+      additionalInfo={totals}
     >
       <table className={'w-full text-left min-w-[720px]'}>
         <thead>
@@ -56,18 +51,15 @@ export const Combined = ({
             <Cell title={'Výsledek'} asHeader className={NUM_CELL} />
             {!emptyKeys.has('advance') && <Cell title={'Záloha'} asHeader className={NUM_CELL} />}
             {!emptyKeys.has('salaries') && <Cell title={'Výpl.'} asHeader className={NUM_CELL} />}
-            {totalExcess > 0 && <Cell title={'Překročení'} asHeader className={NUM_CELL} />}
+            {totals && <ThresholdHead />}
             {(!emptyKeys.has('advance') || !emptyKeys.has('salaries')) && <Cell title={'Zbývá'} asHeader className={NUM_CELL} />}
             {!emptyKeys.has('taxes') && <Cell title={'Daně'} asHeader className={NUM_CELL} />}
           </tr>
         </thead>
         <tbody>
-          {data.map((item) => {
+          {data.map((item, i) => {
             const result = rowResult(item)
             const remaining = result - item.advance - item.salaries
-            const threshold = item.excessThreshold ?? 0
-            const baseForExcess = hasAdvanceOrSalary ? remaining : result
-            const excess = baseForExcess > threshold ? baseForExcess - threshold : 0
             const splitName = item.name.split(' ')
 
             return (
@@ -103,12 +95,7 @@ export const Combined = ({
                 {!emptyKeys.has('salaries') && (
                   <Cell title={item.salaries ? `-${kcNum(item.salaries)}` : ''} className={NEG_CELL} />
                 )}
-                {totalExcess > 0 && (
-                  <Cell
-                    className={excess > 0 ? `${NUM_CELL} text-warn font-bold` : NUM_CELL}
-                    title={excess > 0 ? `+${kcNum(excess)}` : '-'}
-                  />
-                )}
+                {totals && <ThresholdCells split={splits[i]} threshold={item.excessThreshold} />}
                 {(!emptyKeys.has('advance') || !emptyKeys.has('salaries')) && (
                   <Cell
                     className={RESULT_CELL}
