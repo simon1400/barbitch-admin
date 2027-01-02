@@ -117,7 +117,8 @@ export const VisitCloseSection = ({
   open: boolean
   onOpenChange: (open: boolean) => void
   // есть ли уже запись о закрытии — футер по этому флагу прячет «↩ Obnovit»
-  onHasCheckout: (has: boolean) => void
+  // (checkout: undefined — načtení selhalo, stav záznamu neznáme)
+  onHasCheckout: (has: boolean, checkout: VisitCheckout | null | undefined) => void
   // визит закрыт (бронь → checkedOut) / закрытие отменено (бронь → active)
   onClosed: () => void
   onReopened: () => void
@@ -155,14 +156,14 @@ export const VisitCloseSection = ({
         if (!res.checkout && res.hint?.korekce?.status === 'ok') {
           set('korekceBase', String(res.hint.korekce.remainingBaseKc))
         }
-        onHasCheckout(Boolean(res.checkout))
+        onHasCheckout(Boolean(res.checkout), res.checkout)
       })
       .catch(() => {
         if (cancelled) return
         setCheckout(null)
         setHint(null)
         setEet(null)
-        onHasCheckout(false)
+        onHasCheckout(false, undefined)
       })
       .finally(() => !cancelled && setLoading(false))
     return () => {
@@ -271,7 +272,7 @@ export const VisitCloseSection = ({
       setCheckout(res.checkout)
       // odpověď nenese seznam služeb — ten se úpravou nemění
       setEet((p) => (res.eet ? { ...p, ...res.eet } : p))
-      onHasCheckout(true)
+      onHasCheckout(true, res.checkout)
       setEditing(false)
       onOpenChange(false)
       if (!editing) onClosed()
@@ -294,7 +295,7 @@ export const VisitCloseSection = ({
       // форму сбрасываем: следующий «✓ Proběhla» должен открыться пустым,
       // а не с суммами отменённого закрытия
       setForm(EMPTY_FORM)
-      onHasCheckout(false)
+      onHasCheckout(false, null)
       onReopened()
     } catch (e) {
       setError((e as Error).message)

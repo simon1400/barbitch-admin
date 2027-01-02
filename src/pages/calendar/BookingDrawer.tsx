@@ -14,7 +14,9 @@ import { isInternalBooking } from './fetch/calendarDay'
 import { InternalOdpisCard } from './drawer/InternalOdpisCard'
 import { ContactCard } from './drawer/ContactCard'
 import { KorekceCard } from './drawer/KorekceCard'
+import { DeletePublishedWarning } from './drawer/DeletePublishedWarning'
 import type { BookingDrawerProps } from './drawer/props'
+import type { VisitCheckout } from './fetch/engineApi'
 // Реэкспорт публичной поверхности: HistoryRow импортирует ИЗ BookingDrawer
 // модал поиска клиента (ClientSearchModal) — распил её менять не имеет права.
 export { HistoryRow } from './drawer/ClientHistory'
@@ -69,6 +71,12 @@ export const BookingDrawer = ({
   // действует «Zrušit uzavření» в самой карточке, чтобы статусы не разъезжались)
   const [closingVisit, setClosingVisit] = useState(false)
   const [hasCheckout, setHasCheckout] = useState(false)
+  // celý záznam — pro varování při mazání rezervace z uzavřené směny; undefined = nevíme
+  const [checkout, setCheckout] = useState<VisitCheckout | null | undefined>(undefined)
+  const handleCheckout = useCallback((has: boolean, c: VisitCheckout | null | undefined) => {
+    setHasCheckout(has)
+    setCheckout(c)
+  }, [])
   // применена ли к брони награда bitchcard (сообщает LoyaltyCard, который её грузит) —
   // нужно карточке скидки за дозапис: одна скидка на услугу, две не суммируем
   const [redemptionUsed, setRedemptionUsed] = useState(false)
@@ -83,6 +91,7 @@ export const BookingDrawer = ({
     setCancelNote('')
     setNoshowNote('')
     setClosingVisit(false)
+    setCheckout(undefined)
     setRedemptionUsed(false)
   }, [b.documentId]) // eslint-disable-line react-hooks/exhaustive-deps
   const commentChanged = commentDraft.trim() !== (b.comment || '').trim()
@@ -265,7 +274,7 @@ export const BookingDrawer = ({
             busy={busy}
             open={closingVisit}
             onOpenChange={setClosingVisit}
-            onHasCheckout={setHasCheckout}
+            onHasCheckout={handleCheckout}
             onClosed={onVisitClosed}
             onReopened={onVisitReopened}
           />
@@ -355,6 +364,7 @@ export const BookingDrawer = ({
                 Rezervace zmizí z kalendáře i historie klienta. Toto nelze vrátit zpět — pro běžné
                 zrušení použijte „Zrušit“.
               </p>
+              <DeletePublishedWarning b={b} checkout={checkout} />
               <div className="flex gap-2">
                 <button
                   type="button"
